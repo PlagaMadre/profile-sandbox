@@ -160,7 +160,7 @@
   /* readCode только разбирает текст, importCode ещё и открывает его */
   JP.readCode = text => {
     const S = blank(); let css = '';
-    text = text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+    text = JPNow.undo(text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, ''));
     if (/^\s*[^<]/.test(text) && !/<\w+[\s>]/.test(text)) { css = text; text = ''; }
     text = text.replace(/<style[^>]*>([\s\S]*?)(<\/style\s*>|$)/gi, (m, c) => { css += (css ? '\n\n' : '') + c.replace(/^\n+|\s+$/g, ''); return ''; });
     S.html = text.replace(DIV_HTML, '').trim();
@@ -186,7 +186,7 @@
   };
   JP.importCode = text => { const S = JP.readCode(text); JP.sel = []; JP.pop = ''; JP.change(() => { JP.S = S; }); JP.emit('state'); };
   /* «All Code» поправили прямо в тексте: каждая часть возвращается на своё место */
-  JP.applyDoc = (was, now) => {
+  JP.applyDoc = (was, now) => { now = JPNow.undo(now);
     const cut = t => { let css = ''; const html = t.replace(/<style[^>]*>([\s\S]*?)(<\/style\s*>|$)/gi, (m, c) => { css += c; return ''; }).trim(), L = css.split(/^[ \t]*\/\* ═══ \[(\w+)\][^\n]*? ═══ \*\/\n?/m), P = { '': L[0].trim() }, ids = []; for (let i = 1; i < L.length; i += 2) { ids.push(L[i]); P[L[i]] = L[i + 1]; } return { html, P, ids }; };
     const A = cut(was), B = cut(now); if (!A.ids.length && A.P[''] || A.ids.join() !== B.ids.join()) return false; const err = [], S = JP.S, seen = {}, extra = [], keep = JSON.stringify(S);
     A.ids.forEach(id => { if (id === 'user' || id === 'fix' || A.P[id] === B.P[id]) return; if (JPFix.errors(B.P[id]).length > JPFix.errors(A.P[id]).length) err.push(...JPFix.errors(B.P[id])); }); if (err.length) return err[0].msg;

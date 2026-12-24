@@ -2690,6 +2690,7 @@ HTML добавлен в конец Bio => HTML added to the end of Bio
 Кнопка бота => Bot button
 Найти бота => Find a bot
 Взять пример => Use a sample
+Раздел, открытый с самого начала => The section that is open from the start
 Примеры картинок => Sample pictures
 Для примерки. На JanitorAI примеры не откроются, там нужна ссылка на вашу картинку. => For trying things out. Samples will not load on JanitorAI: use a link to your own picture there.
 Это пример => Sample picture

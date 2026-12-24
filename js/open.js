@@ -55,7 +55,7 @@
     'bio-rv-hover': `${hov} { grid-template-rows: 1fr; visibility: visible; }\n${hov} > .bio-reveal-in { opacity: 1; transform: none; }`,
     'bio-rv-fast': '.bio-rv-fast { --bio-time: .2s; }', 'bio-rv-slow': '.bio-rv-slow { --bio-time: .9s; }',
     /* вкладки: плашка сама считает, сколько кнопок и какая открыта */
-    'bio-tb-plate': `${steps(8).map(n => `.bio-tb-plate:has(> .bio-tab:nth-child(${n}):last-child) { --bio-n: ${n}; }`).join('\n')}\n${steps(8).map(n => `.bio-tb-plate:has(> .bio-tab:nth-child(${n})[open]) { --bio-i: ${n - 1}; }`).join('\n')}
+    'bio-tb-plate': `.bio-tb-plate { --bio-i: 0; }\n${steps(8).map(n => `.bio-tb-plate:has(> .bio-tab:nth-child(${n}):last-child) { --bio-n: ${n}; }`).join('\n')}\n${steps(8).map(n => `.bio-tb-plate:has(> .bio-tab:nth-child(${n})[open]) { --bio-i: ${n - 1}; }`).join('\n')}
 .bio-tb-plate::before, .bio-tb-plate::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 38px; background: var(--bio-panel); border-radius: ${B}; }
 .bio-tb-plate::after { left: calc(var(--bio-i) * (100% + 4px) / var(--bio-n)); width: calc((100% + 4px) / var(--bio-n) - 4px); background: var(--bio-accent); transition: left .45s cubic-bezier(.6, 0, .2, 1), top .45s cubic-bezier(.6, 0, .2, 1); }
 .bio-tb-plate > .bio-tab > summary, .bio-tb-plate > .bio-tab[open] > summary { position: relative; z-index: 1; background: none; transition: color .45s; }

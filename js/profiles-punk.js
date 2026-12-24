@@ -103,7 +103,7 @@ ${TONES.map(([c, k, a, b], i) => `.pp-cc-wrapper:nth-child(5n + ${i + 1})::befor
 .profile-character-card-avatar-aspect-ratio { position: absolute !important; left: 9px; right: 9px; top: 24px; bottom: 30%; width: auto !important; height: auto !important; margin: 0 !important; overflow: hidden; background: linear-gradient(${INK}, ${INK}) 0 0 / 100% 84% no-repeat !important; border-radius: 0 !important; clip-path: polygon(0 0, 74% 0, 78% 14px, 100% 14px, 100% 110%, 0 110%); }
 /* Бегущая строка вдоль скошенного края картинки: у соседей разные рисунок, скорость и направление */
 .profile-character-card-avatar-aspect-ratio::before { content: "" !important; position: absolute !important; z-index: 2; left: -2%; bottom: -68px; display: block !important; width: 108%; height: 88px; padding: 0 !important; transform: rotate(-5.9deg); transform-origin: 0 28px; animation: ap-run 4s linear infinite; }
-${TAPES.map((g, i) => `.pp-cc-wrapper:nth-child(6n + ${i + 1}) .profile-character-card-avatar-aspect-ratio::before { background: ${g}; animation-duration: ${[4.4, 5.6, 7, 5, 6.4, 8][i]}s;${i % 2 ? '' : ' animation-direction: reverse;'} }`).join('\n')}
+${TAPES.map((g, i) => `.pp-cc-wrapper:nth-child(6n + ${i + 1}) .profile-character-card-avatar-aspect-ratio::before { background: ${g}; animation-duration: ${[4.4, 5.6, 7, 5, 6.4, 8][i]}s;${i === 1 ? ' animation-name: ap-run-2;' : ''}${i % 2 ? '' : ' animation-direction: reverse;'} }`).join('\n')}
 ${TONES.map(([c, k], i) => `.pp-cc-wrapper:nth-child(5n + ${i + 1}) .profile-character-card-avatar-aspect-ratio::before { color: ${k}; background-color: ${c} !important; }`).join('\n')}
 .pp-cc-avatar { position: absolute !important; inset: 0; width: 100% !important; max-width: none !important; height: 100% !important; object-fit: cover !important; object-position: 50% 12% !important; border-radius: 0 !important; clip-path: polygon(0 0, 100% 0, 100% calc(90% - 5px), 0 calc(100% - 14px)); transform: none !important; transition: transform .3s cubic-bezier(.2, 1.6, .5, 1) !important; }
 
@@ -415,7 +415,8 @@ ${[1, 2, 3, 4, 5, 6].map(i => `.profile-about-me:has(.ap-cast .bio-pick:nth-chil
 @keyframes ap-show { 0% { opacity: 1; filter: brightness(2.4) saturate(0); transform: translateX(3%); } .7% { filter: brightness(1.3); transform: translateX(-1.5%); } 1.4%, 16.66% { opacity: 1; filter: none; transform: none; } 16.67%, 100% { opacity: 0; } }
 @keyframes ap-lit { 0%, 16.66% { filter: none; } 16.67%, 100% { filter: grayscale(.65) brightness(.52); } }
 @keyframes ap-on { 0%, 16.66% { opacity: 1; } 16.67%, 100% { opacity: 0; } }
-@keyframes ap-run { to { background-position-x: 84px; } }
+@keyframes ap-run { to { background-position: 84px 7px; } }
+@keyframes ap-run-2 { to { background-position: 84px 4px, 84px 10px; } }
 @keyframes ap-wedge { from { transform: scaleX(0); } }
 @keyframes ap-talk { from { opacity: 0; transform: translateX(-24px) rotate(-3deg); } }
 @keyframes ap-fill { from { transform: scaleX(0); } }
