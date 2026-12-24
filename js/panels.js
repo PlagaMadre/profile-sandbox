@@ -254,7 +254,11 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     const e = p.length - k, d = q.length - p.length, end = q.length - k; if (e < Z.a || e === Z.a && i < Z.a) Z.a += d; else if (i < Z.a) Z.a = i;
     if (!M.post) Z.b = q.length; else if (e <= Z.b) Z.b += d; else if (i < Z.b) Z.b = end;
   };
-  let ct; code.oninput = () => { clearTimeout(nt); if (UI.dock === 'css') track(good, code.value); good = isAll() && dirty ? good : isAll() ? good : code.value; dirty = true; gutter(); clearTimeout(ct); ct = setTimeout(flush, isAll() ? 700 : 250); };
+  /* Холст меняется вместе с набором: следующий пересчёт ждёт не дольше, чем занял прошлый. Недописанный тег и незакрытый комментарий ждут паузы, иначе они на миг проглотят всё, что ниже */
+  let back = false; const refold = () => { if (back) JP.fold(); back = false; };
+  let slow = false, cost = 0; const half = () => { const v = code.value, p = code.selectionStart, cut = (a, b) => { const i = p ? v.lastIndexOf(a, p - 1) : -1; if (i < 0 || v.indexOf(b, i) >= 0 && v.indexOf(b, i) < p) return false; const e = v.indexOf(b, p), n = v.indexOf(a, p); return e < 0 || n >= 0 && n < e; }; return cut('/*', '*/') || UI.dock !== 'css' && cut('<', '>'); };
+  const soon = () => { const h = half(); if (ct && !h && !slow) return; clearTimeout(ct); slow = h; ct = setTimeout(() => { const t = performance.now(); flush(); cost = performance.now() - t; }, h ? 450 : Math.min(250, Math.max(10, cost))); };
+  let ct = 0; code.oninput = () => { clearTimeout(nt); if (UI.dock === 'css') track(good, code.value); good = isAll() && dirty ? good : isAll() ? good : code.value; dirty = true; gutter(); soon(); };
   /* Пока человек печатает, строка всегда недописана: об ошибке говорим после паузы */
   let nt; const note = now => { clearTimeout(nt); if (trouble && now !== true && document.activeElement === code) { nt = setTimeout(() => note(true), 1500); return; } const n = Object.keys(JP.S.fix || {}).length, b = $('#cssNote'), k = UI.dock; $('#fixReset').hidden = k !== 'css' || !n; b.classList.toggle('bad', !!trouble); b.textContent = trouble ? 'Пока не применено: ' + trouble : k === 'all' ? 'HTML и CSS вместе. Правьте прямо здесь или вставьте код другого профиля' : 'Все правила профиля. Любое можно править прямо здесь'; };
   function flushCss() {
@@ -265,16 +269,18 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     if (moved && user === Z.was.css) user = S.css; const add = more.filter(x => !moved || !user.includes(x)); T.css = add.length ? (user.trim() ? user.trimEnd() + '\n\n' : '') + add.join('\n') : user; Z.last = keyOf(T); if (Z.last !== keyOf(S)) JP.change(q => { Object.assign(q, { visual: T.visual, keyframes: T.keyframes, fix: T.fix, css: T.css }); }, 'code'); return '';
   }
   const flush = () => {
-    clearTimeout(ct); if (!dirty || !isCode() || code.dataset.of !== (isAll() ? 'all-all' : UI.dock)) return; const k = UI.dock;
-    if (k === 'html') { dirty = false; if (code.value !== JP.S.html) JP.change(S => { JP.follow(S.html, code.value); S.html = code.value; }, 'code'); return; }
-    if (k === 'css') { trouble = flushCss(); dirty = !!trouble; note(); return; }
+    clearTimeout(ct); ct = 0; if (!dirty || !isCode() || code.dataset.of !== (isAll() ? 'all-all' : UI.dock)) return; const k = UI.dock;
+    if (k === 'html') { dirty = false; if (code.value !== JP.S.html) JP.change(S => { JP.follow(S.html, code.value); S.html = code.value; }, 'code'); refold(); return; }
+    if (k === 'css') { trouble = flushCss(); dirty = !!trouble; refold(); note(); return; }
     /* All Code: разбирается по частям; если человек сам убрал метки, профиль читается заново */
-    JP.snap('code'); const base = JSON.stringify(JP.S); if (Z0 && base === last0) Object.assign(JP.S, JSON.parse(Z0)); const r = JP.applyDoc(good, code.value); if (typeof r === 'string') { JP.S = JSON.parse(base); trouble = r; } else { trouble = ''; if (r === false) { JP.S = JSON.parse(base); if (document.activeElement !== code) { dirty = false; JP.importCode(code.value); } } } { const h0 = JSON.parse(base).html; if (h0 !== JP.S.html) JP.follow(h0, JP.S.html); } last0 = JSON.stringify(JP.S); note();
+    const v = code.value, base = JSON.stringify(JP.S); if (v === did && base === last0) return; did = v; JP.snap('code'); if (Z0 && base === last0) Object.assign(JP.S, JSON.parse(Z0)); const r = JP.applyDoc(good, v);
+    trouble = typeof r === 'string' ? r : ''; if (trouble) JP.S = JSON.parse(base); else if (r === false) JP.S = JP.readCode(v);
+    last0 = JSON.stringify(JP.S); if (last0 === base) { JP.dropIdle(); refold(); note(); return; } const h0 = JSON.parse(base).html; if (h0 !== JP.S.html) JP.follow(h0, JP.S.html); JP.refresh(); last0 = JSON.stringify(JP.S); refold(); note();
   };
-  JP.codeNow = flush; let Z0 = '', last0 = ''; code.addEventListener('focus', () => { if (isAll() && !trouble) { show(); last0 = Z0 = JSON.stringify(JP.S); } });
+  JP.codeNow = flush; let Z0 = '', last0 = '', did = null; code.addEventListener('focus', () => { if (isAll() && !trouble) { show(); did = null; last0 = Z0 = JSON.stringify(JP.S); } });
   code.onblur = () => { flush(); if (trouble) return JP.toast('Правка сохранится, когда в коде не останется ошибки: ' + trouble); if (UI.dock !== 'html' && code.dataset.of === (isAll() ? 'all-all' : 'css')) { dirty = false; show(); gutter(); note(); } };
-  code.addEventListener('paste', e => { if (!isAll()) { const c = UI.dock === 'css' && /^\s*<style[^>]*>([\s\S]*?)<\/style>\s*$/i.exec(e.clipboardData.getData('text/plain')); if (c) { e.preventDefault(); document.execCommand('insertText', false, c[1].trim()); } return; } const t = e.clipboardData.getData('text/plain'), whole = code.selectionEnd - code.selectionStart >= code.value.trim().length; if (!/<style[\s>]/i.test(t) && !(whole && /<\w+[\s>]/.test(t))) return; e.preventDefault(); dirty = false; trouble = ''; open(t); show(); last0 = Z0 = JSON.stringify(JP.S); gutter(); note(); });
-  code.onkeydown = e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); code.setRangeText('  ', code.selectionStart, code.selectionEnd, 'end'); code.oninput(); } if (e.key === 'Escape') $('#overlay').focus(); };
+  code.addEventListener('paste', e => { if (!isAll()) { const c = UI.dock === 'css' && /^\s*<style[^>]*>([\s\S]*?)<\/style>\s*$/i.exec(e.clipboardData.getData('text/plain')); if (c) { e.preventDefault(); document.execCommand('insertText', false, c[1].trim()); } return; } const t = e.clipboardData.getData('text/plain'), whole = code.selectionEnd - code.selectionStart >= code.value.trim().length; if (!/<style[\s>]/i.test(t) && !(whole && /<\w+[\s>]/.test(t))) return; e.preventDefault(); dirty = false; trouble = ''; open(t); show(); did = null; last0 = Z0 = JSON.stringify(JP.S); gutter(); note(); });
+  code.onkeydown = e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); if (!document.execCommand('insertText', false, '  ')) { code.setRangeText('  ', code.selectionStart, code.selectionEnd, 'end'); code.oninput(); } } if (e.key === 'Escape') $('#overlay').focus(); };
   JP.on('state', () => { draft = null; trouble = ''; if (document.activeElement !== code) dirty = false; });
   $('#fixReset').onclick = () => { JP.change(S => { S.fix = {}; }); trouble = ''; dirty = false; show(); gutter(); note(); JP.toast('Собранный код снова как был. Вернуть правки: Ctrl+Z'); };
   JPPaint.attach(code, () => (UI.dock === 'css' ? 'css' : 'html'));
@@ -282,7 +288,7 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
   function drawElCode() {
     const box = $('#dock-el'); box.textContent = ''; elc = null; const d = JP.sel.length === 1 && JP.sel[0], el = d && JP.elOf(d);
     if (!el) { box.append(h('p', { class: 'empty' }, 'Выберите один элемент в превью, и здесь появится его код.')); return; }
-    elc = JP.groups.code({ d, h, el }); box.append(JPPaint.attach(elc.t, () => 'decl'), h('div', { class: 'elside' }, elc.side, rulesOf(el))); if (window.JPFind) JPFind.tab();
+    elc = JP.groups.code({ d, h, el, fold: refold }); box.append(JPPaint.attach(elc.t, () => 'decl'), h('div', { class: 'elside' }, elc.side, rulesOf(el))); if (window.JPFind) JPFind.tab();
   }
   function drawDock() {
     const k = UI.dock, box = $('#dock'); box.style.height = k ? UI.dockH + 'px' : ''; box.classList.toggle('open', !!k);
@@ -681,7 +687,17 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     const f = document.activeElement; if (isAll() || UI.dock === 'css') later(); else if (isCode() && f !== code) { show(); gutter(); }
     if (elc && UI.dock === 'el' && JP.sel.length === 1 && JP.elOf(JP.sel[0])) { if (f !== elc.t) elc.set(); else { clearTimeout(two); two = setTimeout(drawInsp, 300); } }
   });
-  document.addEventListener('keydown', JP.undoKey = e => { if (!(e.ctrlKey || e.metaKey) || e.code !== 'KeyZ' && e.code !== 'KeyY') return; if (e.target.isContentEditable || e.target.matches && e.target.matches('textarea,input[type=text],input[type=number]') || document.querySelector('dialog[open]')) return; e.preventDefault(); e.code === 'KeyY' || e.shiftKey ? JP.redo() : JP.undo(); });
+  /* Ctrl+Z в поле: пока в нём есть что отменять, это делает браузер. Дальше, и если поле уже обновила песочница, отменяется шаг профиля */
+  const EDS = new WeakMap(), isEd = t => t === code || !!elc && t === elc.t; let moves = 0; JP.on('change', () => { moves++; });
+  document.addEventListener('beforeinput', e => { const t = e.target, o = EDS.get(t); if (t.matches && t.matches('textarea,input') && (!o || o.last !== t.value)) EDS.set(t, { base: t.value, last: t.value, redo: 0, at: moves }); }, true);
+  document.addEventListener('input', e => { const t = e.target, o = EDS.get(t), k = e.inputType || ''; if (!o) return; o.last = t.value; back = k === 'historyUndo'; o.redo = back ? 1 : k === 'historyRedo' ? o.redo : 0; }, true);
+  const native = (t, redo) => { const o = EDS.get(t); if (!t.closest('#dock,#inspector') || t.id === 'findIn') return true; if (!o || o.last !== t.value) return false; if (!isEd(t) && o.at !== moves) return false; return redo ? !!o.redo : t.value !== o.base; };
+  /* Профиль отменён, пока курсор в коде: текст обновляется, курсор остаётся у места правки */
+  const step = (t, redo) => { const c = t === code, el = !c && !!elc && t === elc.t, was = c || el ? t.value : ''; if (c) { flush(); trouble = ''; dirty = false; } else if (el) t.onblur(); redo ? JP.redo() : JP.undo(); if (!c && !el) return; if (c) { show(); did = null; last0 = Z0 = JSON.stringify(JP.S); gutter(); note(); } const n = c ? code : elc && elc.t; if (!n) return; if (document.activeElement !== n) n.focus({ preventScroll: true }); const v = n.value; let a = 0, z = 0; while (a < v.length && v[a] === was[a]) a++; while (z < v.length - a && z < was.length - a && v[v.length - 1 - z] === was[was.length - 1 - z]) z++; if (v !== was) n.setSelectionRange(v.length - z, v.length - z); };
+  document.addEventListener('keydown', JP.undoKey = e => {
+    if (!(e.ctrlKey || e.metaKey) || e.code !== 'KeyZ' && e.code !== 'KeyY') return; const t = e.target, redo = e.code === 'KeyY' || e.shiftKey; if (t.isContentEditable || document.querySelector('dialog[open]')) return;
+    const text = t.matches && t.matches('textarea,input[type=text],input[type=number]'); if (text && native(t, redo)) return; e.preventDefault(); if (text) step(t, redo); else redo ? JP.redo() : JP.undo();
+  });
   /* Delete работает, где бы ни был фокус, кроме полей с текстом */
   /* Delete удаляет выделенные блоки Bio, где бы ни был фокус, кроме полей с текстом. Код клавиши нужен для раскладок и цифрового блока */
   const isDel = e => e.key === 'Delete' || e.code === 'Delete' || e.key === 'Backspace' || e.code === 'NumpadDecimal';

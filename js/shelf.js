@@ -29,8 +29,21 @@
 
   /* Разобранный на блоки профиль: прежний вид остаётся на полке или в «Несохранённых» */
   const split = S => { settle(); stash(); JP.swap(S, { id: '', name: '' }); JP.save(); JP.emit('shelf'); draw(); };
-  /* Дизайн из файла ложится на полку и не открывается. Такой же второй раз не кладём */
-  const keep = (n, code) => { const S = copy(JP.readCode(code)), d = read(), s = J(S); if (d.profiles.some(p => J(p.S) === s)) return true; d.profiles.push({ id: id(), name: freeName(d.profiles, n), t: Date.now(), S }); const ok = write(d); draw(); return ok; };
+  /* Дизайн из файла ложится на полку. Такой же второй раз не кладём. Возвращает шаблон или null, если места не хватило */
+  const keep = (n, code) => { const S = copy(JP.readCode(code)), d = read(), s = J(S), was = d.profiles.find(p => J(p.S) === s); if (was) return was; const p = { id: id(), name: freeName(d.profiles, n), t: Date.now(), S }; d.profiles.push(p); const ok = write(d); draw(); JP.emit('shelf'); return ok ? p : null; };
+  /* Дизайн загруженного профиля сразу на холст: с полки, а если он туда не поместился, прямо из файла */
+  const show = (n, code) => { const p = keep(n, code); if (p) { if (p.id !== UI.pid || dirty()) load(p); } else open(copy(JP.readCode(code)), n); return !!p; };
+  /* Свои шаблоны из файлов: копия песочницы, готовый код или сохранённая страница JanitorAI */
+  async function take(files) {
+    const pages = []; let last = null, bad = 0, n = 0;
+    for (const f of files) {
+      const t = await f.text(), nm = f.name.replace(/\.\w+$/, '').slice(0, 60) || JPLang.t('Мой шаблон'); if (JP.me.isPage(f.name, t)) { pages.push(f); continue; }
+      if (JPGuard.ours(t)) { const was = new Set(read().profiles.map(p => p.id)); JPGuard.load(t); const L = read().profiles.filter(p => !was.has(p.id)); if (L.length === 1) last = L[0]; n += L.length; continue; }
+      const S = /^\s*[{[]/.test(t) || !/[<{]/.test(t) ? null : JP.readCode(t); if (!S || !(S.html || S.css || S.theme || Object.values(S.visual).some(m => Object.keys(m).length))) { bad++; continue; } const p = keep(nm, t); if (p) { last = p; n++; }
+    }
+    UI.tpl = { ...UI.tpl, mine: true }; if (last && n === 1) load(last, 'Шаблон загружен и открыт'); else if (n > 1) JP.toast(`Загружено шаблонов: ${n}`); else if (bad) JP.toast('В файле нет шаблона. Подойдут .json песочницы, .html с кодом профиля и .mhtml со страницей JanitorAI'); JP.save(); JP.emit('shelf'); if (pages.length) JP.me.open(pages);
+  }
+  const picker = h('input', { type: 'file', id: 'tplFile', accept: '.json,.html,.htm,.txt,.css,.mhtml,.mht', multiple: true, hidden: true }); document.body.append(picker); picker.onchange = async () => { const L = [...picker.files]; picker.value = ''; if (L.length) await take(L); };
 
   /* Копия из файла добавляется к тому, что уже есть. Такие же шаблоны пропускаются, изменённые встают рядом под новым именем */
   const obj = x => !!x && typeof x === 'object' && !Array.isArray(x), tidy = S => { const B = JP.blank(); if (!obj(S)) return null; ['html', 'css'].forEach(k => { if (typeof S[k] === 'string') B[k] = S[k]; }); if (obj(S.visual)) Object.keys(B.visual).forEach(k => { if (obj(S.visual[k])) Object.entries(S.visual[k]).forEach(([s, o]) => { if (obj(o)) B.visual[k][s] = o; }); }); ['keyframes', 'fix', 'theme', 'head', 'pal'].forEach(k => { if (obj(S[k])) B[k] = S[k]; }); return B; };
@@ -54,7 +67,7 @@
   /* Живые миниатюры готовых шаблонов: сначала виден рисунок, страница заменяет его, когда готова.
      Собираются по одной и только те, до которых докрутили. rest() убирает их из памяти */
   const line = []; let busy = null, calmT = 0;
-  const next = () => { if (busy || calmT || !line.length) return; calmT = (window.requestIdleCallback || (f => setTimeout(f, 60)))(() => { calmT = 0; const b = line.shift(); if (!b || !b.isConnected || b.querySelector('iframe')) return next(); busy = b; b._S = fresh(b.dataset.k); shoot(b, f => { if (f && f.isConnected) requestAnimationFrame(() => b.classList.add('on')); if (busy === b) busy = null; next(); }); }, { timeout: 400 }); };
+  const next = () => { if (busy || calmT || !line.length) return; calmT = (window.requestIdleCallback || (f => setTimeout(f, 60)))(() => { calmT = 0; const b = line.shift(); if (!b || !b.isConnected || b.querySelector('iframe')) return next(); busy = b; b._S = b._S || fresh(b.dataset.k); shoot(b, f => { if (f && f.isConnected) requestAnimationFrame(() => b.classList.add('on')); if (busy === b) busy = null; next(); }); }, { timeout: 400 }); };
   const seen = new IntersectionObserver(L => { L.forEach(e => { const i = line.indexOf(e.target); if (e.isIntersecting) { if (i < 0 && !e.target.querySelector('iframe')) line.push(e.target); } else if (i >= 0) line.splice(i, 1); }); next(); }, { rootMargin: '120px' });
   const fitted = new ResizeObserver(L => L.forEach(e => e.target.style.setProperty('--z', e.contentRect.width / 1440)));
   const live = k => { const i = h('span', { class: 'ico live', 'data-k': k }); i.innerHTML = JPProfiles.THUMB[k]; fitted.observe(i); seen.observe(i); return i; };
@@ -152,15 +165,28 @@
   function open(S, n) { settle(); const left = stash(); JP.swap(S, { id: '', name: '' }); UI.hint = n; JP.save(); draw(); JP.toast(left ? 'Прежний дизайн лежит в «Моих шаблонах», в «Несохранённых». Вернуть сразу: Ctrl+Z' : 'Открыт новый шаблон. Вернуть прежний: Ctrl+Z'); }
   function drawReady(p = $('#readyBox')) {
     /* Плитки собираются один раз: если их пересоздавать, миниатюры грузились бы заново при каждом щелчке */
-    const now = onNow(), L = JPProfiles.LIST;
+    const now = onNow(), L = JPProfiles.LIST, [[, DONE], [, EMPTY]] = JPProfiles.GROUPS, on = UI.tpl = { empty: false, ready: true, mine: false, ...UI.tpl };
     if (!p.firstChild) {
       p.append(h('p', { class: 'hint' }, 'Щёлкните, чтобы открыть. Ваш дизайн не пропадёт: если вы его не сохранили, он ляжет в «Несохранённые» в «Моих шаблонах».'));
-      JPProfiles.GROUPS.forEach(([t, G]) => { p.append(h('h4', {}, t)); G.forEach(k => p.append(h('button', { class: 'preset ready', type: 'button', 'data-k': k, onclick: () => wear(k) }, live(k), h('span', {}, h('b', {}, L[k].name), h('small', {}, JPProfiles.ABOUT[k]))))); });
-      p.append(h('button', { class: 'btn full', onclick: () => $('#openShelf').click() }, 'Мои шаблоны'));
+      const part = (k, t, ...body) => { const d = h('details', { class: 'grp', 'data-tpl': k }, h('summary', {}, h('span', {}, t, ' ', h('small', { class: 'tnum', translate: 'no' }))), h('div', { class: 'grp-in' }, body)); d.open = !!on[k]; d.ontoggle = () => { if (UI.tpl[k] === d.open) return; UI.tpl[k] = d.open; JP.save(); }; return d; };
+      const tiles = G => h('div', { class: 'tplgrid' }, G.map(k => h('button', { class: 'preset ready', type: 'button', 'data-k': k, onclick: () => wear(k) }, live(k), h('span', {}, h('b', {}, L[k].name), h('small', {}, JPProfiles.ABOUT[k])))));
+      p.append(part('empty', 'Пустые профили', tiles(EMPTY)), part('ready', 'Готовые шаблоны', tiles(DONE)), part('mine', 'Мои шаблоны', h('div', { class: 'tmine' },
+        h('button', { class: 'btn full', type: 'button', title: 'Файл песочницы .json, код профиля .html или страница JanitorAI .mhtml', onclick: () => picker.click() }, 'Загрузить из файла'), h('button', { class: 'btn full', type: 'button', title: 'Ctrl + S', onclick: () => save() }, 'Сохранить открытый дизайн'), h('button', { class: 'btn full', type: 'button', onclick: () => $('#openShelf').click() }, 'Переименовать или удалить')), h('p', { class: 'hint tnone' }, 'Здесь появятся шаблоны, которые вы сохраните или загрузите.'), h('div', { class: 'tplgrid rmine' }), h('div', { class: 'rdraft' }, h('h4', {}, 'Несохранённые'), h('div', { class: 'tplgrid' }))));
+      const num = { empty: EMPTY.length, ready: DONE.length }; Object.entries(num).forEach(([k, n]) => { p.querySelector(`[data-tpl=${k}] .tnum`).textContent = n; });
     } else wake(p);
-    p.querySelectorAll('.ready').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === now));
+    p.querySelectorAll('[data-tpl]').forEach(d => { if (d.open !== !!on[d.dataset.tpl]) d.open = !!on[d.dataset.tpl]; }); own(p);
+    p.querySelectorAll('.ready[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === now));
   }
+  /* Свои шаблоны теми же плитками. Плитка пересобирается, только когда её шаблон изменился */
+  function own(p) {
+    const d = read(), tile = (x, name, go) => { const i = h('span', { class: 'ico live' }); i._S = x.S; fitted.observe(i); seen.observe(i); const b = h('button', { class: 'preset ready', type: 'button', 'data-id': x.id, onclick: go }, i, h('span', {}, h('b', { translate: name ? 'no' : null }, name || 'Без названия'), h('small', { translate: 'no' }))); b._t = x.t + '|' + name; return b; };
+    const put = (box, L, name, go) => { const was = new Map([...box.children].map(e => [e.dataset.id, e])), now = L.map(x => { const e = was.get(x.id); return e && e._t === x.t + '|' + name(x) ? e : tile(x, name(x), () => go(x.id)); }); [...box.children].forEach(e => { if (!now.includes(e)) { const i = e.querySelector('.ico'), n = line.indexOf(i); if (n >= 0) line.splice(n, 1); if (busy === i) busy = null; seen.unobserve(i); fitted.unobserve(i); e.remove(); } }); now.forEach((e, i) => { if (box.children[i] !== e) box.insertBefore(e, box.children[i] || null); }); L.forEach((x, i) => { const cur = x.id === UI.pid; now[i].setAttribute('aria-pressed', cur); now[i].querySelector('small').textContent = cur ? JPLang.t('открыт сейчас') : when(x.t); }); };
+    put(p.querySelector('.rmine'), [...d.profiles].sort((a, b) => (b.t || 0) - (a.t || 0)), x => x.name, k => { const x = k !== UI.pid && read().profiles.find(y => y.id === k); if (x) load(x, 'Шаблон открыт'); });
+    put(p.querySelector('.rdraft .tplgrid'), d.drafts, () => '', k => { const x = read().drafts.find(y => y.id === k); if (x) open(copy(x.S), ''); });
+    p.querySelector('.rdraft').hidden = !d.drafts.length; p.querySelector('.tnone').hidden = !!(d.profiles.length || d.drafts.length); p.querySelector('[data-tpl=mine] .tnum').textContent = d.profiles.length || '';
+  }
+  JP.on('shelf', () => { const p = $('#readyBox'); if (p && p.firstChild && !p.hidden && UI.left && UI.tab === 'ready') drawReady(p); });
   const press = e => { if (!(e.ctrlKey || e.metaKey) || e.repeat) return; const s = e.code === 'KeyS' && !e.shiftKey && !e.altKey, n = e.code === 'KeyN' && e.altKey !== e.shiftKey; if (!s && !n) return; e.preventDefault(); e.stopPropagation(); if (JP.asleep || document.querySelector('dialog[open]:not(#shelfDlg)')) return; const typing = document.activeElement === code, a = code.selectionStart, z = code.selectionEnd, y = code.scrollTop; settle(); /* уход из поля сразу применяет набранное */ if (!s) { if (dlg && dlg.open) dlg.close(); return begin(); } save(); if (typing) { code.focus({ preventScroll: true }); code.setSelectionRange(a, z); code.scrollTop = y; } };
   window.addEventListener('keydown', press, true); JP.on('doc', d => { if (d && d.addEventListener) d.addEventListener('keydown', press, true); });
-  window.JPShelf = { save, begin, dirty, press, merge, panel, grab, put, read, keep, split, page, drawReady, rest, canvas };
+  window.JPShelf = { save, begin, dirty, press, merge, panel, grab, put, read, keep, show, take, split, page, drawReady, rest, canvas };
 })();

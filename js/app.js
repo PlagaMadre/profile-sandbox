@@ -28,9 +28,15 @@
   JP.load = S => { undo.length = redo.length = 0; lost = false; show(S); };
   /* Новый шаблон как шаг истории: Ctrl+Z вернёт прежний */
   JP.swap = (S, tag, stay) => { JP.snap(); if (!JP.hop(tag, S, stay)) { undo.pop(); return false; } show(S); return true; };
+  JP.dropIdle = () => { if (undo.length && alike(undo[undo.length - 1][0], JSON.stringify(JP.S))) JP.dropSnap(); };
   JP.dropSnap = () => { undo.pop(); lastKey = null; };
   JP.change = (fn, key) => { JP.snap(key); fn(JP.S); JP.refresh(); };
-  const jump = (from, to, n = 1) => { if (from.length < n) return; to.push(shot()); while (n-- > 1) to.push(from.pop()); const html = JP.S.html, [s, sel, open, tag] = from.pop(); if (tag && JP.tag && tag.id !== JP.tag.id) JP.hop(tag, JSON.parse(s), false, true); JP.S = JSON.parse(s); if (JP.S.html !== html) { JP.sel = JSON.parse(sel); JP.grid.open = open; JP.grid.cell = null; JP.target = null; JP.pseudo = JP.state = ''; } lastKey = null; JP.refresh(); JP.emit('state'); };
+  /* Одно и то же состояние: порядок свойств и пустые отметки не считаются */
+  const tidy = v => (v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().map(k => [k, tidy(v[k])]) : v), whole = t => { const o = JSON.parse(t); if (o.fix && !Object.keys(o.fix).length) delete o.fix; return JSON.stringify(tidy(o)); };
+  const alike = (a, b) => a === b || Math.abs(a.length - b.length) < 14 && whole(a) === whole(b);
+  /* Поле кода само отменило ввод и вернулось к состоянию, которое есть в истории: встаём на него, а не добавляем новый шаг */
+  JP.fold = () => { const cur = JSON.stringify(JP.S); let i = undo.length - 1; while (i >= 0 && !alike(undo[i][0], cur)) i--; if (i < 0) return; redo.push(...undo.splice(i).slice(1).reverse()); lastKey = null; $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length; JP.emit('steps'); };
+  const jump = (from, to, n = 1) => { if (from.length < n) return; /* шаги без изменений не в счёт: иначе Ctrl+Z нажат, а на холсте ничего */ if (n === 1) { const cur = JSON.stringify(JP.S), id = JP.tag && JP.tag.id; while (from.length > 1 && alike(from[from.length - 1][0], cur) && (from[from.length - 1][3] || {}).id === (id || (from[from.length - 1][3] || {}).id)) from.pop(); } to.push(shot()); while (n-- > 1) to.push(from.pop()); const html = JP.S.html, [s, sel, open, tag] = from.pop(); if (tag && JP.tag && tag.id !== JP.tag.id) JP.hop(tag, JSON.parse(s), false, true); JP.S = JSON.parse(s); if (JP.S.html !== html) { JP.sel = JSON.parse(sel); JP.grid.open = open; JP.grid.cell = null; JP.target = null; JP.pseudo = JP.state = ''; } lastKey = null; JP.refresh(); JP.emit('state'); };
   JP.undo = () => jump(undo, redo); JP.redo = () => jump(redo, undo);
   /* Для списка шагов: все состояния по порядку и номер нынешнего */
   JP.history = () => ({ list: [...undo.map(x => x[0]), JSON.stringify(JP.S), ...redo.map(x => x[0]).reverse()], at: undo.length, cut: lost });
@@ -188,11 +194,11 @@
   /* «All Code» поправили прямо в тексте: каждая часть возвращается на своё место */
   JP.applyDoc = (was, now) => { now = JPNow.undo(now);
     const cut = t => { let css = ''; const html = t.replace(/<style[^>]*>([\s\S]*?)(<\/style\s*>|$)/gi, (m, c) => { css += c; return ''; }).trim(), L = css.split(/^[ \t]*\/\* ═══ \[(\w+)\][^\n]*? ═══ \*\/\n?/m), P = { '': L[0].trim() }, ids = []; for (let i = 1; i < L.length; i += 2) { ids.push(L[i]); P[L[i]] = L[i + 1]; } return { html, P, ids }; };
-    const A = cut(was), B = cut(now); if (!A.ids.length && A.P[''] || A.ids.join() !== B.ids.join()) return false; const err = [], S = JP.S, seen = {}, extra = [], keep = JSON.stringify(S);
+    const A = cut(was), B = cut(now); if (!A.ids.length && A.P[''] || A.ids.join() !== B.ids.join()) return false; const err = [], S = JP.S, seen = {}, extra = [];
     A.ids.forEach(id => { if (id === 'user' || id === 'fix' || A.P[id] === B.P[id]) return; if (JPFix.errors(B.P[id]).length > JPFix.errors(A.P[id]).length) err.push(...JPFix.errors(B.P[id])); }); if (err.length) return err[0].msg;
     A.ids.forEach(id => { if (id !== 'user' && id !== 'fix') extra.push(...JPFix.take(S, A.P[id], B.P[id], id === 'visual', seen)); });
     if (A.html !== B.html) S.html = B.html.replace(DIV_HTML, '').trim(); if (A.P.user !== B.P.user) S.css = dedent((B.P.user || '').replace(DIV_CSS, '')).trim(); if (B.P[''] && B.P[''] !== A.P['']) extra.push(B.P['']);
-    if (extra.length) S.css = (S.css.trim() + '\n\n' + extra.join('\n')).trim(); if (JSON.stringify(S) !== keep) JP.refresh(); return true;
+    if (extra.length) S.css = (S.css.trim() + '\n\n' + extra.join('\n')).trim(); return true;
   };
   const dedent = s => { const m = s.split('\n').filter(l => l.trim()).map(l => /^ */.exec(l)[0].length), k = m.length ? Math.min(...m) : 0; return k ? s.replace(new RegExp(`^ {${k}}`, 'gm'), '') : s; };
 
@@ -293,8 +299,8 @@
   });
   JP.reload = () => { const v = () => JP.doc && JP.doc.defaultView, y = v() ? v().scrollY : 0; frame.addEventListener('load', () => v() && v().scrollTo(0, y), { once: true }); JP.start(); };
   /* Песочницу обновили, а вкладка открыта давно: предлагаем перезагрузить. js/ver.js грузится мимо кэша и работает и с диска */
-  const mine = +(/v=(\d+)/.exec((document.querySelector('script[src*="js/app.js"]') || {}).src) || [])[1]; let asked = 0;
-  window.JPVer = v => { if (!mine || v <= mine || $('#fresh')) return; const { h } = JP.ui; document.body.append(h('div', { id: 'fresh', role: 'status' }, h('span', {}, 'Песочница обновилась. Профиль сохранён.'), h('button', { class: 'btn main small', onclick: () => location.reload() }, 'Обновить страницу'))); };
+  const mine = (/v=([\w.]+)/.exec((document.querySelector('script[src*="js/app.js"]') || {}).src) || [])[1]; let asked = 0;
+  window.JPVer = v => { if (!mine || String(v) === mine || $('#fresh')) return; const { h } = JP.ui; document.body.append(h('div', { id: 'fresh', role: 'status' }, h('span', {}, 'Песочница обновилась. Профиль сохранён.'), h('button', { class: 'btn main small', onclick: () => location.reload() }, 'Обновить страницу'))); };
   addEventListener('focus', () => { if (Date.now() - asked < 15000) return; asked = Date.now(); const s = document.createElement('script'); s.src = 'js/ver.js?t=' + asked; s.onload = s.onerror = () => s.remove(); document.head.append(s); });
   JP.start = () => { frame.srcdoc = JPSite.doc('', '', JP.UI.cards); };
   JP.reset = () => { JP.sel = []; JP.pop = ''; JP.change(() => { JP.S = blank(); }); JP.emit('state'); };

@@ -2690,6 +2690,17 @@ HTML добавлен в конец Bio => HTML added to the end of Bio
 Кнопка бота => Bot button
 Найти бота => Find a bot
 Взять пример => Use a sample
+Пустые профили => Blank profiles
+Шаблон загружен и открыт => Template loaded and opened
+В файле нет шаблона. Подойдут .json песочницы, .html с кодом профиля и .mhtml со страницей JanitorAI => No template in this file. You can use a sandbox .json, an .html with profile code or an .mhtml of a JanitorAI page
+Файл песочницы .json, код профиля .html или страница JanitorAI .mhtml => A sandbox .json, profile code in .html or a JanitorAI page in .mhtml
+Сохранить открытый дизайн => Save the open design
+Переименовать или удалить => Rename or delete
+Здесь появятся шаблоны, которые вы сохраните или загрузите. => Templates you save or load will appear here.
+Без названия => Untitled
+Открыть дизайн на холсте => Open the design on the canvas
+Он сохранится и в «Мои шаблоны», тексты появятся на вкладке «Заглушка». Прежний дизайн вернёт Ctrl+Z. => It is also saved to “My templates”, and the texts appear on the “Placeholder” tab. Ctrl+Z brings the previous design back.
+Дизайн на холсте и в «Мои шаблоны», тексты лежат на вкладке «Заглушка» => The design is on the canvas and in “My templates”, the texts are on the “Placeholder” tab
 Раздел, открытый с самого начала => The section that is open from the start
 Примеры картинок => Sample pictures
 Для примерки. На JanitorAI примеры не откроются, там нужна ссылка на вашу картинку. => For trying things out. Samples will not load on JanitorAI: use a link to your own picture there.
@@ -3511,7 +3522,7 @@ url() в style: сайт, скорее всего, вырежет => url() in st
     [/^\. Вырез обрезает.*$/, '. A cutout also clips whatever sticks out: shadows, the chat ribbon.'],
     [/^Технические классы, у которых есть постоянная замена: (\d+)\..*$/, 'Technical classes that have a permanent replacement: $1. The replacement survives site updates and makes broken rules work again.'],
     [/^([\s\S]+) \((\d+) мест\)$/, '$1 ($2 places)'],
-    [/^Символ ([^а-яё]+)$/i, 'Symbol $1'], [/^Стиль скопирован, эффектов: (\d+)$/, 'Style copied, effects: $1'], [/^Вид вставлен, элементов: (\d+)$/, 'Look pasted, elements: $1'], [/^Стили вставлены, элементов: (\d+)$/, 'Styles pasted, elements: $1'], [/^после: (.+)$/, 'after: $1'], [/^Оживить: (.+)$/, 'Animate: $1'], [/^На странице: (\d+)$/, 'On the page: $1'], [/^Скопировано: ([.#\w].*)$/, 'Copied: $1'], [/^Пока не применено: ([\s\S]+)$/, 'Not applied yet: $1'], [/^Правка сохранится, когда в коде не останется ошибки: ([\s\S]+)$/, 'Your edit will be saved once this error is fixed: $1'], [/^Скрытое в Bio (\d+\/\d+)$/, 'Hidden in Bio $1'], [/^Контуров было (\d+), взят самый большой$/, 'There were $1 outlines, the largest was used'], [/^Ботов: (\d+), значков: (\d+), картинок: (\d+)$/, 'Bots: $1, badges: $2, pictures: $3'], [/^Картинок рядом с файлом: (\d+)\. Выберите папку, которую браузер сохранил вместе со страницей\. Без неё картинки загрузятся с JanitorAI\.$/, 'Pictures stored next to the file: $1. Choose the folder your browser saved with the page. Without it the pictures will load from JanitorAI.'], [/^Разобрать на части: (.+)$/, 'Split into parts: $1'], [/^Собрать обратно: (.+)$/, 'Put back together: $1'],
+    [/^Символ ([^а-яё]+)$/i, 'Symbol $1'], [/^Стиль скопирован, эффектов: (\d+)$/, 'Style copied, effects: $1'], [/^Вид вставлен, элементов: (\d+)$/, 'Look pasted, elements: $1'], [/^Стили вставлены, элементов: (\d+)$/, 'Styles pasted, elements: $1'], [/^после: (.+)$/, 'after: $1'], [/^Оживить: (.+)$/, 'Animate: $1'], [/^На странице: (\d+)$/, 'On the page: $1'], [/^Скопировано: ([.#\w].*)$/, 'Copied: $1'], [/^Загружено шаблонов: (\d+)$/, 'Templates loaded: $1'], [/^Пока не применено: ([\s\S]+)$/, 'Not applied yet: $1'], [/^Правка сохранится, когда в коде не останется ошибки: ([\s\S]+)$/, 'Your edit will be saved once this error is fixed: $1'], [/^Скрытое в Bio (\d+\/\d+)$/, 'Hidden in Bio $1'], [/^Контуров было (\d+), взят самый большой$/, 'There were $1 outlines, the largest was used'], [/^Ботов: (\d+), значков: (\d+), картинок: (\d+)$/, 'Bots: $1, badges: $2, pictures: $3'], [/^Картинок рядом с файлом: (\d+)\. Выберите папку, которую браузер сохранил вместе со страницей\. Без неё картинки загрузятся с JanitorAI\.$/, 'Pictures stored next to the file: $1. Choose the folder your browser saved with the page. Without it the pictures will load from JanitorAI.'], [/^Разобрать на части: (.+)$/, 'Split into parts: $1'], [/^Собрать обратно: (.+)$/, 'Put back together: $1'],
     [/^Части \((\d+)\) встанут в ячейки примерно там же, где стоят сейчас\. Потом их можно двигать и растягивать\.$/, 'The parts ($1) will go into cells roughly where they are now. Then you can move and resize them.'],
     [/^(\d+) из (\d+), рядов (\d+)$/, '$1 of $2, $3 rows'], [/^(.+), строка (\d+)$/, '$1, line $2'], [/^строка (\d+)$/, 'line $1'], [/^Строка (\d+): ([\s\S]+)$/, 'Line $1: $2'],
     [/^(.+) скопирован(?:а|о)?((?:\. |: )[\s\S]+)?$/, (m, a, b) => `${T(a)} copied${b ? tail(b) : ''}`],
