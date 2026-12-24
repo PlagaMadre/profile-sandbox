@@ -139,7 +139,9 @@
     const b = d.bots[i], T = Array.isArray(b && b.tags) ? b.tags : []; if (!b) return { ...BOT, author: nick(d) };
     return { ...BOT, name: b.name, author: nick(d), pic: (b.net || '').replace(/\?.*$/, '') || b.img || '', spare: b.net ? b.img || '' : '', msgs: b.chats, chats: few(b.chats), tokens: b.tokens, limit: T.some(t => t[0] === 'limitless'), tags: T.filter(t => t[0] !== 'limitless').map(t => (t[0] === 'custom' ? '#' + t[2].replace(/^#/, '') : t[2].replace(/^[^\p{L}]+/u, ''))).join(', ') };
   };
-  const pull = (d, i) => { UI.from = d ? d.name : ''; UI.pick = d ? i : 0; UI.bot = d ? fromMe(d, i) : { ...BOT }; bot(); JP.save(); JP.emit('shelf'); drawBot(true); };
+  /* Любая перемена бота это шаг истории: Ctrl+Z вернёт и аватар из файла */
+  const alter = (fn, key) => { JP.snap(key); fn(); bot(); JP.refresh(); JP.emit('shelf'); };
+  const pull = (d, i) => { alter(() => { UI.from = d ? d.name : ''; UI.pick = d ? i : 0; UI.bot = d ? fromMe(d, i) : { ...BOT }; }); drawBot(true); };
   /* Первый раз всё подставляется само, если страницу бота ещё не меняли */
   const auto = () => { if (UI.from !== undefined || !JP.me || !JP.me.data) return; if (!plain(UI.bot)) { UI.from = ''; return; } const d = JP.me.data; UI.from = d.name; UI.pick = 0; UI.bot = fromMe(d, 0); JP.save(); };
   JP.on('redraw', () => { if (UI.from !== undefined) return; auto(); if (UI.from) bot(); });
@@ -160,9 +162,9 @@
     JPSite.setMe(null); d.querySelectorAll('[data-slot=similar]').forEach(e => { e.innerHTML = JPSite.cards(3); e.querySelectorAll('.pp-cc-creator-name').forEach((c, i) => { const n = [...c.childNodes].find(x => x.nodeType === 3 && x.data.trim()); if (n) n.data = '@' + WHO[i % WHO.length]; }); }); JPSite.setMe(JP.me ? JP.me.data : null);
   }
   /* Аватар из файла уменьшается: он хранится в браузере вместе с настройками */
-  const pickPic = () => { const { h } = JP.ui, i = h('input', { type: 'file', accept: 'image/*' }); i.onchange = async () => { if (!i.files[0]) return; UI.bot.pic = await JP.me.shrink(i.files[0], 700); UI.bot.spare = ''; bot(); JP.save(); JP.emit('shelf'); drawBot(true); }; i.click(); };
+  const pickPic = () => { const { h } = JP.ui, i = h('input', { type: 'file', accept: 'image/*' }); i.onchange = async () => { if (!i.files[0]) return; const pic = await JP.me.shrink(i.files[0], 700); alter(() => { UI.bot.pic = pic; UI.bot.spare = ''; }); drawBot(true); }; i.click(); };
   function drawBot(force) {
-    const { h } = JP.ui, p = $('#pane-demo'); if (force !== true && p.contains(document.activeElement)) return; const f = (k, l) => { const v = UI.bot[k], data = /^data:/.test(v), i = h('input', { type: 'text', 'aria-label': l, value: data ? '' : v, placeholder: data ? 'Картинка из файла' : '' }); i.oninput = () => { UI.bot[k] = i.value; bot(); JP.save(); JP.emit('shelf'); }; return h('div', { class: 'field tall' }, h('label', {}, l), i); };
+    const { h } = JP.ui, p = $('#pane-demo'); if (force !== true && p.contains(document.activeElement)) return; const f = (k, l) => { const v = UI.bot[k], data = /^data:/.test(v), i = h('input', { type: 'text', 'data-bot': k, 'aria-label': l, value: data ? '' : v, placeholder: data ? 'Картинка из файла' : '' }); i.oninput = () => alter(() => { UI.bot[k] = i.value; }, 'bot:' + k); return h('div', { class: 'field tall' }, h('label', {}, l), i); };
     p.replaceChildren(h('p', { class: 'hint' }, 'Только для вида страницы. В код Bio это не попадает.'), ...fromPane(h), f('name', 'Имя бота'), f('author', 'Автор'), f('pic', 'Адрес аватара'), h('button', { class: 'btn full', style: 'margin:2px 0 12px', onclick: pickPic }, 'Аватар из файла'), f('tags', 'Теги через запятую, свои с #'), h('button', { class: 'btn full', onclick: () => pull(null) }, 'Вернуть пример'));
   }
 
@@ -191,7 +193,7 @@
   const FROM = ['name', 'author', 'tags', 'chats', 'msgs', 'likes', 'tokens'], picOk = v => (typeof v === 'string' && /^(https:|data:image\/)/.test(v) ? v : '');
   const botOf = x => { const s = x || { ...UI.bot, from: UI.from, pick: UI.pick }, o = {}; FROM.forEach(k => { o[k] = String(typeof s[k] === 'string' ? s[k] : BOT[k]).slice(0, 600); }); o.pic = picOk(s.pic); o.dates = Array.isArray(s.dates) && s.dates.length === 3 ? s.dates.map(t => String(t).slice(0, 40)) : BOT.dates; o.limit = s.limit !== false; o.from = typeof s.from === 'string' ? s.from.slice(0, 60) : ''; o.pick = +s.pick || 0; return o; };
   const called = () => (plain(UI.bot) ? '' : UI.bot.name.trim().slice(0, 60));
-  const wear = b => { const { from, pick, ...o } = b, d = people().find(x => x.name === from), src = d && d.bots[pick]; UI.from = d ? from : ''; UI.pick = d ? pick : 0; UI.bot = { ...BOT, ...o, spare: src && src.name === o.name && src.net ? src.img || '' : '' }; bot(); JP.save(); if (UI.tab === 'demo') drawBot(true); };
+  const wear = b => { const { from, pick, ...o } = b, d = people().find(x => x.name === from), src = d && d.bots[pick]; UI.from = d ? from : ''; UI.pick = d ? pick : 0; UI.bot = { ...BOT, ...o, spare: src && src.name === o.name && src.net ? src.img || '' : '' }; bot(); JP.save(); if (UI.tab !== 'demo') return; const a = document.activeElement, k = a && a.dataset.bot; drawBot(true); const i = k && $(`#pane-demo [data-bot="${k}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
 
   /* ---------- экран ---------- */
   const DEV = [['Компьютер', wide, 900, false], ['Вся страница', wide, 900, true], ['Телефон', small, 844, false]];

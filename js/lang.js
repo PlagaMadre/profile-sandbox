@@ -4,6 +4,12 @@
    Новая подпись: добавьте строку «по-русски => in English». Чего не хватает, видно в JPLang.missing. */
 (function () {
   const DICT = `
+Прокрутить область => Scroll the canvas
+Зажать колёсико и тянуть => Hold the wheel and drag
+Автор бота => Bot author
+Аватар бота => Bot avatar
+Теги бота => Bot tags
+Другой бот => Another bot
 Bio на разных экранах => Bio on different screens
 Пример => Example
 Загрузите свою страницу в редакторе профиля, и ник, аватар и боты появятся здесь. => Load your page in the profile editor, and your nickname, avatar and bots will show up here.

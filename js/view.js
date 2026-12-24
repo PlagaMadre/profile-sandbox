@@ -21,6 +21,18 @@
     [['scrollLeft', 'scrollWidth', 'clientWidth', e.clientX], ['scrollTop', 'scrollHeight', 'clientHeight', e.clientY]].forEach(([p, all, see, at], i) => { const to = drag[i] - at, ok = Math.max(0, Math.min(stage[all] - stage[see], to)); drag[i] += ok - to; stage[p] = Math.round(ok); }); }, true);
   ['pointerup', 'pointercancel'].forEach(n => stage.addEventListener(n, e => { if (!drag) return; e.stopPropagation(); drag = null; body.classList.remove('grab'); }, true)); addEventListener('blur', () => { if (!document.hasFocus()) grip(false); });
 
+  /* ---------- зажатое колёсико: область едет за мышью и в «Правке», и в «Просмотре». Сначала двигается приближенный холст, потом листается страница ---------- */
+  let mid = null;
+  const shift = (el, p, all, see, d) => { const to = el[p] + d, ok = Math.max(0, Math.min(el[all] - el[see], to)); el[p] = ok; return to - ok; };
+  const midMove = e => {
+    if (!mid) return; if (!(e.buttons & 4)) return midEnd(); e.preventDefault(); const dx = mid.x - e.screenX, dy = mid.y - e.screenY; mid.x = e.screenX; mid.y = e.screenY; if (dx || dy) mid.on = true;
+    const x = JP.bare ? dx : shift(stage, 'scrollLeft', 'scrollWidth', 'clientWidth', dx), y = JP.bare ? dy : shift(stage, 'scrollTop', 'scrollHeight', 'clientHeight', dy), k = scale(); if ((x || y) && JP.doc) JP.doc.defaultView.scrollBy({ left: x / k, top: y / k, behavior: 'instant' });
+  };
+  const midEnd = () => { if (!mid) return; mid = null; body.classList.remove('grab'); };
+  /* Без preventDefault браузер включает свою прокрутку, а щелчок колёсиком по ссылке открывает вкладку */
+  const middle = (d, on) => { d.addEventListener('mousedown', e => { if (e.button !== 1 || !on(e)) return; e.preventDefault(); mid = { x: e.screenX, y: e.screenY }; body.classList.add('grab'); }, true); d.addEventListener('mousemove', midMove, true); d.addEventListener('mouseup', e => { if (e.button === 1) midEnd(); }, true); d.addEventListener('auxclick', e => { if (e.button === 1 && on(e)) e.preventDefault(); }, true); };
+  middle(document, e => stage.contains(e.target) && !modal()); addEventListener('blur', () => { if (!document.hasFocus()) midEnd(); });
+
   /* ---------- скрытый интерфейс: профиль во всё окно, как у посетителя ---------- */
   let was = null; const tip = h('div', { id: 'bareTip', role: 'status', hidden: true }); body.append(tip);
   function bare(on) {
@@ -33,7 +45,7 @@
   /* ---------- все клавиши ---------- */
   const MORE = () => [
     ['Выбор и правка', [...JP.KEYS[0], ...JP.KEYS[1], ['Сдвинуть на 10 px', 'Shift + стрелки']]],
-    ['Холст', [['Скрыть или вернуть интерфейс', 'Ctrl + \\'], ['Приблизить', 'Ctrl + колёсико'], ['Уместить профиль', 'Shift + 1'], ['Масштаб 100%', 'Shift + 0'], ['Двигать приближенный холст', 'Пробел + тянуть']]],
+    ['Холст', [['Скрыть или вернуть интерфейс', 'Ctrl + \\'], ['Приблизить', 'Ctrl + колёсико'], ['Уместить профиль', 'Shift + 1'], ['Масштаб 100%', 'Shift + 0'], ['Двигать приближенный холст', 'Пробел + тянуть'], ['Прокрутить область', 'Зажать колёсико и тянуть']]],
     ['Размер и углы', [['Без прилипания', 'Alt + тянуть за край'], ['Поставить блок точно, без сетки', 'Ctrl + тянуть плитку'], ['Один угол', 'Тянуть кружок'], ['Все углы', 'Подержать кружок'], ['Поворот по 15°', 'Shift + тянуть за углом']]],
     ['Карта сетки', [['Переставить блок', 'Стрелки'], ['Растянуть по ячейкам', 'Shift + стрелки'], ['Выбрать все блоки', 'Ctrl + A']]],
     ['Поиск и код', [...JP.KEYS[2].filter(x => !/\\/.test(x[1])), ['Все клавиши', 'Ctrl + /']]]
@@ -65,7 +77,7 @@
   const up = e => { if (e.code === 'Space' && hand) { e.preventDefault(); e.stopPropagation(); grip(false); } };
   addEventListener('keydown', key, true); addEventListener('keyup', up, true);
   /* Фокус может стоять внутри превью: там те же клавиши и колёсико */
-  const wire = d => { if (!d || d._jpView) return; d._jpView = true; d.addEventListener('keydown', key, true); d.addEventListener('keyup', up, true); d.addEventListener('wheel', e => { const r = frame.getBoundingClientRect(), k = scale(); wheel(e, r.left + e.clientX * k, r.top + e.clientY * k); }, { passive: false, capture: true }); };
+  const wire = d => { if (!d || d._jpView) return; d._jpView = true; middle(d, () => true); d.addEventListener('keydown', key, true); d.addEventListener('keyup', up, true); d.addEventListener('wheel', e => { const r = frame.getBoundingClientRect(), k = scale(); wheel(e, r.left + e.clientX * k, r.top + e.clientY * k); }, { passive: false, capture: true }); };
   JP.on('doc', wire); if (JP.doc) wire(JP.doc);
   JP.view = { zoom, bare, keys };
 })();

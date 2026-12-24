@@ -32,10 +32,12 @@
   const label = (prev, cur) => { const m = memo.get(cur); if (m && m[0] === prev && m[2] === JPLang.lang) return m[1]; const v = diff(prev, cur); if (memo.size > 300) memo.clear(); memo.set(cur, [prev, v, JPLang.lang]); return v; };
 
   let late;
+  /* В Bio бота шаг может поменять только страницу вокруг: имя, аватар, теги */
+  const about = (a, b) => { if (!a || !b || a === b) return null; const x = JSON.parse(a), y = JSON.parse(b), K = ['name', 'author', 'pic', 'tags'].filter(k => x[k] !== y[k]); return K.length === 1 ? [({ name: 'Имя бота', author: 'Автор бота', pic: 'Аватар бота', tags: 'Теги бота' })[K[0]], K[0] === 'pic' ? '' : y[K[0]].slice(0, 40)] : ['Другой бот', y.name.slice(0, 40)]; };
   function draw() {
     const H = JP.history(), first = H.list.length && !H.cut ? 'Начало' : 'Самый ранний шаг'; box.classList.toggle('open', !!UI.hist); head.setAttribute('aria-expanded', !!UI.hist); if (!UI.hist) return;
-    const y = list.scrollTop, low = list.scrollHeight - list.clientHeight - y < 30; list.textContent = ''; let on = null;
-    H.list.forEach((s, i) => { const t = i ? label(H.list[i - 1], s) : [first]; if (!t && i !== H.at) return; const b = h('button', { class: i > H.at ? 'next' : '', 'aria-current': i === H.at ? 'step' : null, onclick: () => { JP.jumpTo(i); const c = list.querySelector('[aria-current]'); if (c) c.focus({ preventScroll: true }); } }, h('span', {}, (t || ['Без видимых изменений'])[0]), t && t[1] && h('small', { translate: 'no' }, t[1])); if (i === H.at) on = b; list.append(b); });
+    const y = list.scrollTop, low = list.scrollHeight - list.clientHeight - y < 30; list.textContent = ''; let on = null; const face = i => (i && H.bots ? about(H.bots[i - 1], H.bots[i]) : null);
+    H.list.forEach((s, i) => { let t = i ? label(H.list[i - 1], s) : [first]; if (!t) t = face(i); if (!t && i !== H.at) return; const b = h('button', { class: i > H.at ? 'next' : '', 'aria-current': i === H.at ? 'step' : null, onclick: () => { JP.jumpTo(i); const c = list.querySelector('[aria-current]'); if (c) c.focus({ preventScroll: true }); } }, h('span', {}, (t || ['Без видимых изменений'])[0]), t && t[1] && h('small', { translate: 'no' }, t[1])); if (i === H.at) on = b; list.append(b); });
     list.scrollTop = low ? list.scrollHeight : y; if (on) { const r = on.offsetTop - list.offsetTop; if (r < list.scrollTop) list.scrollTop = r; else if (r + on.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = r + on.offsetHeight - list.clientHeight; }
   }
   const soon = () => { clearTimeout(late); late = setTimeout(draw, 120); };
