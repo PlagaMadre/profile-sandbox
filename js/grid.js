@@ -88,9 +88,9 @@
   G.clamp = (L, N, dc, dr) => [Math.max(1 - Math.min(...L.map(i => i.c)), Math.min(N + 1 - Math.max(...L.map(i => i.c + i.w)), dc)), Math.max(1 - Math.min(...L.map(i => i.r)), dr)];
   /* Переносит блок в другой контейнер-сетку */
   G.moveInto = (n, box, o) => {
-    JP.snap(); JP.editHtml((all, root) => { const e = all[n], b = all[box]; b.append(e); const q = [...root.querySelectorAll('*')]; JP.sel = [{ bio: q.indexOf(e) }]; });
+    JP.snap(); JP.hold(() => { JP.editHtml((all, root) => { const e = all[n], b = all[box]; b.append(e); const q = [...root.querySelectorAll('*')]; JP.sel = [{ bio: q.indexOf(e) }]; });
     const s = JP.peekBase(JP.sel[0]); if (s) Object.values(JP.S.visual).forEach(v => v[s] && ['grid-column', 'grid-row', 'translate', 'width', 'max-width', 'min-width'].forEach(p => delete v[s][p])); JP.render();
-    if (G.is(JP.elOf(JP.sel[0]).parentElement)) G.place(JP.sel[0].bio, { w: 1, h: 1, ...o }, 'into'); JP.refresh(); JP.emit('select');
+    if (G.is(JP.elOf(JP.sel[0]).parentElement)) G.place(JP.sel[0].bio, { w: 1, h: 1, ...o }, 'into'); }); JP.refresh(); JP.emit('select');
   };
   /* Меняет местами с соседом и раскладывает по порядку заново */
   G.step = (n, dir) => {

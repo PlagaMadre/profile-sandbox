@@ -21,16 +21,25 @@
     [['scrollLeft', 'scrollWidth', 'clientWidth', e.clientX], ['scrollTop', 'scrollHeight', 'clientHeight', e.clientY]].forEach(([p, all, see, at], i) => { const to = drag[i] - at, ok = Math.max(0, Math.min(stage[all] - stage[see], to)); drag[i] += ok - to; stage[p] = Math.round(ok); }); }, true);
   ['pointerup', 'pointercancel'].forEach(n => stage.addEventListener(n, e => { if (!drag) return; e.stopPropagation(); drag = null; body.classList.remove('grab'); }, true)); addEventListener('blur', () => { if (!document.hasFocus()) grip(false); });
 
-  /* ---------- зажатое колёсико: область едет за мышью и в «Правке», и в «Просмотре». Сначала двигается приближенный холст, потом листается страница ---------- */
-  let mid = null;
+  /* ---------- зажатое колёсико: лента сама ползёт туда, куда отвели мышь, и тем быстрее, чем дальше. Отпустили — встала.
+     Сначала двигается приближенный холст, потом листается страница внутри. Координаты экранные: они одни и те же над холстом и над страницей в «Просмотре» ---------- */
+  let mid = null; const DEAD = 10, spot = document.createElement('div'); spot.className = 'midspot'; spot.hidden = true; spot.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="2.5"/><path d="M16 4l4 5h-8zM16 28l4-5h-8zM4 16l5-4v8zM28 16l-5-4v8z"/></svg>'; document.body.append(spot);
   const shift = (el, p, all, see, d) => { const to = el[p] + d, ok = Math.max(0, Math.min(el[all] - el[see], to)); el[p] = ok; return to - ok; };
-  const midMove = e => {
-    if (!mid) return; if (!(e.buttons & 4)) return midEnd(); e.preventDefault(); const dx = mid.x - e.screenX, dy = mid.y - e.screenY; mid.x = e.screenX; mid.y = e.screenY; if (dx || dy) mid.on = true;
-    const x = JP.bare ? dx : shift(stage, 'scrollLeft', 'scrollWidth', 'clientWidth', dx), y = JP.bare ? dy : shift(stage, 'scrollTop', 'scrollHeight', 'clientHeight', dy), k = scale(); if ((x || y) && JP.doc) JP.doc.defaultView.scrollBy({ left: x / k, top: y / k, behavior: 'instant' });
+  /* Точек в секунду от сдвига мыши: у самой отметки медленно, дальше заметно быстрее */
+  const pace = q => { const a = Math.abs(q) - DEAD; return a <= 0 ? 0 : Math.sign(q) * Math.min(6000, a * 5 + a * a * .06); };
+  const creep = t => {
+    if (!mid) return; const dt = Math.min(.05, (t - mid.t) / 1000 || 0); mid.t = t; mid.rx += pace(mid.dx) * dt; mid.ry += pace(mid.dy) * dt; const dx = Math.trunc(mid.rx), dy = Math.trunc(mid.ry); mid.rx -= dx; mid.ry -= dy;
+    if (dx || dy) { const x = JP.bare ? dx : shift(stage, 'scrollLeft', 'scrollWidth', 'clientWidth', dx), y = JP.bare ? dy : shift(stage, 'scrollTop', 'scrollHeight', 'clientHeight', dy), k = scale(); if ((x || y) && JP.doc) JP.doc.defaultView.scrollBy({ left: x / k, top: y / k, behavior: 'instant' }); }
+    mid.raf = requestAnimationFrame(creep);
   };
-  const midEnd = () => { if (!mid) return; mid = null; body.classList.remove('grab'); };
+  const midMove = e => { if (!mid) return; if (!(e.buttons & 4)) return midEnd(); e.preventDefault(); mid.dx = e.screenX - mid.x; mid.dy = e.screenY - mid.y; };
+  const midEnd = () => { if (!mid) return; cancelAnimationFrame(mid.raf); mid = null; spot.hidden = true; body.classList.remove('creep'); };
+  const midStart = (e, inner) => {
+    midEnd(); const r = frame.getBoundingClientRect(), k = scale(), x = inner ? r.left + e.clientX * k : e.clientX, y = inner ? r.top + e.clientY * k : e.clientY;
+    mid = { x: e.screenX, y: e.screenY, dx: 0, dy: 0, rx: 0, ry: 0, t: performance.now() }; spot.style.left = x + 'px'; spot.style.top = y + 'px'; spot.hidden = false; body.classList.add('creep'); mid.raf = requestAnimationFrame(creep);
+  };
   /* Без preventDefault браузер включает свою прокрутку, а щелчок колёсиком по ссылке открывает вкладку */
-  const middle = (d, on) => { d.addEventListener('mousedown', e => { if (e.button !== 1 || !on(e)) return; e.preventDefault(); mid = { x: e.screenX, y: e.screenY }; body.classList.add('grab'); }, true); d.addEventListener('mousemove', midMove, true); d.addEventListener('mouseup', e => { if (e.button === 1) midEnd(); }, true); d.addEventListener('auxclick', e => { if (e.button === 1 && on(e)) e.preventDefault(); }, true); };
+  const middle = (d, on) => { d.addEventListener('mousedown', e => { if (e.button !== 1 || !on(e)) return; e.preventDefault(); midStart(e, d !== document); }, true); d.addEventListener('mousemove', midMove, true); d.addEventListener('mouseup', e => { if (e.button === 1) midEnd(); }, true); d.addEventListener('auxclick', e => { if (e.button === 1 && on(e)) e.preventDefault(); }, true); };
   middle(document, e => stage.contains(e.target) && !modal()); addEventListener('blur', () => { if (!document.hasFocus()) midEnd(); });
 
   /* ---------- скрытый интерфейс: профиль во всё окно, как у посетителя ---------- */
@@ -45,7 +54,7 @@
   /* ---------- все клавиши ---------- */
   const MORE = () => [
     ['Выбор и правка', [...JP.KEYS[0], ...JP.KEYS[1], ['Сдвинуть на 10 px', 'Shift + стрелки']]],
-    ['Холст', [['Скрыть или вернуть интерфейс', 'Ctrl + \\'], ['Приблизить', 'Ctrl + колёсико'], ['Уместить профиль', 'Shift + 1'], ['Масштаб 100%', 'Shift + 0'], ['Двигать приближенный холст', 'Пробел + тянуть'], ['Прокрутить область', 'Зажать колёсико и тянуть']]],
+    ['Холст', [['Скрыть или вернуть интерфейс', 'Ctrl + \\'], ['Приблизить', 'Ctrl + колёсико'], ['Уместить профиль', 'Shift + 1'], ['Масштаб 100%', 'Shift + 0'], ['Двигать приближенный холст', 'Пробел + тянуть'], ['Прокрутить область', 'Зажать колёсико и отвести мышь']]],
     ['Размер и углы', [['Без прилипания', 'Alt + тянуть за край'], ['Поставить блок точно, без сетки', 'Ctrl + тянуть плитку'], ['Один угол', 'Тянуть кружок'], ['Все углы', 'Подержать кружок'], ['Поворот по 15°', 'Shift + тянуть за углом']]],
     ['Карта сетки', [['Переставить блок', 'Стрелки'], ['Растянуть по ячейкам', 'Shift + стрелки'], ['Выбрать все блоки', 'Ctrl + A']]],
     ['Поиск и код', [...JP.KEYS[2].filter(x => !/\\/.test(x[1])), ['Все клавиши', 'Ctrl + /']]]

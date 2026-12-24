@@ -199,7 +199,31 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
   /* ---------- окна сайта ---------- */
   let layRows = [], layKey = '', layDoc = null;
   /* Строка слоя: название, глаз и, для Bio, корзина */
-  const layRow = (d, txt, pad, at) => { const el = at || JP.elOf(d), off = JP.isOff(el), on = JP.sel.some(s => s.bio === d.bio && s.site === d.site), b = (k, l, go) => h('button', { class: 'mini', title: l, 'aria-label': `${l}: ${txt}`, onclick: go }, glyph(SIGN[k])); const row = h('div', { oncontextmenu: e => el ? JP.menuFor(e, d) : e.preventDefault(), class: 'lr' + (on ? ' sel' : '') + (off ? ' off' : '') }, pickBtn(d, txt, pad), el && b(off ? 'eye0' : 'eye1', off ? 'Показать' : 'Скрыть', () => JP.act.eye(d)), d.bio !== undefined && b('bin', 'Удалить блок', () => JP.act.del([d]))); layRows.push([d, row]); return row; };
+  const layRow = (d, txt, pad, at) => { const el = at || JP.elOf(d), off = JP.isOff(el), on = JP.sel.some(s => s.bio === d.bio && s.site === d.site), b = (k, l, go) => h('button', { class: 'mini', title: l, 'aria-label': `${l}: ${txt}`, onclick: go }, glyph(SIGN[k])); const row = h('div', { oncontextmenu: e => el ? JP.menuFor(e, d) : e.preventDefault(), class: 'lr' + (on ? ' sel' : '') + (off ? ' off' : '') }, pickBtn(d, txt, pad), el && b(off ? 'eye0' : 'eye1', off ? 'Показать' : 'Скрыть', () => JP.act.eye(d)), d.bio !== undefined && b('bin', 'Удалить блок', () => JP.act.del([d]))); layRows.push([d, row]); if (d.bio !== undefined && el) layPull(row, d, el, txt); return row; };
+  /* Слой тянут мышью: по верхнему краю строки — перед ней, по нижнему — после, посередине — внутрь */
+  function layPull(row, d, el, txt) {
+    const btn = row.firstElementChild; btn.addEventListener('dragstart', e => e.preventDefault());
+    btn.addEventListener('pointerdown', e => {
+      if (e.button || e.shiftKey || !JP.canNest(el)) return; let fl = null, to = null, last = e, raf = 0, hot = null; const pane = $('#pane-layers'), tag = h('span', { class: 'laytag' });
+      const clear = () => { if (hot) hot.classList.remove('dbefore', 'dafter', 'dinto'); hot = null; to = null; tag.hidden = true; };
+      const look = v => {
+        clear(); const x = document.elementFromPoint(v.clientX, v.clientY), r = x && x.closest('#pane-layers .lr'), q = r && layRows.find(l => l[1] === r); if (!q || q[0].bio === undefined) return; const t = JP.elOf(q[0]); if (!t || el.contains(t) || t.localName === 'summary') return;
+        const up = t.parentElement, room = JP.roomIn(t), side = up.id === 'jp-bio' || up.dataset.jps === undefined || up === el.parentElement || JP.roomIn(up) === up, b = r.getBoundingClientRect(), f = (v.clientY - b.top) / b.height; let z = room ? f < .28 ? 'before' : f > .75 ? 'after' : 'into' : f < .5 ? 'before' : 'after'; if (!side) { if (!room) return; z = 'into'; }
+        if (z === 'into' && (room === el || el.contains(room))) return; const box = z === 'into' ? room : up, n = +t.dataset.jps, g = !JP.area && box.dataset.jps !== undefined && JP.grid.is(box) ? JP.grid.items(box) : null;
+        if (g) { const m = g.find(i => i.n === n), low = g.reduce((s, i) => Math.max(s, i.r + i.h), 1); to = { box: +box.dataset.jps, home: box === el.parentElement, cell: z === 'into' || !m ? { c: 1, r: low } : { c: m.c, r: z === 'after' ? m.r + m.h : m.r } }; if (z === 'into' && to.home) { to = null; return; } } else to = z === 'into' ? { box: +room.dataset.jps } : { to: n, after: z === 'after' };
+        hot = r; r.classList.add('d' + z); tag.textContent = `${JPLang.t(z === 'into' ? 'Внутрь' : z === 'before' ? 'Перед' : 'После')}: ${r.firstElementChild.textContent}`; tag.hidden = false; tag.style.cssText = `left:${v.clientX + 14}px;top:${v.clientY + 38}px`;
+      };
+      const tick = () => { raf = requestAnimationFrame(tick); const b = pane.getBoundingClientRect(); if (last.clientY > b.bottom - 24) pane.scrollTop += 8; else if (last.clientY < b.top + 24) pane.scrollTop -= 8; look(last); };
+      const mv = v => { last = v; if (!fl) { if (Math.hypot(v.clientX - e.clientX, v.clientY - e.clientY) < 6) return; try { btn.setPointerCapture(e.pointerId); } catch (x) { /* указатель уже отпущен */ } fl = JP.grid.float(btn, e); document.body.append(tag); tick(); } fl.move(v, v.altKey); };
+      const stop = go => {
+        document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); document.removeEventListener('keydown', esc, true); cancelAnimationFrame(raf); if (!fl) return; if (go) look(last); const t = to, copy = last.altKey; clear(); fl.end(); tag.remove();
+        const no = v => { v.preventDefault(); v.stopImmediatePropagation(); }; btn.addEventListener('click', no, true); setTimeout(() => btn.removeEventListener('click', no, true), 0);
+        if (go && t) { if (t.home && !copy) JP.grid.place(d.bio, t.cell); else JP.dropAt(d.bio, t, copy); }
+      };
+      const up = v => { last = v; stop(v.type === 'pointerup'); }, esc = v => { if (v.key === 'Escape') { v.preventDefault(); v.stopPropagation(); stop(false); } };
+      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); document.addEventListener('keydown', esc, true);
+    });
+  }
   const pickBtn = (d, txt, pad) => h('button', { class: JP.sel.some(s => s.bio === d.bio && s.site === d.site) ? 'sel' : '', style: `padding-left:${8 + pad * 14}px`, onclick: e => { JP.select(d, e.shiftKey); const el = JP.elOf(d); el && el.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } }, txt);
   function drawWin() {
     const p = $('#pane-win'); p.textContent = ''; if (!JP.doc) return;
@@ -224,7 +248,7 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     /* Строка «Скрыто» есть всегда и одной высоты, поэтому список под ней не сдвигается */
     const hg = group('Скрыто', hid.length ? h('div', { class: 'adds' }, hid.map(s => h('button', { class: 'add', 'aria-label': 'Показать: ' + nameOf(s), title: 'Показать', onclick: () => { let e = null; try { e = JP.doc.querySelector(s); } catch (x) { /* сложный селектор */ } const d = e && JP.descOf(e); if (d && JP.isOff(JP.elOf(d))) JP.act.show([d]); else { JP.change(() => JP.unhide(s)); JP.emit('redraw'); } } }, glyph(SIGN.eye0), h('span', {}, nameOf(s))))) : h('p', { class: 'hint' }, 'Ничего не скрыто.')); hg.classList.add('hidgrp'); hg.querySelector('summary').append(h('span', { class: 'cnt' }, hid.length));
     /* Всё собирается в стороне и вставляется разом: иначе браузер пересчитывает страницу на каждой группе */
-    fold.add('Моё Bio'); const out = [hg, group('Моё Bio', t.content.children.length ? h('div', { class: 'tree' }, [...t.content.children].flatMap(c => walk(c, 0))) : h('p', { class: 'hint' }, 'Пока пусто.'))];
+    fold.add('Моё Bio'); const out = [t.content.children.length ? h('p', { class: 'hint' }, 'Строку можно тянуть: на середину другой строки, чтобы положить внутрь, на край, чтобы поставить рядом.') : '', hg, group('Моё Bio', t.content.children.length ? h('div', { class: 'tree' }, [...t.content.children].flatMap(c => walk(c, 0))) : h('p', { class: 'hint' }, 'Пока пусто.'))];
     JPSite.PARTS.forEach(([g, L]) => out.push(group(g, h('div', { class: 'tree' }, L.filter(([c]) => JP.doc && JP.doc.querySelector('.' + c)).map(([c, n]) => layRow({ site: '.' + c, i: 0 }, n, 0)))))); p.append(...out);
   }
 

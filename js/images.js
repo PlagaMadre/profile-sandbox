@@ -12,22 +12,25 @@
   const nameOf = e => { let r = JP.blockName(e); for (let p = e.parentElement; SKIP.test(r) && p; p = p.parentElement) r = JP.blockName(p); return SKIP.test(r) ? 'Картинка' : SHORT[r] || r; };
   /* Заголовок того места, где стоит картинка: окно, карточка, раскрывающийся блок или строка перед ней */
   const headOf = e => { for (let q = e, p = e.parentElement; p; q = p, p = p.parentElement) for (let x = q.previousElementSibling; x; x = x.previousElementSibling) if (x.matches(HEAD) && flat(x)) return flat(x); return ''; };
+  /* Картинка в фоне тега. Ссылок в одном теге может быть несколько, у каждой своя строка */
+  const BGU = /url\((['"]?)(https?:[^'")]+)\1\)/gi, bgSet = (e, k, u) => { let i = -1; e.setAttribute('style', (e.getAttribute('style') || '').replace(BGU, m => (++i === k ? `url('${u}')` : m))); };
   function spots() {
     const L = [], count = new Map(), same = new Map(); [...JP.tpl(JP.S.html).content.querySelectorAll('*')].forEach((e, n) => {
+      if (JP.area && e.localName !== 'img' && e.hasAttribute('style')) [...e.getAttribute('style').matchAll(BGU)].forEach((m, k) => { const back = !e.parentElement, box = back ? 'Подложка' : 'Фон блока', c = count.get(box) || { n: 0 }; count.set(box, c); L.push({ n, id: n + '.' + k, bg: k, ns: [n], src: m[2], name: box, num: ++c.n, c, who: '', badge: false }); });
       if (e.localName !== 'img' || e.closest('[aria-hidden=true]')) return; const src = e.getAttribute('src') || '', alt = (e.getAttribute('alt') || '').trim(), bot = e.closest('.bio-bot'), set = e.closest('.bio-gallery,.bio-slides,.bio-bots'), name = e.closest('.bio-badges,.bio-badge') ? 'Бейдж' : /^avatar$/i.test(alt) ? 'Аватар' : nameOf(e), hint = /^\d*$/.test(note(src).trim()) ? '' : note(src).trim();
       /* Один и тот же аватар в каждом сообщении — одна строка: ссылка меняется везде сразу */
       const face = /^avatar$/i.test(alt), k = !set && face && !/^data:/.test(src) && src, twin = k && same.get(k); if (twin) { twin.ns.push(n); return; }
       const where = bot ? flat(bot.querySelector('.bio-bot-name')) || headOf(e) : face ? '' : [headOf(e), alt || hint].filter((x, i, A) => x && A.indexOf(x) === i).join(', '), box = set || name; const c = count.get(box) || { n: 0 }; count.set(box, c);
-      const x = { n, ns: [n], src, name, num: ++c.n, c, who: where, badge: !!e.closest('.bio-badges,.bio-badge') }; L.push(x); if (k) same.set(k, x);
+      const x = { n, id: String(n), ns: [n], src, name, num: ++c.n, c, who: where, badge: !!e.closest('.bio-badges,.bio-badge') }; L.push(x); if (k) same.set(k, x);
     }); L.forEach(x => { x.many = x.c.n > 1; delete x.c; }); return L;
   }
-  const write = pairs => { JP.change(() => JP.editHtml(all => pairs.forEach(([x, u]) => x.ns.forEach(n => all[n].setAttribute('src', u))))); JP.emit('redraw'); };
+  const write = pairs => { JP.change(() => JP.editHtml(all => pairs.forEach(([x, u]) => x.ns.forEach(n => (x.bg === undefined ? all[n].setAttribute('src', u) : bgSet(all[n], x.bg, u)))))); JP.emit('redraw'); };
   /* Первая ссылка встаёт в выбранное место, остальные — в следующие пустые */
   function fill(x, U) {
-    const L = spots(), i = L.findIndex(y => y.n === x.n), free = [...L.slice(i + 1), ...L.slice(0, i)].filter(x => empty(x.src) && !x.badge), pairs = [[L[i], U[0]], ...U.slice(1, free.length + 1).map((u, k) => [free[k], u])]; write(pairs);
+    const L = spots(), i = L.findIndex(y => y.id === x.id), free = [...L.slice(i + 1), ...L.slice(0, i)].filter(x => empty(x.src) && !x.badge), pairs = [[L[i], U[0]], ...U.slice(1, free.length + 1).map((u, k) => [free[k], u])]; write(pairs);
     if (U.length > 1) JP.toast(T('Картинок вставлено:') + ' ' + pairs.length + (U.length > pairs.length ? '. ' + T('Не хватило мест для ссылок:') + ' ' + (U.length - pairs.length) : ''));
   }
-  function clear(x) { const r = live(x.n) && live(x.n).getBoundingClientRect(), w = r && Math.max(40, Math.round(r.width)) || 400, z = r && Math.max(40, Math.round(r.height)) || 300; write([[x, JPBanner.stub(w, z, 'Picture')]]); }
+  function clear(x) { const r = live(x.n) && live(x.n).getBoundingClientRect(), w = r && Math.max(40, Math.round(r.width)) || 400, z = r && Math.max(40, Math.round(r.height)) || 300; write([[x, x.bg === undefined ? JPBanner.stub(w, z, 'Picture') : `https://placehold.co/${w}x${z}?text=Picture`]]); }
   function show(n) { JP.select({ bio: n }); const e = live(n); if (!e) return; for (let p = e.parentElement; p; p = p.parentElement) if (p.localName === 'details') p.open = true; e.scrollIntoView({ block: 'center', behavior: 'instant' }); JP.mark(); }
 
   const KIND = { ok: ['yes', 'Из медиа Janitor'], site: ['yes', 'Картинка самого Janitor'], other: ['ask', 'Не из медиа Janitor'], typo: ['ask', 'Адрес Janitor записан с ошибкой'], demo: ['ask', 'Это пример'] };
@@ -73,14 +76,14 @@
     }; el._set(x); return el;
   }
   JP.drawPics = () => {
-    const p = $('#pane-pics'); if (!JP.doc) return; const L = spots(), k = JSON.stringify([JPLang.lang, L.map(x => [x.n, x.name, x.num, x.many, x.badge, x.ns.length])]);
+    const p = $('#pane-pics'); if (!JP.doc) return; const L = spots(), k = JSON.stringify([JPLang.lang, L.map(x => [x.id, x.name, x.num, x.many, x.badge, x.ns.length])]);
     if (k !== key || !rows.length || !rows[0].isConnected) {
       key = k; rows = []; p.textContent = '';
       if (!L.length) { p.append(h('p', { class: 'lead' }, 'В вашем Bio пока нет картинок.'), h('p', { class: 'hint' }, 'Добавьте блок «Картинка», «Обложка» или «Галерея», и места под ссылки появятся здесь.'), h('button', { class: 'btn full', onclick: () => JP.tab('banner') }, 'Открыть Bio')); return; }
       const mine = L.filter(x => !x.badge), set = L.filter(x => x.badge), put = x => { const r = row(x); rows.push(r); return r; };
       p.append(h('p', { class: 'hint' }, 'Вставьте ссылку на картинку, и она сразу встанет в код. Можно вставить несколько ссылок подряд: остальные займут следующие пустые места.'), h('p', { class: 'imleft', role: 'status' }), h('p', { class: 'hint imask' }, 'Жёлтые ссылки ведут не в медиа Janitor. Здесь они работают, но на сайте такие картинки могут не показаться. Загрузите их в медиа Janitor и вставьте ссылку вида ', h('span', { translate: 'no' }, 'ella.janitorai.com/media-approved/…')), h('div', { class: 'imlist' }, mine.map(put)));
       if (set.length) p.append(h('details', { class: 'imset' }, h('summary', {}, 'Бейджи JanitorAI: ', h('span', { translate: 'no' }, String(set.length))), h('p', { class: 'hint' }, 'Эти картинки уже со своими ссылками. Менять их обычно не нужно.'), h('div', { class: 'imlist' }, set.map(put))));
-    } else rows.forEach(r => r._set(L.find(x => x.n === r._x.n)));
+    } else rows.forEach(r => r._set(L.find(x => x.id === r._x.id)));
     const all = L.filter(x => !x.badge), no = all.filter(x => empty(x.src)).length, s = p.querySelector('.imleft'); if (s) { s.textContent = no ? `${T('Осталось вставить:')} ${no} ${T('из')} ${all.length}` : T('Все ссылки на месте'); s.hidden = !all.length; } const ask = p.querySelector('.imask'); if (ask) ask.hidden = !L.some(x => !empty(x.src) && /other|typo/.test(JPRules.media(x.src)));
     /* Щёлкнули картинку в превью: её строка сама находится в списке */
     const on = rows.find(r => r.classList.contains('sel')), n = on ? on._x.n : -1; if (n !== last) { last = n; if (on) { const d = on.closest('details'); if (d) d.open = true; requestAnimationFrame(() => on.scrollIntoView({ block: 'nearest' })); } }

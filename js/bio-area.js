@@ -22,12 +22,21 @@
   /* ---------- CSS в теги ---------- */
   const STATE = /::|:(before|after|hover|active|focus|focus-within|focus-visible|target|checked|visited|has)(?![\w-])/, NOPROP = /^(--|transition|will-change|content$|scrollbar|animation-timeline)/;
   const weight = s => { const t = s.replace(/:where\([^()]*\)/g, ''), n = re => (t.match(re) || []).length; return n(/#[\w-]+/g) * 1e4 + n(/\.[\w-]+|\[[^\]]*\]|:(?!:|not|is|where)[\w-]+/g) * 100 + n(/(^|[\s>+~(])[a-z][\w-]*/gi); };
+  /* Высота блока с блоками внутри — это «не меньше»: когда место кончается, он вытягивается сам */
+  const FIXED = /^(?!0(\.0*)?px)[\d.]+(px|em|rem|vh|vw)$/, nests = e => /^(div|section|article|details|figure)$/.test(e.localName) && [...e.children].some(c => B.BLOCK.has(c.localName) || c.localName === 'img') && !/hidden|auto|scroll|clip/.test(B.getCss(e, 'overflow') + B.getCss(e, 'overflow-y'));
+  let seenHtml = null, tree = null;
+  const grown = (s, D) => {
+    if (!D.some(d => d.p === 'height' && FIXED.test(d.v)) || D.some(d => /^overflow/.test(d.p) && d.v !== 'visible')) return D; if (seenHtml !== JP.S.html) { seenHtml = JP.S.html; tree = JP.tpl(seenHtml).content; } let e = null; try { e = tree.querySelector(s.replace(/^\s*((#root|#jp-bio)\s+)+/, '')); } catch (x) { /* селектор страницы, не Bio */ }
+    return e && nests(e) ? D.flatMap(d => d.p === 'height' ? [{ ...d, p: 'height', v: 'auto' }, { ...d, p: 'min-height' }] : d.p === 'max-height' ? [] : [d]) : D;
+  };
+  /* То же для подложки, высота которой записана прямо в теге */
+  const stretch = f => { const r = f.children.length === 1 && f.firstElementChild; if (!r || !nests(r)) return f; const v = B.getCss(r, 'height'), m = B.getCss(r, 'max-height'); if (FIXED.test(v)) { B.setCss(r, 'height', ''); B.setCss(r, 'min-height', v); } if (FIXED.test(m)) B.setCss(r, 'max-height', ''); return f; };
   let lost = {};
   function rulesOf(css) {
     const out = []; lost = {}; JPCss.parse(css).rules.forEach((r, i) => {
       if (r.media) { if (!/reduced-motion/.test(r.media)) lost.media = 1; return; }
       const D = r.decls.map(d => ({ p: d.prop, v: d.value.replace(/\s*!important\s*$/, ''), imp: /!important\s*$/.test(d.value) || d.important })).filter(d => !NOPROP.test(d.p) && !/^--/.test(d.p)); if (!D.length) return;
-      JPCss.splitSel(r.selector).forEach(s => { if (STATE.test(s)) { lost.state = 1; return; } out.push({ s, w: weight(s), i, D }); });
+      JPCss.splitSel(r.selector).forEach(s => { if (STATE.test(s)) { lost.state = 1; return; } out.push({ s, w: weight(s), i, D: grown(s, D) }); });
     }); return out;
   }
   /* translate, rotate и scale записываются одним transform: он на живом боте проверен. Порядок тот же, что у браузера */
@@ -50,11 +59,11 @@
   /* Пока правят мышкой, эти правки идут отдельным стилем: так холст отзывается сразу. В «Просмотре» на странице стоит ровно тот код, который копируется */
   const editing = () => UI.mode === 'edit';
   JP.buildCss = () => editing() ? MARK + ' ═══ */\n' + pack(rulesOf(parts()[1])) : '';
-  JP.bioHtml = () => { const t = JP.tpl(JP.S.html); t.content.querySelectorAll('*').forEach((e, i) => e.setAttribute('data-jps', i)); const [a, b] = parts(), box = document.createElement('div'); box.append(B.render(bake(t.innerHTML, editing() ? a : a + b)).out); return box.innerHTML; };
+  JP.bioHtml = () => { const t = JP.tpl(JP.S.html); t.content.querySelectorAll('*').forEach((e, i) => e.setAttribute('data-jps', i)); const [a, b] = parts(), box = document.createElement('div'); box.append(B.render(stretch(bake(t.innerHTML, editing() ? a : a + b))).out); return box.innerHTML; };
   /* Номера и служебные классы в код не идут: после раскладки по тегам они ничего не значат */
   const quotes = s => s.replace(/ style="[^"]*"/g, m => m.replace(/&lt;/g, '<').replace(/&gt;/g, '>')).replace(/="([^"]*&quot;[^"]*)"/g, (z, v) => v.includes("'") ? z : `='${v.replace(/&quot;/g, '"')}'`);
   function ready(num) {
-    const t = JP.tpl(JP.S.html); if (num) t.content.querySelectorAll('*').forEach((e, i) => e.setAttribute('data-b', i)); const f = bake(t.innerHTML, parts().join('\n'));
+    const t = JP.tpl(JP.S.html); if (num) t.content.querySelectorAll('*').forEach((e, i) => e.setAttribute('data-b', i)); const f = stretch(bake(t.innerHTML, parts().join('\n')));
     f.querySelectorAll('[class]').forEach(e => { [...e.classList].filter(c => /^(jp-\d+|bio-[\w-]+)$/.test(c)).forEach(c => e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); }); return f;
   }
   const code = () => { const d = document.createElement('div'); d.append(ready()); return B.mini(quotes(d.innerHTML)); };
@@ -104,7 +113,7 @@
     })); JP.select({ bio: n }); const e = JP.elOf({ bio: n }); if (e) e.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
   function adds(h, group) {
-    const file = h('div', { class: 'openbio' }, h('button', { class: 'btn full', onclick: () => JPShelf.pick() }, 'Открыть файл с кодом'), h('p', { class: 'hint' }, 'Подойдут .html, .txt и сохранённая страница бота .mhtml. Файл можно просто перетащить в окно.')), g = group('Добавить блоки', h('p', { class: 'hint' }, 'Новый блок встаёт под выделенным.'), JPBioBlocks.map(([t, list]) => [h('h4', {}, t), h('div', { class: 'adds' }, list.map(([id, n, d, html]) => { const b = h('button', { class: 'add', 'data-add': id, onclick: () => add(html) }), i = h('span', { class: 'ico' }); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`; b.append(i, h('span', {}, n)); return b; }))])); g.classList.add('addgrp'); const box = document.createDocumentFragment(); box.append(file, g); return box;
+    const file = h('div', { class: 'openbio' }, h('button', { class: 'btn full', onclick: () => JPShelf.pick() }, 'Открыть файл с кодом'), h('p', { class: 'hint' }, 'Подойдут .html, .txt и сохранённая страница бота .mhtml. Файл можно просто перетащить в окно.')), g = group('Добавить блоки', h('p', { class: 'hint' }, 'Новый блок встаёт под выделенным. Его можно перетащить на страницу, в том числе внутрь другого блока.'), JPBioBlocks.map(([t, list]) => [h('h4', {}, t), h('div', { class: 'adds' }, list.map(([id, n, d, html]) => { const b = h('button', { class: 'add', 'data-add': id, onclick: () => add(html) }), i = h('span', { class: 'ico' }); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`; b.append(i, h('span', {}, n)); return JP.pull(b, () => B.mini(html)); }))])); g.classList.add('addgrp'); const box = document.createDocumentFragment(); box.append(file, g); return box;
   }
 
   /* Меню «Добавить внутрь», «Внутри блока» и правая кнопка берут блоки из общего списка: здесь в нём только те, что живут в тегах без CSS */
