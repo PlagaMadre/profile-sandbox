@@ -4,7 +4,7 @@
   const { UI } = JP, $ = q => document.querySelector(q), pane = $('#pane-ready'), rail = $('#rail'), work = $('#work'), X = JPExtras;
   const note = t => JP.ui.h('p', { class: 'hint' }, t), more = (t, go) => JP.ui.h('button', { class: 'btn full', type: 'button', onclick: go }, t), look = k => !!JP.looks.now(k), page = () => JP.S.visual.base['.profile-page-flex'] || {};
   const part = (t, own, body) => ({ t, own, body });
-  const P = {
+  const own2 = window.JPBioReady, P = own2 ? own2.P : {
     page: part('Раскладка страницы', () => !!page()['flex-direction'], () => [JP.pageSides(), more('Размеры и фон', () => JP.tab('page'))]),
     bar: part('Шапка сайта', () => !!JP.S.head, () => JP.headBox()),
     cursor: part('Курсор', X.cursorOn, X.cursor),
@@ -18,10 +18,10 @@
     filter: part('Фильтры', () => look('filter'), () => [JP.looks.tiles('filter'), more('Части окна', () => { JP.tab('win'); JP.openWin('filter'); })]),
     ...Object.fromEntries(Object.entries(X.UTIL).map(([k, u]) => [k, part(u.t, () => !!X.inBio(u.q), u.body)]))
   };
-  const HOME = { whole: ['Профиль целиком', []], site: ['Страница', ['page', 'bar', 'cursor']], me: ['Блок профиля', ['nick', 'btn']], bots: ['Боты', ['list', 'card', 'tags', 'find']], wins: ['Окна', ['notif', 'filter']], util: ['Утилиты', Object.keys(X.UTIL)] };
+  const HOME = own2 ? own2.HOME : { whole: ['Профиль целиком', []], site: ['Страница', ['page', 'bar', 'cursor']], me: ['Блок профиля', ['nick', 'btn']], bots: ['Боты', ['list', 'card', 'tags', 'find']], wins: ['Окна', ['notif', 'filter']], util: ['Утилиты', Object.keys(X.UTIL)] };
   const home = k => HOME[k] ? k : Object.keys(HOME).find(x => HOME[x][1].includes(k)) || 'whole', cur = () => home(UI.part), mine = () => UI.left && UI.tab === 'ready', own = k => !!(JP.doc && P[k].own());
   /* Раскрытые группы. Окно сайта на холсте видно одно: то, чью группу раскрыли или чей вид нажали последним */
-  const OPEN = new Set(['page', 'bar', 'nick', 'btn', 'list', 'card', 'notif', 'skins', 'pages']), flip = (k, on) => { OPEN[on ? 'add' : 'delete'](k); if (cur() !== 'wins') return; if (on) JP.openWin(k); else if (JP.pop === k) { const x = HOME.wins[1].find(q => OPEN.has(q)); if (x) JP.openWin(x); else JP.select(null); } };
+  const OPEN = new Set(own2 ? own2.OPEN : ['page', 'bar', 'nick', 'btn', 'list', 'card', 'notif', 'skins', 'pages']), flip = (k, on) => { OPEN[on ? 'add' : 'delete'](k); if (cur() !== 'wins') return; if (on) JP.openWin(k); else if (JP.pop === k) { const x = HOME.wins[1].find(q => OPEN.has(q)); if (x) JP.openWin(x); else JP.select(null); } };
   let box = null, sub = null; const BOTS = [['card', 'Карточка бота'], ['list', 'Сетка ботов']];
   /* Список разделов живёт в самом меню и виден, пока «Шаблоны и пресеты» открыты */
   function side() {

@@ -7,7 +7,7 @@
   const { $, UI } = JP, B = JPBio, L = s => JPLang.t(s), wide = 1458, small = 390;
   const BOT = { name: 'KIRA-09', author: 'Your_Name', pic: '', tags: 'Female, Robot, Sci-Fi, Dominant, #cyberpunk, #bountyhunter', chats: '9.7k', msgs: '214k', likes: '1.2k', dates: ['Nov 2, 2025', 'Dec 18', 'Nov 4, 2025'], tokens: '3.4k', limit: true }, FACE = 'img/test/cyb-oni.webp';
   if (UI.bot && UI.bot.name === 'Character name') UI.bot = null; const plain = b => !b || ['name', 'author', 'pic', 'tags'].every(k => b[k] === BOT[k]); UI.bot = { ...BOT, ...(UI.bot || {}) }; UI.auto = false; UI.scope = 'base'; UI.cards = 0; UI.w = UI.w <= 768 ? small : wide; UI.h = UI.w === small ? 844 : 900; if (/^(html|css)$/.test(UI.dock)) UI.dock = 'all';
-  const HIDE = ['ready', 'card', 'tags', 'words', 'motion', 'page', 'win', 'learn']; if (HIDE.includes(UI.tab)) UI.tab = 'banner';
+  const HIDE = ['card', 'tags', 'words', 'motion', 'page', 'win', 'learn']; if (HIDE.includes(UI.tab)) UI.tab = 'banner';
   /* Чего в описании бота быть не может: наведение, ::before, открытие со своей анимацией, полосы прокрутки */
   JP.skip = new Set(['Состояния', 'Открытие и закрытие', 'Прокрутка', 'Иконка', 'Примеры тегов']);
 
@@ -199,6 +199,8 @@
   const DEV = [['Компьютер', wide, 900, false], ['Вся страница', wide, 900, true], ['Телефон', small, 844, false]];
   /* На компьютере видна сама карточка бота, а не вся страница: иначе текст Bio в превью слишком мелкий */
   const crop = w => { const on = w > 768 && !UI.whole, v = on ? Math.round(w / 2 + 28) : w; if (JP.doc) JP.doc.documentElement.classList.toggle('jp-crop', on); return v; };
+  /* Показать на холсте начало Bio: выше стоит крупный аватар */
+  const look = () => setTimeout(() => { const e = JP.doc && JP.doc.getElementById('jp-bio'); if (e) JP.doc.defaultView.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'instant' }); }, 60);
   JP.on('size', () => 0);
-  JP.area = { sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
+  JP.area = { sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, look, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
 })();
