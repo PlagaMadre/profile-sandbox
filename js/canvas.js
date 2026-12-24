@@ -8,16 +8,16 @@
   JP.zoomSel = () => { const s = $('#zoom'), v = String(UI.zoom); let o = s.querySelector('[data-own]'); if ([...s.options].some(x => x.value === v && x !== o)) { if (o) o.remove(); } else { if (!o) { o = document.createElement('option'); o.dataset.own = ''; s.append(o); } o.value = v; o.textContent = Math.round(v * 100) + '%'; } s.value = v; };
   JP.fit = () => {
     if (JP.bare) { k = 1; const w = innerWidth, h = innerHeight; frame.style.cssText = `width:${w}px;height:${h}px;transform:none`; dev.style.width = w + 'px'; dev.style.height = h + 'px'; return; }
-    const W = stage.clientWidth - 36, H = stage.clientHeight - 36;
+    const W = stage.clientWidth - 36, H = stage.clientHeight - 36, seen = JP.area ? JP.area.crop(UI.w) : UI.w;
     /* Пока холст приближен, размер страницы не пересчитывается: иначе она дышит от полос прокрутки */
     if (UI.auto && UI.zoom === 'fit') { const w = Math.min(2560, Math.max(1280, Math.round(W))), hh = Math.min(2000, Math.max(400, Math.round(H / Math.min(1, W / w))));
       if (W > 0 && H > 0 && (w !== UI.w || hh !== UI.h)) { UI.w = w; UI.h = hh; JP.emit('size'); } }
     /* Мельче, чем «По размеру», холст не бывает: дальше только пустое место */
-    const least = JP.fitK = Math.max(.15, Math.min(1, W / UI.w, UI.w < 700 ? H / UI.h : 9)); if (UI.zoom !== 'fit' && W > 0 && H > 0 && !(+UI.zoom > least + .005)) { UI.zoom = 'fit'; JP.zoomSel(); }
+    const least = JP.fitK = Math.max(.15, Math.min(1, W / seen, UI.w < 700 && !JP.area ? H / UI.h : 9)); if (UI.zoom !== 'fit' && W > 0 && H > 0 && !(+UI.zoom > least + .005)) { UI.zoom = 'fit'; JP.zoomSel(); }
     k = UI.zoom === 'fit' ? least : +UI.zoom;
-    const key = [UI.w, UI.h, UI.auto].join(); if (UI.zoom === 'fit' || tall[0] !== key) tall = [key, !UI.auto && UI.w >= 700 ? Math.max(UI.h, Math.min(H / least, UI.h * 1.6)) : UI.h]; const h = tall[1];
+    const key = [UI.w, UI.h, UI.auto].join(); if (UI.zoom === 'fit' || tall[0] !== key) tall = [key, JP.area ? Math.max(400, H / k) : !UI.auto && UI.w >= 700 ? Math.max(UI.h, Math.min(H / least, UI.h * 1.6)) : UI.h]; const h = tall[1];
     frame.style.width = UI.w + 'px'; frame.style.height = h + 'px'; frame.style.transform = `scale(${k})`;
-    dev.style.width = UI.w * k + 'px'; dev.style.height = h * k + 'px';
+    dev.style.width = seen * k + 'px'; dev.style.height = h * k + 'px'; if (JP.area) JP.area.sized();
   };
   new ResizeObserver(JP.fit).observe(stage);
 
@@ -30,7 +30,7 @@
   const partClass = el => { const spec = SPEC.find(q => el.matches(q)); if (spec) return spec.slice(1); const own = [...el.classList]; return own.find(c => /--is-|-selected$/.test(c) && JPSite.NAMES[c]) || own.find(c => JPSite.NAMES[c]) || own.find(c => /^(pp|profile|character)-/.test(c)); };
   JP.partClass = partClass;
   JP.descOf = el => {
-    const b = el.closest('[data-jps]'); if (b) return { bio: +b.dataset.jps };
+    const b = el.closest('[data-jps]'); if (b) return { bio: +b.dataset.jps }; if (JP.area) return null; /* страницу бота менять нельзя, только Bio */
     let e = el.nodeType === 1 ? el : el.parentElement; while (e && !partClass(e)) e = e.parentElement;
     if (!e) return null; const s = '.' + partClass(e); return { site: s, i: [...JP.doc.querySelectorAll(s)].indexOf(e) };
   };
@@ -502,7 +502,7 @@
     JP.select(d); el.contentEditable = 'true'; ov.classList.add('off'); frame.focus(); el.focus();
     const g = JP.doc.getSelection(); g.selectAllChildren(el); let done = false;
     const fin = keep => { if (done) return; done = true; ov.classList.toggle('off', UI.mode !== 'edit'); el.removeEventListener('blur', ok); el.removeEventListener('keydown', key); el.removeAttribute('contenteditable');
-      const c = el.cloneNode(true); c.querySelectorAll('[data-jps]').forEach(n => n.removeAttribute('data-jps')); const h = c.innerHTML;
+      const c = el.cloneNode(true); c.querySelectorAll('[data-jps]').forEach(n => n.removeAttribute('data-jps')); if (JP.tidy) JP.tidy(c); const h = c.innerHTML;
       if (keep) JP.change(() => JP.editHtml(all => { all[d.bio].innerHTML = h; })); else { JP.doc.getElementById('jp-bio').innerHTML = JP.bioHtml(); } JP.emit('select'); };
     const ok = () => fin(true), key = v => { if (v.key === 'Escape') { v.preventDefault(); fin(false); ov.focus(); } if (v.key === 'Enter' && !v.shiftKey) { v.preventDefault(); fin(true); ov.focus(); } };
     el.addEventListener('blur', ok); el.addEventListener('keydown', key);

@@ -1,7 +1,7 @@
 /* Мои шаблоны (дизайны целиком) и мои заготовки (отдельные блоки). Всё лежит в этом браузере.
    Чей профиль стоит в превью, решает js/me.js. Открытый шаблон сохраняется сам; прежнее хранилище jp-sandbox-v1 по-прежнему держит то, что сейчас на экране. */
 (function () {
-  const { $, UI } = JP, { h, glyph } = JP.ui, KEY = 'jp-shelf-v1', copy = o => JSON.parse(JSON.stringify(o)), id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const { $, UI } = JP, { h, glyph } = JP.ui, KEY = window.JPArea ? 'jp-bio-shelf-v1' : 'jp-shelf-v1', copy = o => JSON.parse(JSON.stringify(o)), id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.profiles)) return { profiles: d.profiles, blocks: d.blocks || [] }; } catch (e) { /* хранилище закрыто */ } return { profiles: [], blocks: [] }; };
   /* Только посмотреть: пока полка не менялась, её не разбираем заново. Менять то, что вернулось, нельзя, для этого есть read */
   let seenRaw = null, seenD = null; const peek = () => { let t = null; try { t = localStorage.getItem(KEY); } catch (e) { /* хранилище закрыто */ } if (!seenD || t !== seenRaw) { seenD = read(); seenRaw = t; } return seenD; };
@@ -16,24 +16,26 @@
   const J = S => JSON.stringify(JP.whole(Object.assign(JP.blank(), S))); let base = null;
   const print = s => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36); };
   const mine = () => UI.wid && peek().profiles.find(x => x.id === UI.wid), said = () => { const p = mine(); base = p ? J(p.S) : null; UI.pid = p ? p.id : ''; };
-  const dirty = () => UI.pid ? J(JP.S) !== base : print(J(JP.S)) !== UI.wbase && !untouched();
+  /* В Bio шаблон помнит и своего бота: имя, аватар и теги страницы вокруг. note кладёт их в запись */
+  const note = p => { if (JP.area) p.bot = JP.area.pack(); return p; }, other = () => { const p = JP.area && mine(); return !!p && !!p.bot && JSON.stringify(p.bot) !== JSON.stringify(JP.area.pack()); };
+  const dirty = () => UI.pid ? J(JP.S) !== base || other() : print(J(JP.S)) !== UI.wbase && !untouched();
   const name = () => { said(); const p = mine(); JP.tag = { id: UI.pid, w: UI.wid, name: p ? p.name : '', hint: UI.hint || '', base: UI.wbase || '', kit: UI.kit || '' }; $('#profName').textContent = p ? p.name : ''; $('#openShelf').title = JPLang.t('Мои шаблоны') + (p ? ': ' + p.name : ''); JP.emit('shelf'); };
   const save = quiet => {
-    const d = read(); let p = d.profiles.find(x => x.id === UI.pid); if (!p) { p = { id: UI.wid, name: freeName(d.profiles, UI.hint || JPLang.t('Мой шаблон')) }; d.profiles.push(p); }
-    p.S = copy(JP.S); p.t = Date.now(); const ok = write(d); if (ok) { UI.pid = p.id; UI.hint = ''; JP.save(); name(); draw(); if (!quiet) JP.toast(JPLang.t('Сохранено в «Мои шаблоны»:') + ' ' + p.name); } JP.emit('saved', ['shelf', ok]); return ok;
+    const d = read(); let p = d.profiles.find(x => x.id === UI.pid); if (!p) { p = { id: UI.wid, name: freeName(d.profiles, UI.hint || JP.area && JP.area.called() || JPLang.t('Мой шаблон')) }; d.profiles.push(p); }
+    note(p).S = copy(JP.S); p.t = Date.now(); const ok = write(d); if (ok) { UI.pid = p.id; UI.hint = ''; JP.save(); name(); draw(); if (!quiet) JP.toast(JPLang.t('Сохранено в «Мои шаблоны»:') + ' ' + p.name); } JP.emit('saved', ['shelf', ok]); return ok;
   };
   /* Пока курсор стоит в поле кода, оно не обновляется: снимаем его, иначе там останется прежний CSS */
   const settle = () => { if (document.activeElement === code) { JP.codeNow(); code.blur(); } };
   /* Уходим из рабочей области. 'tpl' — правки записаны в сам шаблон, 'work' — работа осталась только в истории шагов, '' — правок не было */
-  const leave = () => { if (!dirty()) return ''; const d = read(), p = d.profiles.find(x => x.id === UI.wid); if (!p) return 'work'; p.S = copy(JP.S); p.t = Date.now(); return write(d) ? 'tpl' : ''; };
+  const leave = () => { if (!dirty()) return ''; const d = read(), p = d.profiles.find(x => x.id === UI.wid); if (!p) return 'work'; note(p).S = copy(JP.S); p.t = Date.now(); return write(d) ? 'tpl' : ''; };
   const load = (p, say, left) => { const S = copy(p.S), tag = { id: p.id, w: p.id, name: p.name }; settle(); if (!left) leave(); JP.swap(S, tag); if (JP.cardGrid && JP.cardGrid.heal) { JP.cardGrid.heal(); JP.render(); } base = J(JP.S); JP.save(); JP.emit('shelf'); draw(); if (say) JP.toast(say); };
-  const add = (n, S, say) => { const d = read(), p = { id: id(), name: freeName(d.profiles, n), t: Date.now(), S }; d.profiles.push(p); if (write(d)) load(p, say); };
+  const add = (n, S, say, bot) => { const d = read(), p = { id: id(), name: freeName(d.profiles, n), t: Date.now(), S, ...(bot ? { bot } : {}) }; d.profiles.push(p); if (write(d)) load(p, say); };
 
   /* Параллельный файл: нынешняя работа остаётся на полке, дальше правится её копия. Нетронутый готовый шаблон копировать незачем, он просто сохраняется */
-  const parallel = () => { settle(); const fresh = !UI.pid && !dirty(); if (!UI.pid && !save(!fresh) || fresh) return; add(mine().name, copy(JP.S), 'Открыт параллельный файл'); };
+  const parallel = () => { settle(); const fresh = !UI.pid && !dirty(); if (!UI.pid && !save(!fresh) || fresh) return; add(mine().name, copy(JP.S), 'Открыт параллельный файл', note({}).bot); };
 
   /* Переход к другому шаблону внутри истории шагов: отмена помнит, какой был открыт */
-  JP.hop = (tag, S, stay, back) => { if (back) leave(); UI.wid = tag.w || tag.id || id(); UI.hint = tag.hint || ''; UI.wbase = tag.base || ''; UI.kit = tag.kit || ''; name(); return true; };
+  JP.hop = (tag, S, stay, back) => { if (back) leave(); const w0 = UI.wid; UI.wid = tag.w || tag.id || id(); if (JP.area && w0 !== UI.wid && (mine() || {}).bot) JP.area.wear(mine().bot, true); UI.hint = tag.hint || ''; UI.wbase = tag.base || ''; UI.kit = tag.kit || ''; name(); return true; };
   /* Дизайн в новой рабочей области. mark: он только что открыт, и хранить его незачем, пока не начались правки */
   const enter = (S, n, mark, w = id(), kit = '') => { JP.swap(S, { id: '', w, hint: n, kit }); if (mark) { UI.wbase = print(J(JP.S)); name(); } JP.save(); JP.emit('shelf'); draw(); };
 
@@ -41,11 +43,11 @@
   const split = S => { settle(); const n = UI.hint || (mine() || {}).name || ''; leave(); enter(S, n); };
   /* Дизайн из файла ложится на полку. Такой же второй раз не кладём. Возвращает шаблон или null, если места не хватило.
      src — дизайн с чьей-то страницы: он лежит в «Из профилей», а свежая загрузка обновляет прежнюю, если её не правили */
-  const keep = (n, code, src, open) => {
-    const S = copy(JP.readCode(code)), d = read(), s = J(S), put = p => { const ok = write(d); draw(); JP.emit('shelf'); return ok ? p : null; }; let p = d.profiles.find(x => J(x.S) === s);
+  const keep = (n, code, src, open, bot) => {
+    const S = copy(JP.readCode(code)), d = read(), s = J(S), put = p => { const ok = write(d); draw(); JP.emit('shelf'); return ok ? p : null; }; let p = d.profiles.find(x => J(x.S) === s && (!bot || !x.bot || x.bot.name === bot.name));
     if (p) { if (!src || p.src) return p; p.src = src; p.sb = print(s); return put(p); }
     p = src && d.profiles.find(x => x.src === src && x.sb === print(J(x.S)) && (x.id !== UI.pid || open && !dirty())); if (p) { p.S = S; p.sb = print(s); p.t = Date.now(); return put(p); }
-    p = { id: id(), name: freeName(d.profiles, n), t: Date.now(), S, ...(src ? { src, sb: print(s) } : {}) }; d.profiles.push(p); return put(p);
+    p = { id: id(), name: freeName(d.profiles, n), t: Date.now(), S, ...(src ? { src, sb: print(s) } : {}), ...(bot ? { bot } : {}) }; d.profiles.push(p); return put(p);
   };
   /* Дизайны, загруженные до появления «Из профилей»: их узнаём по нику */
   const adopt = L => { if (UI.adopted || !L.length) return; UI.adopted = true; const d = read(); let n = 0; d.profiles.forEach(p => { const o = !p.src && L.find(x => x.bio && (p.name === x.name || p.name.startsWith(x.name + ' ') && /^\d+$/.test(p.name.slice(x.name.length + 1)))); if (o) { p.src = o.name; n++; } }); if (n) { write(d); JP.emit('shelf'); } JP.save(); };
@@ -59,20 +61,21 @@
   async function take(files) {
     const pages = []; let last = null, bad = 0, n = 0;
     for (const f of files) {
-      const t = await f.text(), nm = f.name.replace(/\.\w+$/, '').slice(0, 60) || JPLang.t('Мой шаблон'); if (JP.me.isPage(f.name, t)) { pages.push(f); continue; }
+      let who = null;
+      let t = await JP.readFile(f), nm = f.name.replace(/\.\w+$/, '').slice(0, 60) || JPLang.t('Мой шаблон'); if (JP.area && JP.area.isPage(f.name, t)) { const r = await JP.area.page(f); if (!r) { bad++; continue; } t = r.code; nm = r.bot.name.slice(0, 60) || nm; who = JP.area.pack(r.bot); } else if (JP.me.isPage(f.name, t)) { pages.push(f); continue; }
       if (JPGuard.ours(t)) { const was = new Set(read().profiles.map(p => p.id)); JPGuard.load(t); const L = read().profiles.filter(p => !was.has(p.id)); if (L.length === 1) last = L[0]; n += L.length; continue; }
-      const S = /^\s*[{[]/.test(t) || !/[<{]/.test(t) ? null : JP.readCode(t); if (!S || !(S.html || S.css || S.theme || Object.values(S.visual).some(m => Object.keys(m).length))) { bad++; continue; } const p = keep(nm, t); if (p) { last = p; n++; }
+      const S = (JP.area ? !t.trim() || /^\s*\{\s*"/.test(t) : /^\s*[{[]/.test(t) || !/[<{]/.test(t)) ? null : JP.readCode(t); if (!S || !(S.html || S.css || S.theme || Object.values(S.visual).some(m => Object.keys(m).length))) { bad++; continue; } const p = keep(nm, t, '', false, who); if (p) { last = p; n++; }
     }
-    UI.tpl = { ...UI.tpl, mine: true }; if (last && n === 1) load(last, 'Шаблон загружен и открыт'); else if (n > 1) JP.toast(`Загружено шаблонов: ${n}`); else if (bad) JP.toast('В файле нет шаблона. Подойдут .json песочницы, .html с кодом профиля и .mhtml со страницей JanitorAI'); JP.save(); JP.emit('shelf'); if (pages.length) JP.me.open(pages);
+    UI.tpl = { ...UI.tpl, mine: true }; if (last && n === 1) { load(last, 'Шаблон загружен и открыт'); if (dlg && dlg.open) dlg.close(); } else if (n > 1) JP.toast(`Загружено шаблонов: ${n}`); else if (bad && JP.area) JP.toast('В файле нет кода Bio. Подойдут .html и .txt с кодом, копия шаблонов .json и сохранённая страница бота .mhtml'); else if (bad) JP.toast('В файле нет шаблона. Подойдут .json песочницы, .html с кодом профиля и .mhtml со страницей JanitorAI'); JP.save(); JP.emit('shelf'); if (pages.length) JP.me.open(pages);
   }
-  const picker = h('input', { type: 'file', id: 'tplFile', accept: '.json,.html,.htm,.txt,.css,.mhtml,.mht', multiple: true, hidden: true }); document.body.append(picker); picker.onchange = async () => { const L = [...picker.files]; picker.value = ''; if (L.length) await take(L); };
+  const picker = h('input', { type: 'file', id: 'tplFile', accept: '.html,.htm,.txt,.md,.css,.json,.mhtml,.mht', multiple: true, hidden: true }); document.body.append(picker); picker.onchange = async () => { const L = [...picker.files]; picker.value = ''; if (L.length) await take(L); };
 
   /* Копия из файла добавляется к тому, что уже есть. Такие же шаблоны пропускаются, изменённые встают рядом под новым именем */
   const obj = x => !!x && typeof x === 'object' && !Array.isArray(x), tidy = S => { const B = JP.blank(); if (!obj(S)) return null; ['html', 'css'].forEach(k => { if (typeof S[k] === 'string') B[k] = S[k]; }); if (obj(S.visual)) Object.keys(B.visual).forEach(k => { if (obj(S.visual[k])) Object.entries(S.visual[k]).forEach(([s, o]) => { if (obj(o)) B.visual[k][s] = o; }); }); ['keyframes', 'fix', 'theme', 'head', 'pal'].forEach(k => { if (obj(S[k])) B[k] = S[k]; }); return B; };
-  const called = x => String(x.name || JPLang.t('Мой шаблон')).slice(0, 60), key = x => /^[a-z0-9]{6,20}$/.test(x.id) ? x.id : id();
+  const called = x => String(x.name || JPLang.t('Мой шаблон')).slice(0, 60), key = x => typeof x.id === 'string' && /^[a-z0-9]{6,20}$/.test(x.id) ? x.id : id();
   function merge(f) {
     const d = read(), n = { p: 0, b: 0 }, body = b => JSON.stringify([b.html, b.css, b.visual, b.code]);
-    f.profiles.forEach(x => { const S = obj(x) && tidy(x.S); if (!S || d.profiles.some(y => JSON.stringify(tidy(y.S)) === JSON.stringify(S))) return; let k = key(x); if (d.profiles.some(y => y.id === k)) k = id(); d.profiles.push({ id: k, name: freeName(d.profiles, called(x)), t: +x.t || Date.now(), S, ...(typeof x.src === 'string' && x.src ? { src: x.src.slice(0, 60) } : {}) }); n.p++; });
+    f.profiles.forEach(x => { const S = obj(x) && tidy(x.S); if (!S || d.profiles.some(y => JSON.stringify(tidy(y.S)) === JSON.stringify(S))) return; let k = key(x); if (d.profiles.some(y => y.id === k)) k = id(); d.profiles.push({ id: k, name: freeName(d.profiles, called(x)), t: +x.t || Date.now(), S, ...(typeof x.src === 'string' && x.src ? { src: x.src.slice(0, 60) } : {}), ...(JP.area && obj(x.bot) ? { bot: JP.area.pack(x.bot) } : {}) }); n.p++; });
     (Array.isArray(f.blocks) ? f.blocks : []).forEach(x => { if (!obj(x) || typeof x.html !== 'string' && typeof x.css !== 'string' || d.blocks.some(y => body(y) === body(x))) return; let k = key(x); if (d.blocks.some(y => y.id === k)) k = id(); d.blocks.push({ ...x, id: k, name: freeName(d.blocks, called(x)), ...(x.code ? {} : { visual: obj(x.visual) ? x.visual : {}, vars: obj(x.vars) ? x.vars : {}, keyframes: obj(x.keyframes) ? x.keyframes : {} }) }); n.b++; });
     if ((n.p || n.b) && !write(d)) return null; draw(); return n;
   }
@@ -80,8 +83,7 @@
   let dlg = null, gone = []; const cards = new Map(), CALM = '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}html{overflow:hidden!important}';
   const WHEN = {}, when = v => { if (!v) return ''; const l = JPLang.lang === 'ru' ? 'ru' : 'en'; return (WHEN[l] = WHEN[l] || new Intl.DateTimeFormat(l, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })).format(new Date(v)); };
   /* Живая миниатюра: настоящая страница с этим дизайном. Собирается, только когда до неё докрутили */
-  const eye = new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); shoot(e.target); } }), { rootMargin: '200px' });
-  const page = (S, live) => { const was = JP.S; JP.S = Object.assign(JP.blank(), copy(S)); try { return JPSite.doc(JP.bioHtml(), JP.buildCss({ clean: true }) + (live ? '' : CALM), Math.min(6, JPSite.max), UI.plus); } catch (e) { return ''; } finally { JP.S = was; } };
+  const page = (S, live) => { const was = JP.S; JP.S = Object.assign(JP.blank(), copy(S)); try { return JP.area ? JP.area.thumb(CALM) : JPSite.doc(JP.bioHtml(), JP.buildCss({ clean: true }) + (live ? '' : CALM), Math.min(6, JPSite.max), UI.plus); } catch (e) { return ''; } finally { JP.S = was; } };
   function shoot(b, done) {
     const doc = page(b._S); if (!doc) return done && done();
     const f = h('iframe', { sandbox: 'allow-same-origin', tabindex: -1, 'aria-hidden': 'true', title: 'Миниатюра' }); f.onload = () => { if (f.contentDocument) JP.fonts(f.contentDocument); if (done) done(f); }; f.srcdoc = doc; b.append(f); return f;
@@ -95,7 +97,9 @@
   const live = k => { const i = h('span', { class: 'ico live', 'data-k': k }); i.innerHTML = JPProfiles.THUMB[k]; fitted.observe(i); seen.observe(i); return i; };
   const rest = (box = $('#pane-ready')) => box.querySelectorAll('.ico.live').forEach(i => { const f = i.querySelector('iframe'), n = line.indexOf(i); if (n >= 0) line.splice(n, 1); if (busy === i) busy = null; if (f) f.remove(); i.classList.remove('on'); seen.unobserve(i); });
   const wake = box => box.querySelectorAll('.ico.live:not(.on)').forEach(i => { seen.unobserve(i); seen.observe(i); });
-  const shot = S => { const b = h('div', { class: 'tshot' }); b._S = S; eye.observe(b); return b; };
+  /* Пока страница собирается, на карточке виден её набросок */
+  const SOON = `<svg viewBox="0 0 240 150" aria-hidden="true"><g fill="currentColor">${window.JPArea ? '<rect x="20" y="16" width="200" height="34" rx="4"/><rect x="60" y="60" width="120" height="8" rx="4"/><rect x="20" y="80" width="200" height="5" rx="2.500"/><rect x="20" y="92" width="200" height="5" rx="2.500"/><rect x="20" y="104" width="150" height="5" rx="2.500"/><rect x="20" y="120" width="96" height="16" rx="4"/><rect x="124" y="120" width="96" height="16" rx="4"/>' : '<rect x="12" y="24" width="62" height="100" rx="4"/><rect x="84" y="24" width="144" height="30" rx="4"/><rect x="84" y="62" width="42" height="62" rx="4"/><rect x="135" y="62" width="42" height="62" rx="4"/><rect x="186" y="62" width="42" height="62" rx="4"/>'}</g></svg>`;
+  const shot = S => { const b = h('div', { class: 'tshot' }); b._S = S; b.innerHTML = SOON; seen.observe(b); return b; };
   /* Карточка живёт, пока открыто окно: миниатюры не загружаются заново при каждом щелчке */
   function card(p) {
     const el = h('div', { class: 'tcard' }), pic = shot(p.S), info = h('div', { class: 'tinfo' }); el.append(pic, info);
@@ -111,7 +115,7 @@
         inp.onblur = () => end(true); inp.onkeydown = e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } }; side.replaceChildren(inp); inp.focus(); inp.select();
       };
       const ib = (t, d, go, dis) => h('button', { class: 'mini', type: 'button', title: t, 'aria-label': t, disabled: dis, onclick: go }, glyph(d));
-      info.replaceChildren(side, ib('Переименовать', 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', rename), ib('Копия', 'M9 9h11v11H9zM5 15H4V4h11v1', () => { const x = read().profiles.find(y => y.id === p.id); add(x.name, copy(cur ? JP.S : x.S), 'Открыта копия шаблона'); }),
+      info.replaceChildren(side, ib('Переименовать', 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', rename), ib('Копия', 'M9 9h11v11H9zM5 15H4V4h11v1', () => { const x = read().profiles.find(y => y.id === p.id); add(x.name, copy(cur ? JP.S : x.S), 'Открыта копия шаблона', cur ? note({}).bot : x.bot); }),
         ib('Сохранить этот шаблон файлом', 'M12 4v11M7 10l5 5 5-5M5 20h14', () => JPGuard.one(p.id)), ib(cur ? 'Открытый шаблон удалить нельзя: сначала откройте другой' : 'Удалить', JP.ui.SIGN.bin, () => { const d = read(), i = d.profiles.findIndex(x => x.id === p.id); if (i < 0) return; gone.push({ p: d.profiles[i], i }); d.profiles.splice(i, 1); write(d); draw(); }, cur));
     };
     return el;
@@ -124,10 +128,10 @@
   }
   $('#openShelf').onclick = () => {
     if (!dlg) {
-      const ready = JPProfiles.GROUPS.map(([t, L]) => [h('p', { class: 'hint' }, t), ...L.map(k => { const x = JPProfiles.LIST[k]; return h('button', { class: 'preset', onclick: () => open(fresh(k), JPLang.t(x.name), k) }, live(k), h('span', {}, x.name)); })]).flat();
+      const ready = (window.JPArea ? [] : JPProfiles.GROUPS).map(([t, L]) => [h('p', { class: 'hint' }, t), ...L.map(k => { const x = JPProfiles.LIST[k]; return h('button', { class: 'preset', onclick: () => open(fresh(k), JPLang.t(x.name), k) }, live(k), h('span', {}, x.name)); })]).flat();
       dlg = h('dialog', { id: 'shelfDlg', 'aria-label': 'Мои шаблоны' }, h('div', { class: 'dlg-head' }, h('h2', {}, 'Мои шаблоны'), h('span', { class: 'grow' }), h('button', { class: 'btn', title: 'Все шаблоны, заготовки, свои цвета и формы одним файлом', onclick: () => JPGuard.save() }, 'Сохранить всё файлом'), h('button', { class: 'btn', title: 'Шаблоны из файла добавятся к вашим, ничего не заменится', onclick: () => JPGuard.pick() }, 'Загрузить из файла'), h('button', { class: 'btn main', title: 'Ctrl + Alt + N', onclick: () => { dlg.close(); begin(); } }, 'Новый шаблон'), h('button', { class: 'btn', onclick: () => dlg.close() }, 'Закрыть')),
-        h('div', { class: 'tscroll' }, h('div', { class: 'tclean' }), h('div', { class: 'tgrid town' }), h('div', { class: 'tprofh' }, h('h4', {}, 'Из профилей'), h('div', { class: 'tgrid tprof' })), h('h4', {}, 'Начать с готового'), h('div', { class: 'tready' }, ready)), h('p', { class: 'dlg-note' }, 'Ctrl + S сохраняет открытый шаблон. Все они лежат только в этом браузере. Если очистить его данные, вернуть их можно будет только из файла. ', h('span', { class: 'lastcopy' })));
-      dlg.addEventListener('close', () => { gone = []; cards.clear(); dlg.querySelectorAll('.town,.tprof').forEach(b => { b.textContent = ''; }); rest(dlg); }); document.body.append(dlg);
+        h('div', { class: 'tscroll' }, h('div', { class: 'tclean' }), h('div', { class: 'tgrid town' }), h('div', { class: 'tprofh' }, h('h4', {}, 'Из профилей'), h('div', { class: 'tgrid tprof' })), !window.JPArea && h('h4', {}, 'Начать с готового'), h('div', { class: 'tready' }, ready)), h('p', { class: 'dlg-note' }, 'Ctrl + S сохраняет открытый шаблон. Все они лежат только в этом браузере. Если очистить его данные, вернуть их можно будет только из файла. ', h('span', { class: 'lastcopy' })));
+      dlg.addEventListener('close', () => { gone = []; cards.clear(); dlg.querySelectorAll('.town,.tprof').forEach(b => { b.textContent = ''; }); if (busy && !busy.isConnected) busy = null; rest(dlg); next(); }); document.body.append(dlg);
     }
     dlg.showModal(); draw(); wake(dlg); copied();
   };
@@ -189,15 +193,15 @@
   const fresh = k => JPProfiles.make(k), sig = S => JSON.stringify(['html', 'css', 'visual', 'keyframes', 'theme'].map(q => JP.whole(S)[q]));
   /* Готовые шаблоны в сеансе не меняются, зависит от языка только текст комментариев */
   const KIT = new Map(), kit = k => { const q = JPLang.lang + k; let x = KIT.get(q); if (!x) { const S = fresh(k); KIT.set(q, x = { sig: sig(S), css: S.css.slice(0, 200) }); } return x; };
-  const onNow = () => { const s = sig(JP.S); return Object.keys(JPProfiles.LIST).find(k => kit(k).sig === s); }, blankNow = () => sig(JP.S) === sig(JP.blank());
-  const bare = () => Object.assign(JP.blank(), { html: '<div class="bio-banner">\n</div>', theme: JP.emptyTheme() }), bareNow = () => sig(JP.S) === sig(bare());
+  const onNow = () => { if (JP.area) return undefined; const s = sig(JP.S); return Object.keys(JPProfiles.LIST).find(k => kit(k).sig === s); }, blankNow = () => sig(JP.S) === sig(JP.blank());
+  const bare = () => window.JPArea ? JP.blank() : Object.assign(JP.blank(), { html: '<div class="bio-banner">\n</div>', theme: JP.emptyTheme() }), bareNow = () => sig(JP.S) === sig(bare());
   const wear = k => { if (onNow() !== k) open(fresh(k), JPLang.t(JPProfiles.LIST[k].name), k); };
   /* Чистый холст — это уже новая рабочая область: иначе пустота записалась бы поверх открытого шаблона */
   const canvas = () => { if (bareNow() && !JP.S.css) JP.toast('Холст уже пустой'); else { settle(); leave(); enter(bare(), '', true); JP.toast('Холст чистый. Вернуть как было: Ctrl+Z'); } JP.tab('banner'); up(); };
   const begin = () => { if (!UI.pid && bareNow() && !JP.S.css) JP.toast('Холст уже пустой'); else open(bare(), ''); JP.tab('banner'); up(); };
   const up = () => { const w = JP.doc && JP.doc.defaultView; if (w) w.scrollTo({ top: 0, behavior: 'instant' }); };
   /* Лишнее на полке: нетронутые готовые, пустые и точные копии. Открытый шаблон не трогаем */
-  const junk = L => { const seen = new Set(), R = new Set([JP.blank(), bare(), ...Object.keys(JPProfiles.LIST).map(fresh)].map(sig)), cur = L.find(p => p.id === UI.pid); if (cur) seen.add(J(cur.S)); return L.filter(p => { if (p === cur) return false; const s = J(p.S); if (R.has(sig(Object.assign(JP.blank(), p.S))) || seen.has(s)) return true; seen.add(s); return false; }).map(p => p.id); };
+  const junk = L => { const seen = new Set(), R = new Set([JP.blank(), bare(), ...(window.JPArea ? [] : Object.keys(JPProfiles.LIST).map(fresh))].map(sig)), cur = L.find(p => p.id === UI.pid); const J2 = p => J(p.S) + (p.bot ? p.bot.name : ''); if (cur) seen.add(J2(cur)); return L.filter(p => { if (p === cur) return false; const s = J2(p); if (R.has(sig(Object.assign(JP.blank(), p.S))) || seen.has(s)) return true; seen.add(s); return false; }).map(p => p.id); };
   function untouched() { return !!onNow() || blankNow() || bareNow(); }
   const LEFT = { tpl: 'Правки записаны в прежний шаблон. Вернуться к нему: Ctrl+Z', work: 'Прежняя работа не сохранена как шаблон. Вернуть её: Ctrl+Z', '': 'Открыт новый шаблон. Вернуть прежний: Ctrl+Z' };
   function open(S, n, kit) { settle(); const left = leave(); enter(S, n, true, id(), kit); JP.toast(LEFT[left]); }
@@ -230,5 +234,7 @@
   JP.on('shelf', () => { const p = $('#readyBox'); if (p && p.firstChild && !p.hidden && UI.left && UI.tab === 'ready') drawReady(p); });
   const press = e => { if (!(e.ctrlKey || e.metaKey) || e.repeat) return; const s = e.code === 'KeyS' && !e.shiftKey && !e.altKey, n = e.code === 'KeyN' && e.altKey !== e.shiftKey; if (!s && !n) return; e.preventDefault(); e.stopPropagation(); if (JP.asleep || document.querySelector('dialog[open]:not(#shelfDlg)')) return; const typing = document.activeElement === code, a = code.selectionStart, z = code.selectionEnd, y = code.scrollTop; settle(); /* уход из поля сразу применяет набранное */ if (!s) { if (dlg && dlg.open) dlg.close(); return begin(); } save(); if (typing) { code.focus({ preventScroll: true }); code.setSelectionRange(a, z); code.scrollTop = y; } };
   window.addEventListener('keydown', press, true); JP.on('doc', d => { if (d && d.addEventListener) d.addEventListener('keydown', press, true); });
-  window.JPShelf = { adopt, save, begin, dirty, press, merge, panel, grab, put, read, keep, show, take, split, page, drawReady, rest, canvas };
+  window.JPShelf = { note, pick: () => picker.click(), adopt, save, begin, dirty, press, merge, panel, grab, put, read, keep, show, take, split, page, drawReady, rest, canvas };
+  /* Холст мог собраться раньше этого файла: заготовки в панель Bio дописываются сейчас */
+  if (JP.area && JP.doc) JP.emit('redraw');
 })();

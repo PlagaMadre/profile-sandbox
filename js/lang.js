@@ -4,6 +4,60 @@
    Новая подпись: добавьте строку «по-русски => in English». Чего не хватает, видно в JPLang.missing. */
 (function () {
   const DICT = `
+Bio на разных экранах => Bio on different screens
+Пример => Example
+Загрузите свою страницу в редакторе профиля, и ник, аватар и боты появятся здесь. => Load your page in the profile editor, and your nickname, avatar and bots will show up here.
+Взять из профиля => Take from a profile
+Какой бот => Which bot
+Открыть файл с кодом => Open a code file
+Подойдут .html, .txt и сохранённая страница бота .mhtml. Файл можно просто перетащить в окно. => Works with .html, .txt and a saved bot page .mhtml. You can also just drop the file into the window.
+В файле нет кода Bio. Подойдут .html и .txt с кодом, копия шаблонов .json и сохранённая страница бота .mhtml => There is no bio code in this file. Use .html or .txt with code, a .json copy of your templates or a saved bot page .mhtml
+Картинка из файла => Picture from a file
+Аватар из файла => Avatar from a file
+Вернуть пример => Restore the example
+Здесь будет Bio. Выберите блок слева или вставьте готовый код => Your bio goes here. Pick a block on the left or paste ready code
+Наведение, ::before и ::after в Bio бота не работают: таких правил в теге не бывает => Hover, ::before and ::after do not work in a bot bio: a tag cannot hold such rules
+Отдельных правил для телефона в Bio бота нет: один код на все экраны => A bot bio has no separate phone rules: one code for every screen
+Новый блок встаёт под выделенным. => A new block goes below the selected one.
+Здесь видны ваши правки этого блока. Можно дописать свои свойства, они попадут в его тег. => Your edits to this block are shown here. Add your own properties and they go into its tag.
+Диалог => Dialogue
+Раскрывашка => Spoiler
+Шапка раскрывашки => Spoiler header
+Таблица => Table
+Ячейка => Cell
+Курсив => Italic
+Только для вида страницы. В код Bio это не попадает. => Only for how the page looks. It never gets into the bio code.
+Адрес аватара => Avatar link
+Теги через запятую, свои с # => Tags separated by commas, custom ones with #
+Подложка => Backdrop
+Кнопка-ссылка => Link button
+Подпись поверх => Caption on top
+Картинка и текст => Picture and text
+Ряд картинок => Row of pictures
+Сведения => Details
+Метки => Labels
+Анкета => Fact sheet
+Живое => Interactive
+Тег <style> вырежется целиком. Пишите стили прямо в теге: style="…" => The <style> tag will be stripped completely. Write styles right in the tag: style="…"
+Тег <svg> вырежется. SVG работает только картинкой в фоне: background:url("data:image/svg+xml,…") => The <svg> tag will be stripped. SVG works only as a background picture: background:url("data:image/svg+xml,…")
+Тег <video> сайт не показывает: в его коде видео в описании отключено => The site does not show <video>: its code switches video off in descriptions
+Ссылка javascript: вырежется => A javascript: link will be stripped
+Ссылка на раздел (#…) перезагрузит страницу бота, а не прокрутит к месту => A section link (#…) will reload the bot page instead of scrolling
+У ссылки нет адреса => The link has no address
+Класс сайта с хвостом вроде _ud3oo_5 меняется при обновлениях Janitor, и вид пропадёт. Надёжнее записать стили в теге => A site class with a tail like _ud3oo_5 changes when Janitor updates, and the look will be lost. Styles in the tag are safer
+position: relative может вырезаться: источники расходятся. Для наложения надёжнее grid => position: relative may be stripped: sources disagree. Grid is safer for overlapping
+z-index может вырезаться: источники расходятся. Порядок слоёв в одной ячейке grid задаёт порядок в коде => z-index may be stripped: sources disagree. Inside one grid cell, layers follow their order in the code
+100vw шире рамки описания, правый край срежется. Нужно 100% => 100vw is wider than the bio frame, so the right edge will be cut. Use 100%
+Картинка data: в <img> вырежется. Нужна ссылка на файл => A data: picture in <img> will be stripped. Use a link to a file
+У картинки нет адреса => The picture has no address
+Адрес картинки начинается с http://, браузер может её не показать. Нужен https:// => The picture link starts with http://, so the browser may not show it. Use https://
+Код скопирован. Вставьте его в описание бота => Code copied. Paste it into the bot description
+Код Bio одной записью: все стили уже в тегах. Правьте прямо здесь или вставьте другой код => The whole bio code: all styles are already in the tags. Edit right here or paste another code
+Что собираем => What to build
+Редактор страницы профиля => Profile page editor
+Профиль => Profile
+Редактор описания в карточке бота => Editor for the bot description
+Bio бота => Bot bio
 Песочница профиля JanitorAI => JanitorAI Profile Sandbox
 Песочница профиля => Profile sandbox
 Режим => Mode
@@ -3512,6 +3566,10 @@ url() в style: сайт, скорее всего, вырежет => url() in st
 `;
   /* Подписи с подстановками: [шаблон, замена]; $1… переводятся отдельно */
   const RULES = [
+    [/^На (телефоне|компьютере) текст обрежется: ([\s\S]*)$/, (z, a, b) => `${a === 'телефоне' ? 'On a phone' : 'On a computer'} this text gets cut: ${b}`], [/^На (телефоне|компьютере) блок вылезает за рамку, край срежется, px: (\d+)$/, (z, a, b) => `${a === 'телефоне' ? 'On a phone' : 'On a computer'} the block sticks out of the frame and its edge gets cut, px: ${b}`],
+    [/^Тег <([\w-]+)> вырежется вместе с содержимым$/, 'The <$1> tag will be stripped with everything inside'], [/^Атрибут ([\w-]+) вырежется: скрипты в описании не работают$/, 'The $1 attribute will be stripped: scripts do not work in descriptions'],
+    [/^position: ([\w-]+) вырежется\. Накладывайте слои в одной ячейке: display:grid и grid-area:1\/1$/, 'position: $1 will be stripped. Put layers into one cell instead: display:grid and grid-area:1/1'], [/^Анимации «([^»]+)» нет в стилях сайта, движения не будет$/, 'The site has no “$1” animation, so nothing will move'], [/^Шрифта «([^»]+)» нет на сайте: у большинства покажется запасной$/, 'The site has no “$1” font: most people will see a fallback'],
+    [/^У самого внешнего блока сайт убирает ([\w-]+)$/, 'The site removes $1 from the outermost block'], [/^У самого внешнего блока сайт обнуляет отрицательный ([\w-]+)\. Внутри него отрицательные отступы работают$/, 'The site resets a negative $1 on the outermost block. Negative margins inside it do work'], [/^Текст мельче 11 px, с телефона его не прочитать\. Мест: (\d+)$/, 'Text smaller than 11 px cannot be read on a phone. Places: $1'], [/^Код скопирован\. Сайт вырежет: (\d+)$/, 'Code copied. The site will strip: $1'],
     [/^Работает: проедет с экраном (\d+) px и остановится у края блока «(.+)»\.$/, (m, a, b) => `Works: it travels ${a} px with the screen and stops at the edge of “${T(b)}”.`], [/^Липнет внутри блока «(.+)»: он прокручивается сам\.$/, (m, a) => `Sticks inside “${T(a)}”: that block scrolls on its own.`], [/^Прилепить весь блок «(.+)»$/, (m, a) => `Stick the whole block “${T(a)}”`],
     [/^Текст почти сливается с фоном: «([\s\S]*)»$/, 'Text almost blends into the background: “$1”'], [/^Ещё текста, который плохо видно: (\d+)$/, 'More hard-to-read text: $1'], [/^Блок уходит за правый край: (.+)$/, 'The block runs past the right edge: $1'], [/^На телефоне\. ([\s\S]+)$/, (m, a) => 'On a phone. ' + T(a)], [/^Перед вставкой проверьте: (\d+)\. Список внизу, во вкладке «Проверка»$/, 'Check before pasting: $1. The list is below, in the “Check” tab'],
     [/^Сохранён файлом: (.+)$/, 'Saved to a file: $1'], [/^В файле шаблонов: (\d+), заготовок: (\d+)$/, 'In the file: templates $1, snippets $2'], [/^Добавлено шаблонов: (\d+), заготовок: (\d+)$/, 'Added: templates $1, snippets $2'],

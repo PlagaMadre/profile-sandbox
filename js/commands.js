@@ -16,7 +16,7 @@
     ['Сменить тему: светлая или тёмная', '', click('#theme'), 'dark light'], ['Сменить язык интерфейса', '', click('#lang'), 'english русский language'], ['Сбросить всё', '', click('#resetAll'), 'очистить удалить'],
     ['Профиль целиком', 'Шаблоны и пресеты', () => JPPresets.show('whole'), 'готовый шаблон template'], ...Object.entries(JPPresets.P).map(([k, p]) => [p.t, 'Шаблоны и пресеты', () => JPPresets.show(k), 'пресет готовый вид preset']),
     ...Object.entries(JP.LESSONS).map(([k, L]) => [L.t, 'Урок', () => JP.openLesson(k), 'как сделать обучение помощь help learn lesson']),
-    ...PANES.map(([k, l]) => [l, 'Вкладка', () => JP.tab(k), '']), ...[['el', 'Код текущего элемента'], ['html', 'HTML'], ['css', 'CSS'], ['all', 'All Code'], ['check', 'Проверка']].map(([k, l]) => [l, 'Код', () => { const b = $(`#dockTabs [data-dock=${k}]`); if (b.getAttribute('aria-selected') !== 'true') b.click(); }, '']),
+    ...PANES.filter(([k]) => !JP.area || !JP.area.HIDE.includes(k)).map(([k, l]) => [l, 'Вкладка', () => JP.tab(k), '']), ...[['el', 'Код текущего элемента'], ['html', 'HTML'], ['css', 'CSS'], ['all', 'All Code'], ['check', 'Проверка']].map(([k, l]) => [l, 'Код', () => { const b = $(`#dockTabs [data-dock=${k}]`); if (b.getAttribute('aria-selected') !== 'true') b.click(); }, '']),
     ...JP.WINDOWS.filter(([k]) => JP.doc && JP.doc.querySelector(`[data-jp-pop="${k}"]`)).map(([k, l]) => [l, 'Окно сайта', () => { JP.tab('win'); JP.openWin(k); }, 'открыть']),
     ...Object.entries(JP.looks.SETS.notif[0]).map(([k, x]) => [x.t, 'Вид уведомлений', () => { JP.tab('win'); JP.openWin('notif'); JP.looks.use('notif', k); }, 'шаблон колокольчик'])
   ];
@@ -29,7 +29,7 @@
   let bank = null, bankKey = '';
   function harvest() {
     const key = [JP.S.html.length, JP.S.css.length, UI.card, JPLang.lang].join(); if (bank && key === bankKey) return bank; bankKey = key; bank = [];
-    PANES.forEach(([k, l]) => { if (k === 'layers' || k === 'learn') return; const p = $('#pane-' + k); if (!(UI.left && UI.tab === k)) JP.drawPane(k);
+    PANES.forEach(([k, l]) => { if (JP.area && JP.area.HIDE.includes(k)) return; if (k === 'layers' || k === 'learn') return; const p = $('#pane-' + k); if (!(UI.left && UI.tab === k)) JP.drawPane(k);
       const seen = new Set(); p.querySelectorAll(PICK).forEach(e => { if (e.closest('.lsl, .tlist, .clist, .mypal, .shelf')) return; const t = ru(e); if (!t || t.length > 70) return; const tile = !e.matches('summary, h4, .field > label, .check'), g = e.closest('.grp'), sec = tile || !e.matches('summary') ? g && g.querySelector('summary') : null, id = t + (sec ? ru(sec) : '') + tile; if (seen.has(id)) return; seen.add(id); const same = [...p.querySelectorAll(PICK)].filter(x => ru(x) === t).indexOf(e); bank.push([t, l + (sec && ru(sec) !== t ? ' › ' + ru(sec) : ''), () => reach(k, t, same, tile), tile ? 'шаблон применить добавить template' : 'настройка']); }); });
     return bank;
   }

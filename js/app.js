@@ -1,6 +1,6 @@
 /* Состояние, история, сборка кода, превью. */
 (function () {
-  const $ = s => document.querySelector(s), KEY = 'jp-sandbox-v1';
+  const $ = s => document.querySelector(s), KEY = window.JPArea ? 'jp-bio-v1' : 'jp-sandbox-v1'; /* у Bio бота своё сохранение */
   const JP = window.JP = { $, sel: [], target: null, pseudo: '', state: '' };
   const blank = () => ({ html: '', css: '', visual: { base: {}, pc: {}, tablet: {}, mobile: {} }, keyframes: {}, theme: null, head: null, pal: null, fix: {} });
   /* В работах, сохранённых раньше, раздела «только компьютера» ещё нет: он добавляется при любой загрузке, порядок разделов всегда один */
@@ -201,6 +201,12 @@
     if (extra.length) S.css = (S.css.trim() + '\n\n' + extra.join('\n')).trim(); return true;
   };
   const dedent = s => { const m = s.split('\n').filter(l => l.trim()).map(l => /^ */.exec(l)[0].length), k = m.length ? Math.min(...m) : 0; return k ? s.replace(new RegExp(`^ {${k}}`, 'gm'), '') : s; };
+
+  /* Текст из файла: «Блокнот» сохраняет и в UTF-8, и в UTF-16, а старые файлы бывают в кириллице Windows */
+  JP.readFile = async f => {
+    const a = new Uint8Array(await f.arrayBuffer()), as = c => new TextDecoder(c).decode(a); if (a[0] === 255 && a[1] === 254) return as('utf-16le'); if (a[0] === 254 && a[1] === 255) return as('utf-16be');
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(a); } catch (e) { return as('windows-1251'); }
+  };
 
   /* ---------- превью ---------- */
   const frame = $('#frame');

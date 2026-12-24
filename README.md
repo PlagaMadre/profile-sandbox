@@ -12,6 +12,7 @@
 - **Edit in code.** HTML and CSS are open below the preview and stay in step with what you do by mouse.
 - **Start from something.** Four ready-made profiles (Janitor 2.0, Window, Hypercute, Anime-punk), six page layouts, and separate blocks to add.
 - **See the whole page.** Bot cards, tags, notifications, filters and menus can be styled too, not only the Bio.
+- **Bot bio too.** Switch to **Bot bio** at the top to design a character's description. The code is written the way that field accepts it, and `.html`, `.txt` and saved bot pages can be opened.
 - **Check before you paste.** The Check tab points out code that Janitor AI is known to remove or forbid.
 - **Learn on the way.** Short lessons inside the sandbox explain the basics on a live profile.
 
@@ -62,6 +63,8 @@ Download the repository (**Code → Download ZIP**), unpack it and open `index.h
 3. Проверьте другие размеры экрана в списке сверху.
 4. **Замените картинки-примеры ссылками на свои.** Примеры есть только в песочнице, на Janitor AI они не загрузятся.
 5. Нажмите «Скопировать готовый код» и вставьте его в свой профиль на Janitor AI.
+
+Описание бота собирается так же: нажмите «Bio бота» сверху. Туда можно открыть свой `.html` или `.txt` с кодом и сохранённую страницу бота.
 
 Песочница открывается на английском. Русский включается в меню «⋯» справа сверху.
 

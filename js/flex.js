@@ -111,10 +111,12 @@
   const A = [['stretch', 'stretch: растянуть'], ['flex-start', 'flex-start: в начале'], ['center', 'center: по центру'], ['flex-end', 'flex-end: в конце'], ['baseline', 'baseline: по строке текста']];
   /* Пустой контейнер: сюда можно бросить первый блок */
   const empty = el => { const p = JP.ui.h('p', { class: 'hint fxempty' }, 'Внутри пока пусто: перетащите блок сюда или нажмите на него ниже.'); if (!el.matches('ul,ol')) p._pull = v => { p.classList.toggle('on', !!v); return v ? { box: +el.dataset.jps } : null; }; return p; };
-  F.panel = el => {
-    const { h, field, cssApi, glyph, SIGN } = JP.ui, id = +el.dataset.jps, d = { bio: id }, flow = F.flow(el), K = kids(el), c = cs(el), col = /column/.test(c.flexDirection), out = [], redraw = a => ({ ...a, set: (f, v) => { a.set(f, v); JP.emit('redraw'); } }), api = redraw(cssApi(() => G.sel(JP.elOf(d)), () => JP.elOf(d), () => JP.peekBase0(d) || '\0'));
+  /* Пока тянут ползунок или печатают число, панель не пересобирается: иначе поле под мышкой заменилось бы новым и отпустило её. Меняются только карта и раздел справа */
+  let later; F.panel = el => {
+    let shown; const live = () => { const e = JP.elOf(d), L = e && kids(e); if (L && L.length && shown.isConnected) { const b = board(e, L); shown.replaceWith(b); shown = b; } clearTimeout(later); later = setTimeout(() => { if (!JP.$('#inspector').contains(document.activeElement)) JP.drawInsp(); }, 250); };
+    const { h, field, cssApi, glyph, SIGN } = JP.ui, id = +el.dataset.jps, d = { bio: id }, flow = F.flow(el), K = kids(el), c = cs(el), col = /column/.test(c.flexDirection), out = [], map = K.length ? board(el, K) : empty(el), redraw = a => ({ ...a, set: (f, v) => { a.set(f, v); /range|len/.test(f.t) ? live() : JP.emit('redraw'); } }), api = redraw(cssApi(() => G.sel(JP.elOf(d)), () => JP.elOf(d), () => JP.peekBase0(d) || '\0'));
     out.push(F.picker(el)); const up = F.outer(el); out.push(F.toggle(el), up && h('button', { class: 'btn full small', style: 'margin-bottom:8px', onclick: () => { G.open = null; JP.select(d); } }, '← К внешнему контейнеру'));
-    out.push(K.length ? board(el, K) : empty(el));
+    out.push(shown = map);
     if (flow) {
       const x = JP.sel.length === 1 && JP.els()[0], e = x && K.includes(x) && x, g = e && JPInside.gridOf(e), q = e && { bio: +e.dataset.jps };
       if (e) out.push(h('h4', {}, 'Выбранный блок'), F.home(e), h('div', { class: 'two' }, h('button', { class: 'btn small', onclick: () => JP.act.eye(q) }, glyph(SIGN.eye1), 'Скрыть'), h('button', { class: 'btn small', onclick: () => JP.act.del() }, glyph(SIGN.bin), 'Удалить блок')), ...F.inner(g));

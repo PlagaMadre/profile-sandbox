@@ -3,6 +3,8 @@
 (function () {
   const { UI } = JP, KEY = 'jp-me-v1', ME = JP.me = { data: null, list: [] }; let own = null;
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.name && Array.isArray(d.bots)) { own = d; ME.list = [d]; } } catch (e) { /* нет сохранённого профиля */ }
+  /* В области Bio бота стоит тот же профиль, что открыт в редакторе профиля */
+  if (window.JPArea) try { const u = (JSON.parse(localStorage.getItem('jp-sandbox-v1')) || {}).UI || {}; UI.me = u.me !== false; UI.who = u.who || ''; } catch (e) { /* профиля ещё нет */ }
   if (UI.me === undefined) UI.me = true;
   /* ME.data — профиль, который сейчас в превью; пусто, когда показана заглушка */
   const apply = () => { ME.data = UI.me ? own : null; JPSite.setMe(ME.data); if (UI.cards > JPSite.max) UI.cards = JPSite.max; if (UI.card > UI.cards) UI.card = 0; };
@@ -85,6 +87,8 @@
       tabs: all('.pp-tabs-button').map(e => [(/^[\w-]+$/.exec(e.dataset.tab || '') || [txt(e).toLowerCase().replace(/\W+/g, '-')])[0], txt(e)]), gap: (/--page-gap:\s*(\d+px)/.exec((one('.profile-pagination-flex-outer') || { getAttribute: () => '' }).getAttribute('style') || '') || [])[1] || '', pages: all('.pp-pg-page-button, .pp-pg-dots').map(e => (e.classList.contains('pp-pg-page-button-active') ? '*' : '') + txt(e)), effect: src(one('.profile-background-effect-image'), 'media'), blend: (/mix-blend-mode:\s*([\w-]+)/.exec((one('.profile-background-effect-image') || { getAttribute: () => '' }).getAttribute('style') || '') || [])[1] || '', pic: src(one('.pp-uc-avatar'), 'ava'), badges: all('.profile-badge-img').map(e => ({ alt: (e.getAttribute('alt') || '').replace(/ badge$/, ''), pic: src(e, 'badge') })), bots, about, css };
   }
 
+  /* Сохранённая страница любого вида: разметка и картинки */
+  ME.unpack = async f => { const b = await f.arrayBuffer(), raw = latin(b); return /multipart\/related/i.test(raw.slice(0, 3000)) ? mhtml(raw) : { html: new TextDecoder('utf-8').decode(b), pics: new Map() }; }; ME.shrink = small;
   /* files — всё, что выбрал человек: страницы и картинки из папки рядом с ними */
   ME.isPage = (name, text) => /\.(mhtml|mht)$/i.test(name || '') || /^(From: |MIME-Version|Snapshot-Content)[\s\S]*multipart\/related/i.test(text.slice(0, 3000)) || /<html/i.test(text.slice(0, 3000)) && /class="[^"]*\bpp-uc-title\b/.test(text);
   async function read(files) {

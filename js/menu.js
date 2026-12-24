@@ -20,7 +20,7 @@
 
   JP.menuAt = (x, y, L) => open(x, y, L);
   const BLOCKS = ['bot', 'bots', 'title', 'text', 'image', 'panel', 'links', 'quote', 'rules', 'spoiler', 'tabs', 'stats', 'line', 'grid'];
-  const adds = d => BLOCKS.filter(k => JPBanner.BLOCKS[k]).map(k => [JPBanner.BLOCKS[k][0], () => JP.addBlock(k, d)]);
+  const adds = d => (JP.area ? Object.keys(JPBanner.BLOCKS) : BLOCKS).filter(k => JPBanner.BLOCKS[k]).map(k => [JPBanner.BLOCKS[k][0], () => JP.addBlock(k, d)]);
   /* Что лежит под курсором, сверху вниз */
   const under = at => { const seen = new Set(); return !at ? [] : JP.doc.elementsFromPoint(...at).filter(e => !/^(html|body)$/.test(e.localName) && e.id !== 'root').map(e => JP.descOf(e)).filter(d => { const k = d && JSON.stringify(d); if (!d || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 14).map(d => [JP.nameOf(d), () => JP.select(d), { over: d }]); };
   function items(at) {

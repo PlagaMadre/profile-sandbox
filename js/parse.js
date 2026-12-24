@@ -123,7 +123,7 @@
   const NAME = { tabs: 'Вкладки', fold: 'Раскрывающиеся блоки', links: 'Ссылки', cards: 'Картинки со ссылками', img: 'Картинки', shots: 'Галереи', slides: 'Слайд-шоу', tags: 'Теги', list: 'Списки', facts: 'Строки «название и значение»', run: 'Бегущие строки', title: 'Заголовки', text: 'Тексты' };
   const kinds = L => { const n = {}, go = Q => Q.forEach(x => { n[x.k] = (n[x.k] || 0) + 1; if (x.items) go(x.items); if (x.k === 'tabs') x.L.forEach(t => go(t.items)); }); go(L); return n; };
   /* Чужой код — тот, где нет нашего Bio */
-  const alien = () => !!JP.S.html && !/bio-banner/.test(JP.S.html) && !!JP.doc && !!JP.doc.getElementById('jp-bio');
+  const alien = () => !JP.area && !!JP.S.html && !/bio-banner/.test(JP.S.html) && !!JP.doc && !!JP.doc.getElementById('jp-bio');
   let dlg = null;
   /* Bio из файла профиля: страница собирается в стороне, на холсте ничего не меняется */
   async function aside(code, fn) {
