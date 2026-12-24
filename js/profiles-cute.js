@@ -364,6 +364,9 @@ ${[['honey', 'petal', '≧◡≦', '46px 62px 50px 66px / 58px 48px 64px 50px'],
 .profile-script-card img ~ span { font: 400 14px/34px Jua, "Montserrat Alternates", sans-serif !important; text-align: center; color: ${TONE.plum.deep} !important; ${plump(TONE.milk, 4, HARD)} }
 @media (hover: hover) { .profile-script-card:hover { transform: translateY(-5px) scale(1.02, .985); } }
 
+/* Колокольчик на телефоне: блоб, цифра на краю и не закрывает значок */
+.pp-top-header .pp-top-bar-notifications-button { width: 34px !important; min-width: 0 !important; height: 32px !important; min-height: 0 !important; margin: 5px 4px 3px !important; padding: 0 !important; ${plump(TONE.plum, 5, HARD)} border: 0 !important; border-radius: 50% 46% 52% 48% !important; }
+.pp-top-header .pp-top-bar-notifications-button .pp-top-bar-notifications-badge { top: -3px !important; right: -4px !important; min-width: 16px !important; height: 16px !important; padding: 0 4px !important; font-size: 10px !important; line-height: 16px !important; color: #ffffff !important; background: ${RED.core} !important; }
 /* Компьютер: композиция слева и едет следом, боты справа */
 @media (min-width: 1025px) {
   .profile-page-flex { flex-direction: row !important; align-items: flex-start !important; gap: 40px !important; }

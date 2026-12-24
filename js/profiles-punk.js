@@ -297,6 +297,18 @@ ${q}:hover { color: ${INK} !important; background: ${CYAN} !important; }`; }).jo
 .pp-top-bar-create-char { padding: 0 20px !important; color: ${INK} !important; background: ${ACID} !important; border: 0 !important; ${slab(11)} }
 .pp-top-bar-create-char * { font-weight: 900 !important; color: ${INK} !important; }
 .pp-top-bar-create-char:hover { background: ${CYAN} !important; }
+/* Колокольчик: косая плашка в пару к «Create», цифра ярлычком над углом */
+.pp-top-bar-notifications-button { z-index: 0; width: 54px !important; height: 34px !important; padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; }
+.pp-top-bar-notifications-button::before { content: ""; position: absolute; z-index: -1; inset: 0; background: ${CYAN}; ${slab(11)} transition: background .1s; }
+.pp-top-bar-notifications-button .pp-top-bar-notifications-icon { width: 22px !important; height: 22px !important; color: ${INK} !important; transform-origin: 50% 10%; }
+.pp-top-bar-notifications-button .pp-top-bar-notifications-badge { top: -5px !important; right: -5px !important; min-width: 26px !important; height: 20px !important; padding: 0 7px !important; font: 400 12px/20px ${TECH} !important; color: ${INK} !important; background: ${PINK} !important; border-radius: 0 !important; ${slab(5)} }
+.pp-top-bar-notifications-button:hover::before { background: ${ACID}; }
+.pp-top-bar-notifications-button:hover .pp-top-bar-notifications-icon { animation: ap-bell .45s ease-in-out; }
+.pp-top-bar-notifications-button:focus-visible { outline: 3px solid ${ACID} !important; outline-offset: 3px; }
+/* Шапка телефона ниже: кнопка целиком внутри неё */
+.pp-top-header .pp-top-bar-notifications-button { width: 48px !important; height: 30px !important; min-height: 0 !important; margin: 5px 0 !important; }
+.pp-top-header .pp-top-bar-notifications-button .pp-top-bar-notifications-badge { top: -4px !important; right: -2px !important; min-width: 22px !important; height: 16px !important; font-size: 11px !important; line-height: 16px !important; }
+@keyframes ap-bell { 20%, 60% { transform: rotate(16deg); } 40%, 80% { transform: rotate(-16deg); } }
 .pp-top-bar-app-menu .chakra-avatar, .pp-top-bar-app-menu img { border-radius: 0 !important; }
 `;
 

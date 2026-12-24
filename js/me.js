@@ -22,7 +22,7 @@
   const label = () => { const b = JP.$('#openMe'); if (b) b.title = JPLang.t('Мои профили') + ': ' + (ME.data ? ME.data.name : '@Your_Name'); };
   ask('readonly', s => s.getAll()).then(L => {
     if (own && !L.some(x => x.name === own.name)) { own.t = own.t || Date.now(); L.push(own); store(own); }
-    ME.list = L.map(x => (own && x.name === own.name ? own : x)).sort((a, b) => (a.t || 0) - (b.t || 0));
+    ME.list = L.map(x => (own && x.name === own.name ? own : x)).sort((a, b) => (a.t || 0) - (b.t || 0)); if (window.JPShelf) JPShelf.adopt(ME.list);
     const d = UI.me && UI.who && (!own || own.name !== UI.who) && ME.list.find(x => x.name === UI.who); if (d) { own = d; apply(); JP.reload(); }
     label(); if (JP.doc) JP.emit('redraw');
   }).catch(() => { /* IndexedDB закрыта: остаётся профиль из localStorage */ });
@@ -137,7 +137,7 @@
     const ok = h('button', { class: 'btn main mego', type: 'button', disabled: true, onclick: async () => {
       ok.disabled = true; const pick = dlg.querySelector('#mePut'), wear = !!pick && pick.checked, d = await build(cur), i = ME.list.findIndex(x => x.name === d.name), old = ME.list[i];
       d.t = old ? old.t : Date.now(); if (d.bio) { d.texts = old && old.bio === d.bio && old.texts || await JP.saved.pull(d.bio); }
-      if (i < 0) ME.list.push(d); else ME.list[i] = d; gone = gone.filter(g => g.d.name !== d.name); const safe = await store(d); dlg.close(); const put = !d.bio ? false : wear ? JPShelf.show(d.name, d.bio) : !!JPShelf.keep(d.name, d.bio), kept = ME.use(d.name) || safe; JP.tab('demo');
+      if (i < 0) ME.list.push(d); else ME.list[i] = d; gone = gone.filter(g => g.d.name !== d.name); const safe = await store(d); dlg.close(); const put = !d.bio ? false : wear ? JPShelf.show(d.name, d.bio) : !!JPShelf.keep(d.name, d.bio, d.name), kept = ME.use(d.name) || safe; JP.tab('demo');
       JP.toast(!kept ? 'Профиль показан, но в хранилище браузера не поместился: после закрытия выберите файл снова' : !d.bio ? 'Ваш профиль в превью. Ботов можно вставить в Bio: «Добавить» → «Боты»' : put && wear ? 'Дизайн на холсте и в «Мои шаблоны», тексты лежат на вкладке «Заглушка»' : put ? 'Дизайн сохранён в «Мои шаблоны», тексты лежат на вкладке «Заглушка»' : 'Тексты лежат на вкладке «Заглушка», а дизайну не хватило места в «Мои шаблоны»');
     } }, 'Загрузить');
     dlg = h('dialog', { id: 'meDlg', 'aria-label': 'Загрузить профиль с JanitorAI' }, h('h2', {}, 'Загрузить профиль с JanitorAI'),

@@ -155,6 +155,13 @@ ${pager(44, 8)}.pp-pg-page-button, .pp-pg-dots, .pp-pg-prev-button, .pp-pg-next-
 .pp-cc-tags-item { color: var(--bio-text) !important; border: 2px solid var(--bio-line) !important; font-weight: 600 !important; }
 
 /* Скрипты: маленькие окна программ */
+/* Колокольчик: кнопка окна с твёрдой тенью, цифра на углу и не закрывает значок */
+.pp-top-bar-notifications-button { box-sizing: border-box; width: 40px !important; height: 36px !important; padding: 0 !important; background: #ffd37a !important; border: 3px solid var(--bio-line) !important; border-radius: 10px !important; box-shadow: 3px 3px 0 var(--bio-line) !important; transition: transform .15s, box-shadow .15s; }
+.pp-top-bar-notifications-button:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--bio-line) !important; }
+.pp-top-bar-notifications-button .pp-top-bar-notifications-badge { top: -10px !important; right: -11px !important; min-width: 20px !important; height: 20px !important; line-height: 20px !important; border-radius: 10px !important; }
+/* Шапка телефона ниже: кнопка целиком внутри неё */
+.pp-top-header .pp-top-bar-notifications-button { width: 34px !important; min-width: 0 !important; height: 28px !important; min-height: 0 !important; margin: 7px 8px 5px 0 !important; border-width: 2px !important; border-radius: 8px !important; box-shadow: 2px 2px 0 var(--bio-line) !important; }
+.pp-top-header .pp-top-bar-notifications-button .pp-top-bar-notifications-badge { top: -6px !important; right: -8px !important; min-width: 16px !important; height: 16px !important; padding: 0 4px !important; font-size: 10px !important; line-height: 16px !important; }
 .profile-script-card { --c: #ffd37a; padding: 54px 18px 18px !important; background: linear-gradient(var(--c) 36px, var(--bio-line) 36px 40px, var(--bio-panel) 40px) !important; border: 4px solid var(--bio-line) !important; border-radius: 14px !important; box-shadow: 7px 7px 0 var(--bio-line) !important; transition: transform .15s, box-shadow .15s; }
 .profile-script-card:nth-child(3n+2) { --c: #a9cdf5; }
 .profile-script-card:nth-child(3n) { --c: #f5b3d1; }
@@ -340,6 +347,14 @@ ${pager(40, 6)}.pp-pg-page-button, .pp-pg-dots, .pp-pg-prev-button, .pp-pg-next-
 .profile-character-card-stats-box { z-index: 2; top: 10px !important; right: 10px !important; }
 .pp-cc-ribbon { position: static !important; filter: none !important; }
 .pp-cc-ribbon-wrap { padding: 4px 9px !important; font-size: 12px !important; color: #fff !important; background: rgba(30, 30, 36, .74) !important; border-radius: 9px !important; clip-path: none !important; backdrop-filter: blur(8px); }
+/* Колокольчик: стеклянная кнопка, цифра на углу и не закрывает значок */
+.pp-top-bar-notifications-button { box-sizing: border-box; width: 40px !important; height: 40px !important; padding: 0 !important; background: rgba(142, 108, 230, .2) !important; border: 1px solid rgba(170, 140, 255, .4) !important; border-radius: 12px !important; transition: border-color .2s, background .2s; }
+.pp-top-bar-notifications-button:hover { background: rgba(247, 134, 244, .2) !important; border-color: rgba(247, 134, 244, .7) !important; }
+.pp-top-bar-notifications-button .pp-top-bar-notifications-icon { color: #f1e6ff !important; }
+.pp-top-bar-notifications-button .pp-top-bar-notifications-badge { top: -7px !important; right: -7px !important; min-width: 20px !important; height: 20px !important; color: #2a1030 !important; background: linear-gradient(140deg, #ffb8f9, #f786f4) !important; border-radius: 10px !important; box-shadow: 0 0 0 2px #2c2d34 !important; }
+/* Шапка телефона ниже: кнопка целиком внутри неё */
+.pp-top-header .pp-top-bar-notifications-button { width: 32px !important; min-width: 0 !important; height: 32px !important; min-height: 0 !important; margin: 5px 4px 3px !important; border-radius: 10px !important; }
+.pp-top-header .pp-top-bar-notifications-button .pp-top-bar-notifications-badge { top: -3px !important; right: -4px !important; min-width: 16px !important; height: 16px !important; padding: 0 4px !important; font-size: 10px !important; line-height: 16px !important; }
 /* Скрипты: то же матовое стекло, что у карточек ботов. Значок слева, метка справа, внизу чьи это боты */
 .profile-script-card { display: flex !important; flex-direction: column; min-height: 206px; padding: 78px 18px 14px !important; overflow: hidden; background: radial-gradient(90% 80% at 0 0, rgba(142, 108, 230, .3), transparent), rgba(44, 45, 52, .72) !important; border: 1px solid rgba(255, 255, 255, .1) !important; border-radius: 16px !important; box-shadow: none !important; transition: border-color .2s, transform .2s; }
 .profile-script-card::before { content: "{ }"; position: absolute; left: 18px; top: 18px; width: 46px; height: 46px; font: 700 19px/44px "Share Tech Mono", monospace; text-align: center; color: #fff; background: linear-gradient(140deg, #f786f4, #8e6ce6); border-radius: 13px; box-shadow: 0 8px 20px rgba(142, 108, 230, .35); }

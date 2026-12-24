@@ -16,7 +16,7 @@
   /* ---------- история ---------- */
   const undo = [], redo = []; let lastKey = null, lastT = 0, lost = false;
   /* Вместе с профилем запоминаем, что было выбрано: номера элементов верны только для своего HTML */
-  const shot = () => [JSON.stringify(JP.S), JSON.stringify(JP.sel), JP.grid && JP.grid.open, JP.tag]; /* JP.tag — какой шаблон открыт: { id, name }, ставит js/shelf.js */
+  const shot = () => [JSON.stringify(JP.S), JSON.stringify(JP.sel), JP.grid && JP.grid.open, JP.tag]; /* JP.tag — какая рабочая область открыта: { id, w, name, hint, base }, ставит js/shelf.js */
   JP.snap = key => {
     if (held) return; const now = Date.now(); if (key && key === lastKey && now - lastT < 900) { lastT = now; return; }
     lastKey = key || null; lastT = now; undo.push(shot()); if (undo.length > 120) { undo.shift(); lost = true; } redo.length = 0;
@@ -36,7 +36,8 @@
   const alike = (a, b) => a === b || Math.abs(a.length - b.length) < 14 && whole(a) === whole(b);
   /* Поле кода само отменило ввод и вернулось к состоянию, которое есть в истории: встаём на него, а не добавляем новый шаг */
   JP.fold = () => { const cur = JSON.stringify(JP.S); let i = undo.length - 1; while (i >= 0 && !alike(undo[i][0], cur)) i--; if (i < 0) return; redo.push(...undo.splice(i).slice(1).reverse()); lastKey = null; $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length; JP.emit('steps'); };
-  const jump = (from, to, n = 1) => { if (from.length < n) return; /* шаги без изменений не в счёт: иначе Ctrl+Z нажат, а на холсте ничего */ if (n === 1) { const cur = JSON.stringify(JP.S), id = JP.tag && JP.tag.id; while (from.length > 1 && alike(from[from.length - 1][0], cur) && (from[from.length - 1][3] || {}).id === (id || (from[from.length - 1][3] || {}).id)) from.pop(); } to.push(shot()); while (n-- > 1) to.push(from.pop()); const html = JP.S.html, [s, sel, open, tag] = from.pop(); if (tag && JP.tag && tag.id !== JP.tag.id) JP.hop(tag, JSON.parse(s), false, true); JP.S = JSON.parse(s); if (JP.S.html !== html) { JP.sel = JSON.parse(sel); JP.grid.open = open; JP.grid.cell = null; JP.target = null; JP.pseudo = JP.state = ''; } lastKey = null; JP.refresh(); JP.emit('state'); };
+  const who = t => t ? t.w || t.id || '' : ''; /* номер рабочей области, в которой сделан шаг */
+  const jump = (from, to, n = 1) => { if (from.length < n) return; /* шаги без изменений не в счёт: иначе Ctrl+Z нажат, а на холсте ничего */ if (n === 1) { const cur = JSON.stringify(JP.S), id = who(JP.tag); while (from.length > 1 && alike(from[from.length - 1][0], cur) && (!id || who(from[from.length - 1][3]) === id)) from.pop(); } to.push(shot()); while (n-- > 1) to.push(from.pop()); const html = JP.S.html, [s, sel, open, tag] = from.pop(); if (tag && JP.tag && who(tag) !== who(JP.tag)) JP.hop(tag, JSON.parse(s), false, true); JP.S = JSON.parse(s); if (JP.S.html !== html) { JP.sel = JSON.parse(sel); JP.grid.open = open; JP.grid.cell = null; JP.target = null; JP.pseudo = JP.state = ''; } lastKey = null; JP.refresh(); JP.emit('state'); };
   JP.undo = () => jump(undo, redo); JP.redo = () => jump(redo, undo);
   /* Для списка шагов: все состояния по порядку и номер нынешнего */
   JP.history = () => ({ list: [...undo.map(x => x[0]), JSON.stringify(JP.S), ...redo.map(x => x[0]).reverse()], at: undo.length, cut: lost });
