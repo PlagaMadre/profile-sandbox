@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JanitorAI Profile Sandbox</title>
+<meta name="description" content="Unofficial visual editor for Janitor AI profile pages. Build a profile with the mouse or in code and copy the finished HTML and CSS.">
+<style>.wait-lang body{visibility:hidden}</style>
+<script>
+/* Подписи в разметке русские. Пока js/lang.js не перевёл их на английский, страница не видна */
+(function () {
+  var l = 'en', c = document.documentElement.classList; try { l = localStorage.getItem('jp-lang') || l; } catch (e) { /* без сохранения */ }
+  if (l !== 'ru') { c.add('wait-lang'); addEventListener('load', function () { c.remove('wait-lang'); }); }
+})();
+/* Тема песочницы. Хранится отдельно от профиля; пока её не выбрали, берётся системная. */
+(function () {
+  var q = matchMedia('(prefers-color-scheme: dark)'), saved = function () { try { return localStorage.getItem('jp-theme'); } catch (e) { return null; } };
+  var set = window.JPTheme = function (t) { document.documentElement.dataset.theme = t || saved() || (q.matches ? 'dark' : 'light'); if (t) try { localStorage.setItem('jp-theme', t); } catch (e) { /* без сохранения */ } };
+  set(); q.addEventListener('change', function () { set(); });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Onest:wght@400..700&family=Tektur:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/app.css?v=314">
+</head>
+<body>
+<header class="top">
+  <div class="hd-l">
+  <h1 class="logo" title="Песочница профиля"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3h17a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3h-2V11a3 3 0 0 0-3-3H6V6a3 3 0 0 1 3-3z" opacity=".45"/><path d="M6 10h13a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3zm6.500 3.500a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400zM7 26h11c-.6-2.800-2.800-4.300-5.500-4.300S7.600 23.200 7 26z" fill-rule="evenodd"/></svg><span>Песочница профиля</span></h1>
+  <div class="pairbtn"><button class="btn icon" id="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить">↶</button><button class="btn icon" id="redo" title="Вернуть (Ctrl+Shift+Z)" aria-label="Вернуть">↷</button><button class="btn icon" id="newCanvas" title="Очистить холст: убрать блоки и весь CSS. Вернуть: Ctrl+Z" aria-label="Очистить холст"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9zM13 3v6h6M12 12v6M9 15h6"/></svg></button></div><button class="saved" id="saved" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="y" d="M5 12.500l4.500 4.500L19 7.500"/><path class="n" d="M12 6v7M12 17v.5"/><path class="e" d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg><span></span></button>
+  </div>
+  <div class="hd-c">
+  <div class="seg" id="modes" role="group" aria-label="Режим"><button data-mode="edit" title="Выделять и двигать элементы">Правка</button><button data-mode="view" title="Наводить, нажимать, прокручивать как на сайте">Просмотр</button></div>
+  <div class="split menu" id="sizeBox"><button class="btn" id="sizeBtn" aria-expanded="false" aria-controls="sizeMenu" title="Размер экрана в превью"><span id="sizeName"></span><small id="sizeNum" translate="no"></small><i aria-hidden="true">▾</i></button>
+    <div class="pop" id="sizeMenu" hidden>
+      <div id="devices" role="group" aria-label="Экран"></div>
+      <hr>
+      <div class="own"><span>Свой размер</span><input type="number" id="vw" min="280" max="2560" aria-label="Ширина экрана">×<input type="number" id="vh" min="400" max="2000" aria-label="Высота экрана"><button class="btn icon" id="rotate" title="Повернуть экран" aria-label="Повернуть экран">⟲</button></div>
+      <hr>
+      <button class="row" id="openCompare">Все экраны</button>
+    </div>
+  </div>
+  </div>
+  <div class="hd-r">
+  <button class="btn" id="openMe">Мои профили</button><button class="btn" id="openShelf">Мои шаблоны</button><span id="profName" translate="no"></span>
+  <div class="split menu"><button class="btn icon" id="moreBtn" aria-expanded="false" aria-controls="moreMenu" title="Ещё: поиск, язык, тема, сброс" aria-label="Ещё: поиск, язык, тема, сброс">⋯</button>
+    <div class="pop" id="moreMenu" hidden>
+      <button class="row cmdrow" id="cmdBtn" title="Поиск по командам, настройкам и шаблонам"><span>Поиск</span><small translate="no">Ctrl + K</small></button>
+      <hr>
+      <button class="row" id="lang" title="Сменить язык интерфейса" translate="no">English</button>
+      <button class="row" id="theme" onclick="JPTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')" title="Сменить тему: светлая или тёмная"><span class="moon">Тёмная тема</span><span class="sun">Светлая тема</span></button>
+      <hr>
+      <button class="row" id="resetAll" title="Убрать весь свой HTML и CSS и вернуть стартовый вид JanitorAI. Отменить: Ctrl+Z">Сбросить всё</button>
+      <hr>
+      <a class="row" href="https://github.com/PlagaMadre/profile-sandbox/issues/new" target="_blank" rel="noopener">Сообщить об ошибке</a>
+      <p class="fan">Неофициальный фанатский инструмент. С Janitor AI не связан.</p>
+    </div>
+  </div>
+  <div class="split">
+    <button class="btn main" id="copyAll">Скопировать готовый код</button><button class="btn main icon" id="copyMenuBtn" aria-label="Параметры копирования" aria-expanded="false">▾</button>
+    <div class="pop" id="copyMenu" hidden>
+      <label class="check"><input type="checkbox" id="optComments"> Комментарии-разделители</label>
+      <label class="check"><input type="checkbox" id="optClean"> Убрать то, что вырежет сайт</label>
+      <label class="check"><input type="checkbox" id="optFlat"> Без var() и color-mix()</label>
+      <hr>
+      <button class="row" id="copyHtml">Скопировать только HTML</button>
+      <button class="row" id="copyCss">Скопировать только CSS</button>
+      <button class="row" id="saveFile">Сохранить файлом .html</button>
+    </div>
+  </div>
+  </div>
+</header>
+
+<div class="work" id="work">
+  <nav class="rail" id="rail" aria-label="Разделы">
+    <button data-tab="ready"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM8 6h4v14H8zM13.500 7l3.800-1 3.200 13-3.800 1zM3 20h18"/></svg>Шаблоны и пресеты</button>
+    <hr>
+    <button data-tab="banner"><svg viewBox="0 0 24 24"><path d="M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z"/></svg>Bio</button>
+    <button data-tab="pics"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15.500 9h.01"/></svg>Картинки</button>
+    <button data-tab="card"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM5 14h14M9 17.500h6"/></svg>Боты</button>
+    <button data-tab="tags"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8zM7.500 8.500h.01"/></svg>Теги</button>
+    <button data-tab="words"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H12l-5 4v-4H3zM8 13l2.500-5.500L13 13M9 11.200h3M16 8v5"/></svg>Подписи</button>
+    <button data-tab="colors"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.5-1.300.3-2.300 1.700-2.300H17a4 4 0 0 0 4-4C21 7 17 3 12 3zM7.500 12h.01M9.500 7.500h.01M14.500 7.500h.01"/></svg>Цвета</button>
+    <button data-tab="motion"><svg viewBox="0 0 24 24"><path d="M9 5l11 7-11 7zM3 8h3M2 12h4M3 16h3"/></svg>Движение</button>
+    <button data-tab="page"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 8h18M10 8v12"/></svg>Страница</button>
+    <button data-tab="win"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Окна</button>
+    <button data-tab="layers"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Слои</button>
+    <hr>
+    <button data-tab="demo"><svg viewBox="0 0 24 24"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6.500 18c.8-2.600 3-4 5.500-4s4.700 1.400 5.500 4"/></svg>Заглушка</button>
+    <button data-tab="learn"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11.500V17c3 2.500 9 2.500 12 0v-5.500M22 9v6"/></svg>Уроки</button>
+    <button id="keysBtn" type="button" title="Все клавиши (Ctrl + /)"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M7 14.500h10"/></svg>Shortcuts</button>
+  </nav>
+  <aside class="left">
+    <div class="left-head"><h2 id="leftTitle"></h2><button class="mini" id="leftClose" title="Свернуть панель" aria-label="Свернуть панель">×</button></div>
+    <section class="pane" id="pane-ready" hidden></section>
+    <section class="pane" id="pane-banner"></section>
+    <section class="pane" id="pane-pics" hidden></section>
+    <section class="pane" id="pane-card" hidden></section>
+    <section class="pane" id="pane-tags" hidden></section>
+    <section class="pane" id="pane-words" hidden></section>
+    <section class="pane" id="pane-colors" hidden></section>
+    <section class="pane" id="pane-motion" hidden></section>
+    <section class="pane" id="pane-page" hidden></section>
+    <section class="pane" id="pane-demo" hidden></section>
+    <section class="pane" id="pane-win" hidden></section>
+    <section class="pane" id="pane-layers" hidden></section>
+    <section class="pane" id="pane-learn" hidden></section>
+  </aside>
+
+  <div class="rgrip lgrip" id="leftGrip" role="separator" aria-orientation="vertical" aria-label="Ширина левой панели" tabindex="0" title="Потяните, чтобы изменить ширину. Двойной щелчок вернёт обычную"></div>
+  <main class="center">
+    <div class="bar">
+      <div class="seg" id="drags" role="group" aria-label="Как двигать"><button data-drag="flow" title="Блоки Bio встают в ячейки, остальное меняется местами с соседями">По сетке</button><button data-drag="free" title="Двигать куда угодно, с направляющими">Свободно</button></div>
+      <button class="btn icon" id="marksBtn" title="Отступы и стыки: зелёное внутри, оранжевое снаружи, розовое между соседями" aria-label="Показывать отступы и стыки"><svg viewBox="0 0 24 24" class="gl"><path d="M4 3v18M20 3v18M8 12h8M8 12l2-2M8 12l2 2M16 12l-2-2M16 12l-2 2"/></svg></button>
+      <label class="inline">Правки для <select id="scope"><option value="base">всех экранов</option><option value="pc">только компьютера</option><option value="tablet">планшета и телефона</option><option value="mobile">только телефона</option></select></label>
+      <button class="btn held" id="heldBtn" hidden title="Состояние удерживается только в превью. Нажмите, чтобы снять"><span></span><svg viewBox="0 0 24 24" class="gl" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      <div class="grow"></div>
+      <select id="zoom" aria-label="Масштаб"><option value="fit">По размеру</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+      <button class="btn" id="reload" title="Превью меняется само. Кнопка загружает его заново и проигрывает анимации сначала">Обновить</button>
+    </div>
+    <div class="stage" id="stage"><div class="device" id="device"><iframe id="frame" title="Превью профиля" sandbox="allow-same-origin"></iframe><div class="overlay" id="overlay" tabindex="0" aria-label="Холст"></div></div></div>
+    <section class="dock" id="dock">
+      <div class="dgrip" id="dockGrip" title="Потяните, чтобы изменить высоту"></div>
+      <div class="dock-head" id="dockTabs" role="tablist">
+        <button role="tab" data-dock="el">Код текущего элемента</button><button role="tab" data-dock="html">HTML</button><button role="tab" data-dock="css">CSS</button><button role="tab" data-dock="all">All Code</button><button role="tab" data-dock="check" id="issuesHead">Проверка</button>
+        <span class="grow"></span>
+        <label class="switch" title="Показывает профиль таким, каким он останется после очистки кода сайтом"><input type="checkbox" id="strict"><span></span>Строгая фильтрация</label>
+        <button class="fold" id="dockClose">Развернуть</button>
+      </div>
+      <div class="dock-body" id="dock-el" hidden></div>
+      <div class="dock-body" id="dock-code" hidden><div class="cssbar" id="cssBar" hidden><span id="cssNote" class="hint"></span><span class="grow"></span><button class="btn small" id="snipSave" hidden>Сохранить выделенное</button><button class="btn small" id="fixReset" hidden title="Вернуть собранные песочницей правила к исходному виду. Свои правила останутся">Вернуть как было</button><label class="btn small" id="fileBtn">Открыть файл<input type="file" id="importFile" accept=".html,.htm,.txt,.css,.mhtml,.mht" hidden></label><button class="btn small" id="cssCopy">Скопировать CSS</button></div><div class="editor"><pre class="gutter" id="gutter" aria-hidden="true"></pre><textarea id="code" spellcheck="false" wrap="off" aria-label="Код"></textarea></div></div>
+      <div class="dock-body issues-list" id="issuesList" hidden></div>
+    </section>
+  </main>
+
+  <div class="rgrip" id="rightGrip" role="separator" aria-orientation="vertical" aria-label="Ширина правой колонки" tabindex="0" title="Потяните, чтобы изменить ширину. Двойной щелчок вернёт обычную"></div>
+  <div class="rcol">
+    <aside class="right" id="inspector"></aside>
+    <section class="hist" id="hist" aria-label="История шагов">
+      <div class="hgrip" id="histGrip" role="separator" aria-orientation="horizontal" aria-label="Высота истории" tabindex="0" title="Потяните вверх, чтобы раскрыть историю"></div>
+      <button class="hhead" id="histHead" aria-controls="histList" aria-expanded="false"><span>История шагов</span><i aria-hidden="true">▴</i></button>
+      <div class="hlist" id="histList"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="compareDlg" class="wide">
+  <div class="dlg-head"><h2>Профиль на разных экранах</h2><div class="segm" id="cmpMode" role="group" aria-label="Сколько показывать"><button data-m="one">Один экран</button><button data-m="all">Вся страница</button></div><span class="hint">Всё нажимается, как на сайте. Листайте колёсиком, на планшете и телефоне можно тянуть пальцем.</span><span class="grow"></span><button class="btn" id="mobileFix">Добавить правила для телефона</button><button class="btn" id="compareClose">Закрыть</button></div>
+  <div class="cmpbar" id="cmpBar"></div>
+  <div class="compare" id="compare"></div>
+</dialog>
+<dialog id="cmdDlg" class="cmd" aria-label="Поиск по командам">
+  <input type="text" id="cmdInput" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Что нужно сделать?" aria-label="Поиск по командам">
+  <div class="cmd-list" id="cmdList" role="listbox" aria-label="Команды"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/lang.js?v=314"></script>
+<script src="js/site-real.js?v=314"></script>
+<script src="js/site.js?v=314"></script>
+<script src="js/css-parse.js?v=314"></script>
+<script src="js/fix.js?v=314"></script>
+<script src="js/code-paint.js?v=314"></script>
+<script src="js/rules.js?v=314"></script>
+<script src="js/effects.js?v=314"></script>
+<script src="js/flat.js?v=314"></script>
+<script src="js/safe.js?v=314"></script>
+<script src="js/banner.js?v=314"></script>
+<script src="js/shapes.js?v=314"></script>
+<script src="js/frames.js?v=314"></script>
+<script src="js/profiles-skin.js?v=314"></script>
+<script src="js/profiles-cute.js?v=314"></script>
+<script src="js/profiles-punk.js?v=314"></script>
+<script src="js/profiles.js?v=314"></script>
+<script src="js/blocks.js?v=314"></script>
+<script src="js/bots.js?v=314"></script>
+<script src="js/stock.js?v=314"></script>
+<script src="js/siteart.js?v=314"></script>
+<script src="js/open.js?v=314"></script>
+<script src="js/inside.js?v=314"></script>
+<script src="js/icons.js?v=314"></script>
+<script src="js/header.js?v=314"></script>
+<script src="js/palette.js?v=314"></script>
+<script src="js/skins.js?v=314"></script>
+<script src="js/extras.js?v=314"></script>
+<script src="js/forms.js?v=314"></script>
+<script src="js/scenes.js?v=314"></script>
+<script src="js/app.js?v=314"></script>
+<script src="js/me.js?v=314"></script>
+<script src="js/parse.js?v=314"></script>
+<script src="js/saved.js?v=314"></script>
+<script src="js/images.js?v=314"></script>
+<script src="js/grid.js?v=314"></script>
+<script src="js/flex.js?v=314"></script>
+<script src="js/sitegrid.js?v=314"></script>
+<script src="js/spacing.js?v=314"></script>
+<script src="js/canvas.js?v=314"></script>
+<script src="js/cardgrid.js?v=314"></script>
+<script src="js/card.js?v=314"></script>
+<script src="js/tags.js?v=314"></script>
+<script src="js/inspect.js?v=314"></script>
+<script src="js/state-fx.js?v=314"></script>
+<script src="js/pics.js?v=314"></script>
+<script src="js/frame.js?v=314"></script>
+<script src="js/upright.js?v=314"></script>
+<script src="js/layer-style.js?v=314"></script>
+<script src="js/copy-style.js?v=314"></script>
+<script src="js/shape-edit.js?v=314"></script>
+<script src="js/pick.js?v=314"></script>
+<script src="js/colors.js?v=314"></script>
+<script src="js/motion.js?v=314"></script>
+<script src="js/menu.js?v=314"></script>
+<script src="js/sticky.js?v=314"></script>
+<script src="js/live.js?v=314"></script>
+<script src="js/looks.js?v=314"></script>
+<script src="js/swatch.js?v=314"></script>
+<script src="js/units.js?v=314"></script>
+<script src="js/panels.js?v=314"></script>
+<script src="js/lessons.js?v=314"></script>
+<script src="js/hold.js?v=314"></script>
+<script src="js/history.js?v=314"></script>
+<script src="js/fonts.js?v=314"></script>
+<script src="js/shelf.js?v=314"></script>
+<script src="js/presets.js?v=314"></script>
+<script src="js/code-help.js?v=314"></script>
+<script src="js/find.js?v=314"></script>
+<script src="js/commands.js?v=314"></script>
+<script src="js/view.js?v=314"></script>
+<script src="js/review.js?v=314"></script>
+<script src="js/guard.js?v=314"></script>
+</body>
+</html>
