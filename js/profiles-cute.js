@@ -175,8 +175,9 @@ ${corner}
   const ring = { paint: [TONE.rose, TONE.sun, TONE.mint, TONE.sky, tone('#b29ae6', '#cbb9f2', '#e2c5f0', '#f8f1ff', '#33255f', '#a48fd8')].map(drop), hub: drop(TONE.milk), halo: ['#fffafc', '#fffafcd9', '#fffafc00'], faces: ['^ω^', '♡‿♡', '✧ω✧'], face: 'font: 400 17px/1.1 Lexend, sans-serif !important;', dot: RED.mid, shift: 'max(50%, 31.7% + 334px)', idle: true };
 
   /* ---------- уведомления, фильтры, сортировка ---------- */
-  const NOTE = [TONE.rose, TONE.sky, TONE.honey, TONE.mint, TONE.plum], pale = t => `linear-gradient(100deg, ${blend(t.mid, '#ffffff', .5)}, ${blend(t.edge, '#ffffff', .28)})`;
   const ROUND = (t, d) => `display: flex !important; align-items: center; justify-content: center; width: ${d}px !important; min-width: 0 !important; height: ${d}px !important; padding: 0 !important; color: ${t.deep} !important; ${plump(t, 4, HARD)} border: 0 !important; border-radius: 50% !important`;
+  /* Пункт любого выпадающего меню */
+  const PILL = ':is(.react-select__menu .react-select__option, .pp-uc-options-menu-list .pp-uc-options-menu-item, .pp-top-bar-app-menu-list .pp-top-bar-app-menu-list-item)';
   const WINDOWS = `
 /* Уведомления: каждое отдельным блобом */
 .pp-top-bar-notifications-popover { box-sizing: border-box; padding: 6px 12px 12px !important; background: linear-gradient(160deg, #fff6f8, #f6effc 55%, #eaf5fb) !important; border: 3px solid #ffffff !important; border-radius: 34px !important; box-shadow: 0 18px 44px #b48fc466 !important; }
@@ -187,13 +188,13 @@ ${corner}
 .pp-top-bar-notifications-popover-actions > button { ${ROUND(TONE.milk, 32)}; }
 .pp-top-bar-notifications-popover-actions > button:first-child { ${ROUND(TONE.rose, 32)}; }
 .pp-top-bar-notifications-popover-actions > button:last-child { ${ROUND(TONE.plum, 32)}; }
-.pp-top-bar-notifications-view-all { display: block !important; margin: 0 4px 10px !important; padding: 7px 14px !important; font-size: 14px !important; text-align: center; color: ${TONE.sun.deep} !important; ${plump(TONE.sun, 4, HARD)} border: 0 !important; border-radius: 18px !important; }
+.pp-top-bar-notifications-view-all { display: block !important; margin: 0 4px 10px !important; padding: 7px 14px !important; font-size: 14px !important; font-weight: 600 !important; text-align: center; color: ${ink} !important; ${plump(LEAVES[2], 4, HARD)} border: 0 !important; border-radius: 18px !important; }
 .pp-top-bar-notifications-list { display: flex !important; flex-direction: column; gap: 9px; box-sizing: border-box; padding: 2px 4px 6px !important; border-radius: 24px; scrollbar-color: #cbb9e6 transparent; }
 .pp-top-bar-notifications-list::-webkit-scrollbar { width: 6px; }
 .pp-top-bar-notifications-list::-webkit-scrollbar-track { background: transparent !important; }
 .pp-top-bar-notifications-list::-webkit-scrollbar-thumb { background: #cbb9e6 !important; border-radius: 3px; }
 .pp-top-bar-notifications-list .pp-top-bar-notifications-item { flex: none; align-items: center !important; box-sizing: border-box; padding: 4px 4px 4px 12px !important; border: 0 !important; border-radius: 26px !important; box-shadow: inset 0 3px 7px #ffffffcc, inset -2px -2px 5px #ffffff, 1px 3px 8px #b48fc42e !important; }
-${NOTE.map((t, i) => `.pp-top-bar-notifications-list .pp-top-bar-notifications-item:nth-child(5n + ${i + 1}) { background: ${pale(t)} !important; }
+${LEAVES.map((t, i) => `.pp-top-bar-notifications-list .pp-top-bar-notifications-item:nth-child(5n + ${i + 1}) { background: linear-gradient(${blend(t.mid, '#ffffff', .3)}, ${blend(t.edge, '#ffffff', .45)}) !important; box-shadow: inset 0 3px 6px #ffffffb0, inset -2px -2px 4px #ffffff, 1px 3px 8px ${fade(t.glow, .3)} !important; }
 .pp-top-bar-notifications-list .pp-top-bar-notifications-item[data-read="false"]:nth-child(5n + ${i + 1}) { ${plump(t, 5, HARD)} }`).join('\n')}
 .pp-top-bar-notifications-item-avatar img { width: 46px !important; height: 46px !important; aspect-ratio: 1 !important; object-fit: cover; object-position: 50% 15%; border: 3px solid #ffffff !important; border-radius: 50% !important; }
 .pp-top-bar-notifications-list .pp-top-bar-notifications-item > [class*="_unreadIndicator_"] { left: 6px !important; top: 8px !important; bottom: auto !important; width: 12px !important; height: 12px !important; background: ${RED.mid} !important; border: 2px solid #ffffff; border-radius: 50% !important; box-shadow: none !important; }
@@ -212,9 +213,20 @@ ${LEAVES.map((t, i) => `.pp-fl-tags-container div:nth-child(5n + ${i + 1}) > .pp
 .pp-fl-tags-container [class*="_tagSelected_"]::before { content: "✓ "; white-space: pre; }
 .pp-fl-tags-container [class*="_navigationButton_"], .pp-fl-tags-container .pp-fl-tags-expand, .pp-fl-tags-expand { ${ROUND(TONE.milk, 34)}; }
 
-/* Сортировка и меню: те же мягкие плашки */
-.react-select__menu, .pp-top-bar-app-menu-list, .pp-uc-options-menu-list { padding: 8px !important; background: linear-gradient(160deg, #fff6f8, #f3ecfb) !important; border: 3px solid #ffffff !important; border-radius: 26px !important; box-shadow: 0 14px 34px #b48fc459 !important; }
-.react-select__option, .pp-top-bar-app-menu-list-item, .pp-uc-options-menu-item { border-radius: 18px !important; }
+/* Сортировка, Options и меню пользователя: то же окно и те же колбаски, что в фильтрах */
+.react-select__menu, .pp-top-bar-app-menu-list, .pp-uc-options-menu-list, .pp-top-bar-notifications-popover { box-sizing: border-box; background: radial-gradient(70% 90% at 6% 0, #ffe3d6, transparent), radial-gradient(60% 90% at 100% 100%, #d8ecfa, transparent), linear-gradient(#fff8fb, #f8effb) !important; border: 3px solid #ffffff !important; border-radius: 34px !important; box-shadow: 0 20px 54px #b48fc466 !important; }
+.react-select__menu, .pp-top-bar-app-menu-list, .pp-uc-options-menu-list { padding: 12px !important; }
+.react-select__menu-list { max-height: none !important; overflow: visible !important; }
+${PILL} { display: flex !important; align-items: center; box-sizing: border-box; width: 100% !important; min-height: 36px; margin: 0 0 8px !important; padding: 0 16px !important; font-size: 15px !important; font-weight: 600 !important; line-height: 1.2 !important; white-space: nowrap; color: ${ink} !important; border: 0 !important; border-radius: 18px !important; transition: transform .3s cubic-bezier(.3, 2.2, .5, 1) !important; }
+${PILL}:last-child { margin-bottom: 0 !important; }
+${LEAVES.map((t, i) => `${PILL}:nth-child(5n + ${i + 1}) { ${plump(t, 4, HARD)} }`).join('\n')}
+${PILL}:is(:hover, .react-select__option--is-focused) { color: ${ink} !important; transform: translateY(-2px) scale(1.03); }
+${PILL}:focus-visible { outline: 3px solid #6166ab !important; outline-offset: 1px; }
+.react-select__menu .react-select__option.react-select__option--is-selected:nth-child(n) { color: #ffffff !important; background: linear-gradient(#7d82bd, #5a5fa3) !important; box-shadow: inset 0 0 0 2px #ffffff, 1px 4px 10px #6166ab73 !important; }
+.react-select__option--is-selected::before { content: "✓ "; white-space: pre; }
+.pp-top-bar-app-menu-list .pp-top-bar-app-menu-list-item { gap: 12px !important; }
+.pp-top-bar-app-menu-list .pp-top-bar-app-menu-list-item:hover path[fill="white"] { fill: ${ink} !important; }
+.pp-top-bar-app-menu-list hr { display: none !important; }
 `;
 
   const css = JPSkin.skin({ page: 'radial-gradient(circle at 8% 12%, #ffd9c4 0, transparent 38%), radial-gradient(circle at 92% 6%, #c5e9f6 0, transparent 42%), radial-gradient(circle at 78% 62%, #f6d3ea 0, transparent 46%), radial-gradient(circle at 18% 88%, #d3dbfa 0, transparent 46%), #fff7f3', font: 'Lexend, "Montserrat Alternates", sans-serif', head: 'Jua, "Montserrat Alternates", sans-serif', bg: '#ffffffb8', pop: '#fffafc', ink, line: '#e7d9ee', mark: '#6166ab', markInk: '#ffffff', edge: '1px solid #ffffff', r: '20px', shade: '0 16px 40px #b48fc455', dim: '#6b5a8f66', cols: 3 }) + `
@@ -335,7 +347,22 @@ ${JPSkin.pager(46, 8)}.pp-pg-page-button, .pp-pg-dots { color: ${ink} !important
 ${WINDOWS}
 
 ${CARDS}
-.profile-script-card { background: #ffffffc7 !important; border: 0 !important; border-radius: 28px !important; box-shadow: 0 10px 26px #b48fc42e !important; }
+/* Скрипты: желейные блобы с рожицей. Цвета и лица идут по кругу */
+.profile-public-scripts-grid { gap: 34px 26px !important; padding: 18px 4px 48px; }
+.profile-script-card { z-index: 0; min-height: 174px; padding: 34px 128px 22px 28px !important; border: 0 !important; transition: transform .5s cubic-bezier(.3, 2.2, .5, 1); }
+.profile-script-card::before { content: ""; position: absolute; z-index: -1; right: 16px; top: 50%; width: 102px; height: 98px; margin-top: -49px; border-radius: 48% 52% 46% 54% / 54% 48% 52% 46%; animation: hc-jelly 5s ease-in-out infinite; }
+.profile-script-card::after { content: "≧◡≦"; position: absolute; right: 16px; top: 50%; width: 102px; margin-top: -15px; font: 700 24px/30px Arial, "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif; text-align: center; white-space: nowrap; animation: hc-blink 5s infinite; }
+${[['honey', 'petal', '≧◡≦', '46px 62px 50px 66px / 58px 48px 64px 50px'], ['sky', 'plum', '•ᴗ•', '64px 48px 62px 46px / 50px 62px 48px 60px'], ['rose', 'sun', '^ω^', '50px 60px 44px 62px / 62px 46px 60px 52px'], ['mint', 'drop', '◕‿◕', '62px 46px 58px 50px / 48px 60px 50px 64px'], ['plum', 'rose', '¬‿¬', '48px 64px 52px 58px / 60px 50px 62px 46px'], ['petal', 'honey', '˘ᵕ˘', '60px 50px 64px 48px / 46px 64px 52px 58px']].map(([a, b, kao, r], i) => `.profile-script-card:nth-child(6n + ${i + 1}) { color: ${TONE[a].deep} !important; ${plump(TONE[a], 11, HARD)} border-radius: ${r} !important; }
+.profile-script-card:nth-child(6n + ${i + 1})::before { ${plump(TONE[b], 9)} animation-delay: ${f2(-.8 * i)}s; }
+.profile-script-card:nth-child(6n + ${i + 1})::after { content: "${kao}"; color: ${TONE[b].deep}; animation-delay: ${f2(-.7 * i)}s; }
+.profile-script-card:nth-child(6n + ${i + 1}) > span { color: ${TONE[b].deep} !important; ${plump(TONE[b], 5, HARD)} }`).join('\n')}
+.profile-script-card > span { position: absolute; left: 24px; top: -13px; padding: 5px 16px !important; font: 400 15px/20px Jua, "Montserrat Alternates", sans-serif !important; border-radius: 16px !important; }
+.profile-script-card h3 { margin: 0 0 3px !important; font: 400 21px/1.15 Jua, "Montserrat Alternates", sans-serif !important; overflow-wrap: anywhere; }
+.profile-script-card p { margin: 0 0 12px !important; font-size: 13px !important; line-height: 1.3 !important; opacity: .8; }
+.profile-script-card img, .profile-script-card img ~ span { box-sizing: border-box; width: 40px !important; height: 40px !important; margin: 0 -9px 0 0 !important; border: 3px solid #ffffff !important; border-radius: 50% 46% 52% 48% !important; }
+.profile-script-card img { object-fit: cover; object-position: 50% 10%; }
+.profile-script-card img ~ span { font: 400 14px/34px Jua, "Montserrat Alternates", sans-serif !important; text-align: center; color: ${TONE.plum.deep} !important; ${plump(TONE.milk, 4, HARD)} }
+@media (hover: hover) { .profile-script-card:hover { transform: translateY(-5px) scale(1.02, .985); } }
 
 /* Компьютер: композиция слева и едет следом, боты справа */
 @media (min-width: 1025px) {

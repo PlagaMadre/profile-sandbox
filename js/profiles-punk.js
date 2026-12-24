@@ -447,7 +447,22 @@ ${BAR}
 ${WINDOWS}
 
 ${CARDS}
-.profile-script-card { background: ${COAL} !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; ${cut(0, 22)} }
+/* Скрипты: те же цветные пластины, что у ботов, с бегущей строкой над лицами */
+.profile-public-scripts-grid { gap: 30px 26px !important; padding: 8px 0 48px; }
+.profile-script-card { z-index: 0; display: flex !important; flex-direction: column; align-items: flex-start; min-height: 214px; padding: 52px 24px 30px 20px !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transition: transform .16s cubic-bezier(.2, 2.4, .5, 1), filter .06s; }
+.profile-script-card::before { content: ""; position: absolute; z-index: -1; inset: 0; clip-path: polygon(0 0, 58% 0, 62% 14px, 100% 14px, 100% calc(100% - 26px), calc(100% - 26px) 100%, 38% 100%, 34% calc(100% - 9px), 20px calc(100% - 9px), 0 calc(100% - 29px)); }
+.profile-script-card::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 84px; height: 24px; animation: ap-run 4s linear infinite; }
+${TONES.map(([c, k], i) => `.profile-script-card:nth-child(5n + ${i + 1}) { color: ${k} !important; }
+.profile-script-card:nth-child(5n + ${i + 1})::before { background: ${c}; }`).join('\n')}
+${TAPES.map((g, i) => `.profile-script-card:nth-child(6n + ${i + 1})::after { background: ${g}; animation-duration: ${[4.4, 5.6, 7, 5, 6.4, 8][i]}s;${i === 1 ? ' animation-name: ap-run-2;' : ''}${i % 2 ? '' : ' animation-direction: reverse;'} }`).join('\n')}
+.profile-script-card > span { position: absolute; left: 14px; top: 13px; padding: 0 16px !important; font: 400 13px/26px ${TECH} !important; text-transform: uppercase; color: ${BONE} !important; background: ${INK} !important; border-radius: 0 !important; ${slab(7)} }
+.profile-script-card h3 { margin: 0 0 12px !important; font: 900 25px/1 ${BODY} !important; letter-spacing: -.02em !important; text-transform: uppercase; overflow-wrap: anywhere; transform: scaleY(1.22); transform-origin: 0 0; }
+.profile-script-card p { margin: 0 0 40px !important; font: 400 12px/1.3 ${TECH} !important; opacity: 1; }
+.profile-script-card > div:last-child { margin-top: auto; padding: 5px 20px 5px 14px; background: ${INK}; ${slab(9)} }
+.profile-script-card img, .profile-script-card img ~ span { box-sizing: border-box; width: 42px !important; height: 38px !important; margin: 0 -3px 0 0 !important; border: 0 !important; border-radius: 0 !important; ${slab(8)} }
+.profile-script-card img { object-fit: cover; object-position: 50% 10%; }
+.profile-script-card img ~ span { font: 400 14px/38px ${TECH} !important; text-align: center; color: ${INK} !important; background: ${BONE} !important; }
+@media (hover: hover) { .profile-script-card:hover { transform: translate(-5px, -5px); filter: drop-shadow(9px 9px 0 ${CYAN}); } .profile-script-card:nth-child(5n + 4):hover { filter: drop-shadow(9px 9px 0 ${PINK}); } }
 
 /* Follow и Options над меню: белая подложка идёт вдоль края меню */
 @media (min-width: 641px) {

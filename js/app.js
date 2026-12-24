@@ -277,8 +277,11 @@
   const showSort = () => { const v = JP.sort || 'Latest', d = JP.doc; d.querySelectorAll(OPT).forEach(o => o.classList.toggle(ON, o.textContent.trim() === v)); const s = d.querySelector('.react-select__single-value'); if (s) s.textContent = v; };
   JP.siteSort = v => { if (v !== (JP.sort || 'Latest')) { JP.sort = v; shownCards = 0; JP.render(); } showSort(); };
 
-  frame.addEventListener('load', () => {
-    const d = JP.doc = frame.contentDocument; d.addEventListener('keydown', e => { if (JP.UI.mode === 'edit') JP.delKey(e); JP.undoKey(e); JP.cmdKey(e); }); JP.emit('doc', d); shownBio = shownCss = null; shownCards = 0; JP.fonts(d); showSort(); JPLive.head(d); JPLive.hint(d, () => JP.UI.mode !== 'edit');
+  /* Холст включается, как только страница разобрана. Событие load ждёт все картинки и шрифты: на сайте это десять секунд, и всё это время шаблон не применялся бы */
+  let born = null, wantY = 0, poll = 0; const early = was => { clearTimeout(poll); const d = frame.contentDocument; if (d && d !== was && d.readyState !== 'loading' && d.getElementById('jp-bio')) return awake(); poll = setTimeout(early, 15, was); };
+  frame.addEventListener('load', () => { clearTimeout(poll); if (frame.contentDocument !== born) awake(); else { JP.refresh(); JP.emit('geom'); } });
+  function awake() {
+    const d = JP.doc = born = frame.contentDocument; d.addEventListener('keydown', e => { if (JP.UI.mode === 'edit') JP.delKey(e); JP.undoKey(e); JP.cmdKey(e); }); JP.emit('doc', d); shownBio = shownCss = null; shownCards = 0; JP.fonts(d); showSort(); JPLive.head(d); JPLive.hint(d, () => JP.UI.mode !== 'edit');
     d.defaultView.addEventListener('resize', () => { if (!JPLive.head(d)) return; JP.sel = JP.sel.filter(x => JP.elOf(x)); JP.mark(); JP.emit('select'); JP.emit('redraw'); JP.lint(); });
     d.addEventListener('mouseover', e => { const o = e.target.closest && e.target.closest(OPT); if (o && !d.documentElement.classList.contains('jp-edit')) hotOpt(o); });
     d.addEventListener('submit', e => e.preventDefault());
@@ -295,13 +298,13 @@
     });
     /* окно открыли или закрыли прямо в превью: список слева узнаёт об этом */
     d.addEventListener('click', () => { const p = d.querySelector('[data-jp-pop]:not([hidden])'), k = p ? p.dataset.jpPop : ''; if (k === JP.pop) return; JP.pop = k; JP.sel = JP.sel.filter(x => { const q = JP.popOf(JP.elOf(x)); return !q || q === k; }); JP.emit('select'); });
-    JP.refresh(); JP.emit('state');
-  });
-  JP.reload = () => { const v = () => JP.doc && JP.doc.defaultView, y = v() ? v().scrollY : 0; frame.addEventListener('load', () => v() && v().scrollTo(0, y), { once: true }); JP.start(); };
+    JP.refresh(); JP.emit('state'); if (wantY) d.defaultView.scrollTo(0, wantY); wantY = 0;
+  }
+  JP.reload = () => { const v = JP.doc && JP.doc.defaultView; wantY = v ? v.scrollY : 0; JP.start(); };
   /* Песочницу обновили, а вкладка открыта давно: предлагаем перезагрузить. js/ver.js грузится мимо кэша и работает и с диска */
   const mine = (/v=([\w.]+)/.exec((document.querySelector('script[src*="js/app.js"]') || {}).src) || [])[1]; let asked = 0;
   window.JPVer = v => { if (!mine || String(v) === mine || $('#fresh')) return; const { h } = JP.ui; document.body.append(h('div', { id: 'fresh', role: 'status' }, h('span', {}, 'Песочница обновилась. Профиль сохранён.'), h('button', { class: 'btn main small', onclick: () => location.reload() }, 'Обновить страницу'))); };
   addEventListener('focus', () => { if (Date.now() - asked < 15000) return; asked = Date.now(); const s = document.createElement('script'); s.src = 'js/ver.js?t=' + asked; s.onload = s.onerror = () => s.remove(); document.head.append(s); });
-  JP.start = () => { frame.srcdoc = JPSite.doc('', '', JP.UI.cards); };
+  JP.start = () => { const was = frame.contentDocument; frame.srcdoc = JPSite.doc('', '', JP.UI.cards); early(was); };
   JP.reset = () => { JP.sel = []; JP.pop = ''; JP.change(() => { JP.S = blank(); }); JP.emit('state'); };
 })();

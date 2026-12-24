@@ -340,7 +340,21 @@ ${pager(40, 6)}.pp-pg-page-button, .pp-pg-dots, .pp-pg-prev-button, .pp-pg-next-
 .profile-character-card-stats-box { z-index: 2; top: 10px !important; right: 10px !important; }
 .pp-cc-ribbon { position: static !important; filter: none !important; }
 .pp-cc-ribbon-wrap { padding: 4px 9px !important; font-size: 12px !important; color: #fff !important; background: rgba(30, 30, 36, .74) !important; border-radius: 9px !important; clip-path: none !important; backdrop-filter: blur(8px); }
-.profile-script-card { background: rgba(44, 45, 52, .72) !important; border: 1px solid rgba(255, 255, 255, .1) !important; border-radius: 16px !important; box-shadow: none !important; }
+/* Скрипты: то же матовое стекло, что у карточек ботов. Значок слева, метка справа, внизу чьи это боты */
+.profile-script-card { display: flex !important; flex-direction: column; min-height: 206px; padding: 78px 18px 14px !important; overflow: hidden; background: radial-gradient(90% 80% at 0 0, rgba(142, 108, 230, .3), transparent), rgba(44, 45, 52, .72) !important; border: 1px solid rgba(255, 255, 255, .1) !important; border-radius: 16px !important; box-shadow: none !important; transition: border-color .2s, transform .2s; }
+.profile-script-card::before { content: "{ }"; position: absolute; left: 18px; top: 18px; width: 46px; height: 46px; font: 700 19px/44px "Share Tech Mono", monospace; text-align: center; color: #fff; background: linear-gradient(140deg, #f786f4, #8e6ce6); border-radius: 13px; box-shadow: 0 8px 20px rgba(142, 108, 230, .35); }
+.profile-script-card:nth-child(3n + 2) { background: radial-gradient(90% 80% at 0 0, rgba(247, 134, 244, .2), transparent), rgba(44, 45, 52, .72) !important; }
+.profile-script-card:nth-child(3n + 2)::before { background: linear-gradient(140deg, #ffb8f9, #d45fd0); box-shadow: 0 8px 20px rgba(247, 134, 244, .28); }
+.profile-script-card:nth-child(3n) { background: radial-gradient(90% 80% at 0 0, rgba(110, 140, 255, .24), transparent), rgba(44, 45, 52, .72) !important; }
+.profile-script-card:nth-child(3n)::before { background: linear-gradient(140deg, #a9b8ff, #6a5be0); box-shadow: 0 8px 20px rgba(110, 120, 255, .32); }
+.profile-script-card > span { position: absolute; right: 14px; top: 14px; padding: 0 10px !important; font-size: 12px !important; font-weight: 500 !important; line-height: 24px !important; color: #f1e6ff !important; background: rgba(142, 108, 230, .4) !important; border: 1px solid rgba(170, 140, 255, .55) !important; border-radius: 7px !important; }
+.profile-script-card h3 { margin: 0 0 4px !important; font-size: 17px !important; font-weight: 700 !important; line-height: 1.25 !important; color: #fff !important; overflow-wrap: anywhere; }
+.profile-script-card p { margin: 0 0 14px !important; font-size: 12.5px !important; line-height: 1.4 !important; color: #a3a5b1 !important; opacity: 1; }
+.profile-script-card > div:last-child { margin: auto -18px 0; padding: 12px 18px 0; border-top: 1px solid rgba(255, 255, 255, .09); }
+.profile-script-card img, .profile-script-card img ~ span { box-sizing: border-box; width: 34px !important; height: 34px !important; margin: 0 -8px 0 0 !important; border: 2px solid #35363f !important; border-radius: 50% !important; }
+.profile-script-card img { object-fit: cover; object-position: 50% 10%; }
+.profile-script-card img ~ span { font-size: 12px !important; font-weight: 600 !important; line-height: 30px !important; text-align: center; color: #f1e6ff !important; background: #6a4fb8 !important; }
+@media (hover: hover) { .profile-script-card:hover { border-color: rgba(247, 134, 244, .7) !important; transform: translateY(-2px); } .profile-script-card:hover h3 { color: #ffc4fb !important; } }
 
 /* Уведомления: широкая картинка слева, розовая полоса у новых */
 .pp-top-bar-notifications-popover { width: min(420px, calc(100vw - 16px)) !important; background: #2d2f34 !important; border: 1px solid rgba(255, 255, 255, .14) !important; border-radius: 14px !important; box-shadow: 0 18px 44px rgba(0, 0, 0, .45) !important; overflow: hidden; }
