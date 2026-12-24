@@ -296,7 +296,7 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     $('#dock-code').hidden = !isCode(); $('#dock-el').hidden = k !== 'el'; $('#issuesList').hidden = k !== 'check';
     $('#cssBar').hidden = k !== 'css' && k !== 'all'; $('#fileBtn').hidden = k !== 'all'; $('#cssCopy').textContent = k === 'all' ? 'Скопировать всё' : 'Скопировать CSS'; note();
     code.placeholder = k !== 'css' ? '' : 'Здесь можно писать свои правила: .profile-page-container { … }';
-    if (isCode()) { const id = isAll() ? k + '-all' : k; if (code.dataset.of !== id || document.activeElement !== code || isAll()) { const same = code.dataset.of === id; code.dataset.of = id; if (draft && draft.k === k) { ({ M, Z, trouble, good, Z0, last0 } = draft); code.value = draft.v; dirty = true; draft = null; note(); } else if (!trouble) { show(); note(); } if (!same) code.scrollTop = 0; } gutter(); } if (k === 'el') drawElCode(); if (window.JPFind) JPFind.tab(); JP.fit();
+    if (isCode()) { const id = isAll() ? k + '-all' : k; if (code.dataset.of !== id || document.activeElement !== code || isAll()) { const same = code.dataset.of === id; code.dataset.of = id; if (draft && draft.k === k) { ({ M, Z, trouble, good, Z0, last0 } = draft); code.value = draft.v; dirty = true; draft = null; note(); } else if (!trouble) { show(); note(); } if (!same) code.scrollTop = 0; } gutter(); } if (k === 'el') drawElCode(); if (k === 'check') drawIssues(); if (window.JPFind) JPFind.tab(); JP.fit();
   }
   const dock = k => { flush(); code.blur(); if (trouble && k !== UI.dock) draft = { k: UI.dock, M, Z, trouble, good, Z0, last0, v: code.value }; if (k !== UI.dock) { trouble = ''; dirty = false; } UI.dock = k; drawDock(); drawInsp(); JP.save(); };
   $$('#dockTabs [data-dock]').forEach(b => b.onclick = () => dock(UI.dock === b.dataset.dock ? '' : b.dataset.dock)); let lastDock = 'el'; $('#dockClose').onclick = () => { if (UI.dock) { lastDock = UI.dock; dock(''); } else dock(lastDock); };
@@ -515,6 +515,8 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     hd.textContent = ''; const cutN = n('cut') + n('error'), rk = n('risk'); hd.append('Проверка', cutN ? h('span', { class: 'badge bad' }, cutN) : rk ? h('span', { class: 'badge' }, rk) : '');
     const sum = k => L.reduce((s, i) => s + (i.level === k ? i.count || 1 : 0), 0), okN = sum('good'), picN = sum('pic'), chip = (c, t, k) => h('span', { class: 'badge ' + c, title: t, 'aria-label': `${JPLang.t(t)}: ${k}` }, k);
     if (okN) hd.append(chip('yes', 'Картинки из медиа Janitor', okN)); if (picN) hd.append(chip('ask', 'Картинки не из медиа Janitor', picN)); if (!cutN && !rk && !okN && !picN) hd.append(h('span', { class: 'badge ok' }, '✓'));
+    /* Список собирается, только когда он на виду: ради номеров строк нужен весь готовый код */
+    if (UI.dock !== 'check') { ls.textContent = ''; if (isCode()) gutter(); return; }
     ls.textContent = ''; const fixes = L.filter(i => i.fix);
     if (fixes.length > 1) ls.append(h('div', { class: 'issue' }, h('span', { class: 'ms' }, `Технические классы, у которых есть постоянная замена: ${fixes.length}. Замена переживёт обновления сайта, а нерабочие правила снова включатся.`), h('button', { class: 'btn small', onclick: () => fix(fixes) }, 'Заменить все')));
     if (!L.length) ls.append(h('p', { class: 'empty' }, 'Замечаний нет.' + (UI.strict ? '' : ' Строгая фильтрация выключена, поэтому запрещённое сайтом не отмечается.')));

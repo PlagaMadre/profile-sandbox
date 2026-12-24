@@ -6,10 +6,13 @@
     return pos => { let a = 0, b = starts.length - 1; while (a < b) { const m = (a + b + 1) >> 1; starts[m] <= pos ? a = m : b = m - 1; } return a + 1; };
   }
 
+  /* Куски без особых знаков проходим разом, а не по букве */
+  const PLAIN = /[^"'/]+/y, INQ = /[^"'\\\n]+/y, WORDS = /[^"'\\(){};,]+/y;
   /* Заменяет комментарии пробелами: позиции и строки не сдвигаются. */
   function maskComments(css, errors) {
     let out = '', i = 0, q = null;
     while (i < css.length) {
+      const run = q ? INQ : PLAIN; run.lastIndex = i; if (run.test(css)) { out += css.slice(i, run.lastIndex); i = run.lastIndex; if (i >= css.length) break; }
       const c = css[i];
       if (q) { out += c; if (c === '\\') { out += css[i + 1] || ''; i += 2; continue; } if (c === q || c === '\n') q = null; i++; continue; }
       if (c === '"' || c === "'") { q = c; out += c; i++; continue; }
@@ -31,6 +34,7 @@
     function until(stops) {
       const s = i; let par = 0;
       while (i < n) {
+        WORDS.lastIndex = i; if (WORDS.test(src)) { i = WORDS.lastIndex; if (i >= n) break; }
         const c = src[i];
         if (c === '"' || c === "'") { i++; while (i < n && src[i] !== c && src[i] !== '\n') { if (src[i] === '\\') i++; i++; } i++; continue; }
         if (c === '\\') { i += 2; continue; }
@@ -110,5 +114,14 @@
     r = r.replace(/([>+~\s])\s*$/, '').trim().replace(/([>+~])\s*(?=[>+~])/g, '$1 *');
     return r || '*';
   };
-  window.JPCss = { parse, splitSel, bare, lineIndex };
+  /* Один и тот же текст за правку разбирают несколько раз: последние разборы хранятся. Готовый разбор только читают, менять его нельзя */
+  const memo = new Map(), once = css => { let p = memo.get(css); if (p) memo.delete(css); else { p = parse(css); if (memo.size > 7) memo.delete(memo.keys().next().value); } memo.set(css, p); return p; };
+  /* Текст закончен: всё закрыто, и то, что допишут следом, браузер прочтёт отдельно. При любом сомнении false */
+  const TOK = /\/\*[\s\S]*?\*\/|"(?:[^"\\\n\r\f]|\\[\s\S])*"|'(?:[^'\\\n\r\f]|\\[\s\S])*'|\\[\s\S]|[^"'\\/()[\]{}]+|[/()[\]{}]/y, PAIR = { ')': '(', ']': '[', '}': '{' };
+  let ended = ['', true]; const whole = css => {
+    if (ended[0] === css) return ended[1]; const open = []; let i = 0, ok = !/url\(\s*(?!["'\s])|@namespace/i.test(css);
+    while (ok && i < css.length) { TOK.lastIndex = i; const m = TOK.exec(css); if (!m) { ok = false; break; } const c = m[0]; if (c === '/' && css[i + 1] === '*') ok = false; else if (c === '(' || c === '[' || c === '{') open.push(c); else if (PAIR[c] && open.pop() !== PAIR[c]) ok = false; i = TOK.lastIndex; }
+    ok = ok && !open.length && !once(css).errors.length; ended = [css, ok]; return ok;
+  };
+  window.JPCss = { parse: once, whole, splitSel, bare, lineIndex };
 })();

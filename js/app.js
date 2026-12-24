@@ -92,10 +92,9 @@
     const hd = JPHead.css(S.head); if (hd) out.push(mark('header', 'Место шапки сайта и её окон') + (o.flat || S.head.at === 'ring' ? JPFlat.note(S.head) : '') + fixed(hd));
     const fm = JPForms.build(); if (fm) out.push(mark('look', 'Готовые виды: уведомления и теги') + fixed(fm));
     const sc = JPScenes.build(); if (sc) out.push(mark('scene', 'Крупные эффекты') + fixed(sc));
-    const v = JPFix.apply(JP.visualCss(), S.fix, seen); if (v) out.push(mark('visual', 'Правки мышкой: сдвиги, размеры, цвета') + (o.flat && /--jp-/.test(v) ? JPFlat.note(marks()) : '') + v);
+    const n = out.length, v = JPFix.apply(JP.visualCss(), S.fix, seen); if (v) out.push(mark('visual', 'Правки мышкой: сдвиги, размеры, цвета') + (o.flat && /--jp-/.test(v) ? JPFlat.note(marks()) : '') + v);
     if (S.fix && Object.keys(S.fix).length) out.push(mark('fix', 'Правки поверх собранного кода') + JPFlat.note(S.fix));
-    let css = out.join('\n\n');
-    if (o.clean) css = JPRules.cleanCss(css);
+    let css = o.clean && n ? JPRules.cleanCss(out.slice(0, n).join('\n\n'), out.slice(n).join('\n\n')) : out.join('\n\n'); if (o.clean && !n) css = JPRules.cleanCss(css);
     if (o.flat) css = JPFlat.css(css, JP.doc);
     if (o.site) css = JPSafe.css(css, JP.doc);
     if (o.strip) css = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n+/g, '\n').trim();
@@ -216,7 +215,10 @@
     const d = JP.doc; if (!d) return;
     const bio = JP.bioHtml(); let part = ''; if (bio !== shownBio) { part = JPLive.now(d); d.getElementById('jp-bio').innerHTML = bio; shownBio = bio; }
     /* .jp-hover, .jp-focus и другие включают состояние, пока его настраивают */
-    const css = JP.buildCss({ clean: JP.UI.strict }).replace(/(?<!:):(hover|active|focus-visible|focus-within|focus|target)(?![\w-])/g, ':is(:$1, .jp-$1)'); if (css !== shownCss) { d.getElementById('jp-user').textContent = css; shownCss = css; } if (part) JPLive.go(d, part, true);
+    const css = JP.buildCss({ clean: JP.UI.strict }).replace(/(?<!:):(hover|active|focus-visible|focus-within|focus|target)(?![\w-])/g, ':is(:$1, .jp-$1)'); 
+    /* Правки мышкой живут в отдельном <style> сразу за остальным: пока тянут ползунок, браузер перечитывает пару строк, а не весь профиль */
+    const at = css.lastIndexOf('/* ═══ [visual]'), cut = at > 0 && JPCss.whole(css.slice(0, at)) ? at : css.length, main = css.slice(0, cut), user = d.getElementById('jp-user'); if (main !== shownCss) { user.textContent = main; shownCss = main; }
+    let own = d.getElementById('jp-user-own'); if (!own) { own = d.createElement('style'); own.id = 'jp-user-own'; user.after(own); } if (own.textContent !== css.slice(cut)) own.textContent = css.slice(cut); if (part) JPLive.go(d, part, true);
     d.getElementById('jp-live').textContent = '';
     if (shownCards !== JP.UI.cards) { d.getElementById('jp-cards').innerHTML = JPSite.cards(JP.UI.cards, JP.sort); shownCards = JP.UI.cards; }
     d.documentElement.classList.toggle('jp-edit', JP.UI.mode === 'edit'); d.documentElement.classList.toggle('jp-live', JP.UI.tab === 'motion' && !JP.still); d.documentElement.classList.toggle('jp-plus', !!JP.UI.plus); d.querySelectorAll('.pp-uc-title,.pp-cc-creator-name').forEach(e => e.classList.toggle('plus-shiny-username', !!JP.UI.plus));

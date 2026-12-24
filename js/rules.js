@@ -51,7 +51,13 @@
     parsed.rules.forEach(r => r.decls.forEach(d => { if (R.cssCut.some(c => !c.at && (!c.prop || c.prop.test(d.prop)) && (!c.value || c.value.test(d.value)))) spans.push([d.start, d.end]); }));
     return spans.sort((a, b) => b[0] - a[0]);
   };
-  R.cleanCss = css => { cutSpan(css, JPCss.parse(css)).forEach(([a, b]) => css = css.slice(0, a) + css.slice(b)); return css; };
+  const clean = css => { cutSpan(css, JPCss.parse(css)).forEach(([a, b]) => css = css.slice(0, a) + css.slice(b)); return css; };
+  /* tail — то, что дописано в конец (правки мышкой). Пока их тянут, начало не меняется, и чистить его каждый раз заново незачем.
+     Делить можно, только если начало закончено: без ошибок, незакрытых скобок и url( */
+  let was = ['', '', false]; R.cleanCss = (css, tail) => {
+    if (!tail) return clean(css); if (was[0] !== css) { const low = css.toLowerCase(); was = [css, clean(css), !JPCss.parse(css).errors.length && low.lastIndexOf('url(') <= low.lastIndexOf(')')]; }
+    return was[2] ? was[1] + '\n\n' + clean(tail) : clean(css + '\n\n' + tail);
+  };
 
   R.lintHtml = html => {
     const out = [], line = JPCss.lineIndex(html), stack = [];
