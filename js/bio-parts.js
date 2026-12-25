@@ -14,7 +14,7 @@
   const part = (slot, key, html) => `<div class="bio-part bio-p-${slot} bio-pn-${key}" style="margin:0 0 22px;">${html}</div>`;
 
   /* ---------- большие наборы ---------- */
-  const NUMS = { fantasy: { h: [5, 'Story'], story: 6 }, silk: { h: [5, 'Story'], story: 6 }, edo: { h: [15, 'Scenes'], story: 6 }, codex: { h: [9, 'Library'], story: 6 }, cryo: { h: [9, 'The ship'], story: 6 } }, kept = {};
+  const NUMS = { fantasy: { h: [5, 'Story'], story: 6 }, silk: { h: [5, 'Story'], story: 6 }, edo: { h: [15, 'Scenes'], story: 6 }, codex: { h: [9, 'Library'], story: 6 }, cryo: { h: [9, 'The ship'], story: 6 }, redline: { h: [9, 'The city'], story: 6 } }, kept = {};
   function tools(pk) {
     if (kept[pk]) return kept[pk]; const P = PACKS()[pk], L = [...box(P.page(P.set.ink)).children], wrap = x => JPBioStyle.wrap(() => x, { ...P.set });
     const own = (...n) => n.map(i => L[i].outerHTML).join(''), kit = (g, k, edit) => { const x = P.KIT.find(q => q[0] === g)[2].find(q => q[0] === k), e = box(JPBioStyle.wrap(x[2], { ...P.set })); if (edit) edit(e); return e.innerHTML; };
@@ -67,11 +67,19 @@
     },
     cryo: {
       head: { title: ['Мостик и имя', T => T.own(0, 1)], view: ['Имя и график', T => T.kit('bantext', 'rvista', e => word(e, 'Title', 'Name')) + T.lead], round: ['Портрет в шкале', T => T.kit('rings', 'dial') + T.kit('titles', 'range', e => word(e, 'Title', 'Name')) + T.lead] },
-      mid: { about: ['Криокапсула и анкета', T => T.own(2)], nums: ['Пульс из капсулы', T => T.own(3)], cams: ['Камеры наблюдения', T => T.own(12, 13)], gates: ['Закрытые шлюзы', T => T.own(19, 20)], crew: ['Личные дела экипажа', T => T.head('Crew') + T.kit('gallery', 'crew')], subject: ['Осмотр объекта', T => T.kit('gallery', 'subject')], chans: ['Экран с каналами', T => T.kit('gallery', 'chans')], radar: ['Радар с лучом', T => T.kit('motion', 'radar')], spin: ['Портрет во вращающейся шкале', T => T.kit('motion', 'spinpic')] },
+      mid: { about: ['Криокапсула и анкета', T => T.own(2)], nums: ['Пульс из капсулы', T => T.own(3)], cams: ['Камеры наблюдения', T => T.own(12, 13)], gates: ['Тонкие баннеры отсеков', T => T.own(19, 20)], crew: ['Личные дела экипажа', T => T.head('Crew') + T.kit('gallery', 'crew')], subject: ['Осмотр объекта', T => T.kit('gallery', 'subject')], chans: ['Экран с каналами', T => T.kit('gallery', 'chans')], radar: ['Радар с лучом', T => T.kit('motion', 'radar')], spin: ['Портрет во вращающейся шкале', T => T.kit('motion', 'spinpic')] },
       text: { long: ['Длинное вступление', story], intros: ['Вступления на выбор', T => T.head('Intros') + T.folds('latch', N3)], chapter: ['Глава с картинкой', T => T.head('Chapter one') + T.side(T.kit('pics', 'airlock'), T.open(), undefined, undefined, 'flex-start')], two: ['Две колонки', T => T.side(T.frame('plate', 'Before', LONG.slice(0, 2), '17px/1.55'), T.frame('plate', 'After', LONG.slice(1, 3), '17px/1.55'), '1 1 240px', '1 1 240px', 'stretch')], quote: ['Входящая передача', T => T.own(7)], term: ['Разговор с компьютером', T => T.kit('letters', 'term')] },
       info: { ticker: ['Бегущая строка', T => T.kit('ticker', 'news')], rules: ['Правила со значками', T => T.rules(['mail', 'helmet', 'cell', 'alert'])], ship: ['План палубы', T => T.own(9, 10)], systems: ['Состояние систем', T => T.kit('legend', 'systems')], bars: ['Шкалы из ячеек', T => T.own(22)], planet: ['Карточка планеты', T => T.kit('maps', 'survey')], notice: ['Предупреждение', T => T.kit('letters', 'notice')], alarm: ['Тревога', T => T.kit('motion', 'alarm')] },
       foot: { end: ['Бортовой журнал и кнопки', T => T.own(24, 25, 26)], links: ['Кнопки и дорожка', T => T.own(25, 26)], sign: ['Подпись автора', T => T.sign(['labels', 'deck', ['btn', 'cut']], 'orbit')] },
       page: 'head.title info.ticker mid.about mid.nums text.long text.quote info.ship mid.cams text.intros mid.gates info.bars foot.end'
+    },
+    redline: {
+      head: { title: ['Взлом и имя', T => T.own(0, 1)], crit: ['Критическая тревога', T => T.kit('bantext', 'rcrit', e => word(e, 'Critical', 'Name')) + T.lead], round: ['Портрет в захвате', T => T.kit('rings', 'seek') + T.kit('titles', 'glitch', e => word(e, 'Title', 'Name')) + T.lead], sign: ['Вывеска с именем', T => T.kit('vin', 'bay', e => word(e, 'Title', 'Name')) + T.lead] },
+      mid: { about: ['Удостоверение и анкета', T => T.own(2)], attrs: ['Плата характеристик', T => T.own(3)], districts: ['Тонкие баннеры районов', T => T.own(9, 10)], crew: ['Лесенка досье', T => T.own(12, 13)], menu: ['Меню с эмблемами', T => T.kit('gallery', 'menu')], memory: ['Запись памяти', T => T.kit('gallery', 'memory')], wanted: ['Плакаты розыска', T => T.head('Wanted') + T.kit('gallery', 'wanted')], nodes: ['Три узла', T => T.kit('bantext', 'rnode')], city: ['Город не спит', T => T.kit('motion', 'city')] },
+      text: { long: ['Длинное вступление', story], intros: ['Вступления на выбор', T => T.head('Intros') + T.folds('push', N3)], chapter: ['Глава с картинкой', T => T.head('Chapter one') + T.side(T.kit('pics', 'lock'), T.open(), undefined, undefined, 'flex-start')], two: ['Две колонки', T => T.side(T.frame('access', 'Before', LONG.slice(0, 2), '17px/1.55'), T.frame('access', 'After', LONG.slice(1, 3), '17px/1.55'), '1 1 240px', '1 1 240px', 'stretch')], call: ['Входящий вызов', T => T.own(7)], paper: ['Ночная газета', T => T.kit('letters', 'paper')] },
+      info: { ticker: ['Бегущая строка', T => T.kit('ticker', 'news')], rules: ['Правила со значками', T => T.rules(['msg', 'eye', 'lock', 'alert'])], jobs: ['Заказы', T => T.own(19, 20)], implants: ['Импланты', T => T.head('Implants') + T.kit('legend', 'implants')], skills: ['Сетка навыков', T => T.kit('maps', 'skills')], widgets: ['Виджеты системы', T => T.kit('maps', 'widgets')], strands: ['Ёлочка', T => T.own(22)], notice: ['Предупреждение', T => T.kit('letters', 'notice')], tapes: ['Ленты оцепления', T => T.kit('ticker', 'tapes')] },
+      foot: { end: ['Взлом и кнопки', T => T.own(24, 25, 26)], links: ['Кнопки и стрелки', T => T.own(25, 26)], sign: ['Подпись автора', T => T.sign(['labels', 'skew', ['btn', 'slip']], 'link')] },
+      page: 'head.title info.ticker mid.about mid.attrs text.long text.call mid.districts mid.crew text.intros info.jobs info.strands foot.end'
     }
   };
 
@@ -101,9 +109,10 @@
   const defs = pk => DEFS[pk] || PLAIN, dressed = (html, look, n = {}) => { const e = box(html); K.dress(e, look, n); return e.innerHTML; }, cache = {};
   /* Часть в стиле страницы. edge — у страницы обычные поля, и картинку можно тянуть до края */
   const make = (look, slot, key, edge) => { const k = [look, slot, key, !!edge].join(); if (!cache[k]) cache[k] = B.mini(DEFS[look] ? part(slot, key, DEFS[look][slot][key][1](tools(look))) : dressed(part(slot, key, PLAIN[slot][key][1](edge)), look || 'none')); return cache[k]; };
+  const COUNTED = ['cryo', 'redline'];
   /* Номера разделов в гексах: на собранной странице идут по порядку, у добавленной части номер следующий */
   const marks = r => [...r.querySelectorAll('h2')].map(h => h.parentElement.previousElementSibling).filter(e => e && e.localName === 'span' && /^\d\d$/.test(e.textContent.trim())), number = (r, from = 0) => { marks(r).forEach((e, i) => { e.textContent = String(from + i + 1).padStart(2, '0'); }); return r; };
-  const compose = pk => { const x = DEFS[pk].page.split(' ').map(p => make(pk, ...p.split('.'))).join(''); return pk === 'cryo' ? number(box(x)).innerHTML : x; };
+  const compose = pk => { const x = DEFS[pk].page.split(' ').map(p => make(pk, ...p.split('.'))).join(''); return COUNTED.includes(pk) ? number(box(x)).innerHTML : x; };
   /* Страницы четырёх профилей собраны своим кодом: их куски получают те же метки, а под историей появляются вступления на выбор */
   const CUT = { jan: [[1, 1], 'mid 0-1,text 2-2,info 3-5,mid 6-7,text 8-9,mid 10-14,foot 15-17', [[1, 0]]], win: [[], 'head 0-0,info 1-1,text 2-2,mid 3-3,mid 4-4,info 5-5,foot 6-6'], cute: [[], 'head 0-0,text 1-5,mid 6-7,info 8-9,mid 10-12,mid 13-16,foot 17-18'], punk: [[2], 'text 0-0,info 1-2,text 3-7,mid 8-10,mid 11-12,mid 13-13,foot 14-15', [[0]]] };
   const cut = (k, html) => {
@@ -121,7 +130,7 @@
   /* У повтора своё имя для раскрывашек, иначе две одинаковые части закрывали бы друг друга */
   const apart = (e, R) => { const M = new Map(), busy = v => [...R.querySelectorAll('details[name]')].some(d => d.getAttribute('name') === v); [e, ...e.querySelectorAll('details[name]')].forEach(d => { const n = d.localName === 'details' && d.getAttribute('name'); if (!n) return; if (!M.has(n)) { let v = n; const b = n.replace(/-\d+$/, ''); for (let i = 2; busy(v); i++) v = `${b}-${i}`; M.set(n, v); } d.setAttribute('name', M.get(n)); }); return e; };
   /* Часть в той гамме и с тем чередованием цветов, которые сейчас на странице */
-  const built = (look, slot, key, edge, R) => { const e = box(make(look, slot, key, edge)).firstElementChild; if (DEFS[look]) { JPBioStyle.tint(e, look, R); if (look === 'cryo') number(e, Math.max(0, ...marks(R).map(x => +x.textContent))); } else if (look !== 'none') { const x = box(part(slot, key, PLAIN[slot][key][1](edge))); K.dress(x, look, K.count(R)); e.innerHTML = x.firstElementChild.innerHTML; } return e; };
+  const built = (look, slot, key, edge, R) => { const e = box(make(look, slot, key, edge)).firstElementChild; if (DEFS[look]) { JPBioStyle.tint(e, look, R); if (COUNTED.includes(look)) number(e, Math.max(0, ...marks(R).map(x => +x.textContent))); } else if (look !== 'none') { const x = box(part(slot, key, PLAIN[slot][key][1](edge))); K.dress(x, look, K.count(R)); e.innerHTML = x.firstElementChild.innerHTML; } return e; };
   function add(slot, key) {
     let n = -1, swapped = false; JP.change(S => {
       const t = JP.tpl(S.html), R = t.content, fresh = !S.html.trim(); if (fresh) { const p = box(plan('column')).firstElementChild; p.replaceChildren(); R.append(JP.tpl(JPBioHook.start('One short line about the character.', 'none')).content, p); }

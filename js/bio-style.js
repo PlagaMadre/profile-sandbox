@@ -1,7 +1,7 @@
 /* Вкладка «Стиль» Bio бота: общая часть для всех наборов. Набор описан в своём файле и отдаёт сюда состав, группы и цвета. */
 (function () {
   if (window.JPArea !== 'bio') return;
-  const PACKS = { fantasy: JPBioFantasy, silk: JPBioSilk, edo: JPBioEdo, codex: JPBioCodex, cryo: JPBioCryo }, F2 = () => JPBioFrames, WAS = /(?:^|\s)bio-(ink|lac|rim)-([0-9a-f]{6})/g, KEYS = ['ink', 'lac', 'rim'];
+  const PACKS = { fantasy: JPBioFantasy, silk: JPBioSilk, edo: JPBioEdo, codex: JPBioCodex, cryo: JPBioCryo, redline: JPBioRedline }, F2 = () => JPBioFrames, WAS = /(?:^|\s)bio-(ink|lac|rim)-([0-9a-f]{6})/g, KEYS = ['ink', 'lac', 'rim'];
   /* Ключ группы: у первого набора просто имя группы, у остальных «набор:группа» */
   const split = v => { const [a, b] = String(v || '').includes(':') ? v.split(':') : ['fantasy', v], p = PACKS[a] ? a : 'fantasy'; return [p, PACKS[p].GROUPS[b] ? b : Object.keys(PACKS[p].GROUPS)[0]]; }, join = (p, g) => p === 'fantasy' ? g : `${p}:${g}`;
   const now = () => split(JP.UI.fan), group = () => join(...now()), title = () => { const [p, g] = now(); return PACKS[p].GROUPS[g][0]; };
@@ -49,7 +49,7 @@
     const [A, Z] = p.children, [pk, g0] = now(), P = PACKS[pk], st = P.set, sel = own(pk);
     const list = () => { const key = [JPLang.lang, pk, g0, ...Object.values(st)].join(); if (seen === key) return; seen = key;
       Z.replaceChildren(...P.GROUPS[g0][1].split(' ').map(x => P.KIT.find(q => q[0] === x)).map(([g, name, L, tall, z]) => h('section', { class: 'cutgrp', 'data-g': g }, h('h4', {}, name), HINT[g] && h('p', { class: 'hint' }, HINT[g]), h('div', { class: 'biotiles two2', style: `--tall:${tall}px` }, L.map(([k, n, go]) => {
-        const html = wrap(go, { ...st }, g === 'icons' ? INROW : ''), fk = g === 'rings' ? P.ringKey(k) : P.FK[k], put = () => { const q = fk && /^(rings|pics|banners|cards)$/.test(g) && F2().picked(); if (q && (q.fr || q.img)) F2().put({ k: fk, c: st.ink }); else if (g !== 'corners' || !wearCorners(P, k)) JP.area.add(html); };
+        const html = wrap(go, { ...st }, /^(icons|corps|gangs)$/.test(g) ? INROW : ''), fk = g === 'rings' ? P.ringKey(k) : P.FK[k], put = () => { const q = fk && /^(rings|pics|banners|cards)$/.test(g) && F2().picked(); if (q && (q.fr || q.img)) F2().put({ k: fk, c: st.ink }); else if (g !== 'corners' || !wearCorners(P, k)) JP.area.add(html); };
         return JP.pull(JPBioReady.tile(n, html, put, undefined, false, P.face, z), () => html); }))))); };
     /* Плитки всегда в исходных красках: гамма меняет только то, что уже стоит в Bio */
     const set = (o, key) => { if (own(pk)) return paint(P, o, key); if (!live(JP.tpl(JP.S.html).content, pk)) return JP.toast('В Bio пока нет ничего из этого стиля. Добавьте элемент или наденьте дизайн, потом выберите гамму'); whole(pk, o, key); };

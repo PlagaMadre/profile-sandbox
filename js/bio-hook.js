@@ -25,7 +25,8 @@
     silk: ['Crimson Silk', BOX + 'border:1px solid;background:#7a1b20;font:18px DM Serif Text;color:#ecc878;'],
     edo: ['Ukiyo', BOX + 'border-left:9px solid #b9402f;background:#f4ead5;font:700 19px Alegreya Sans SC;color:#2b2a35;'],
     codex: ['Marginalia', BOX + 'border:3px double;background:#17161a;font:600 20px Grenze Gotisch;color:#e6d9bd;'],
-    cryo: ['Cryosleep', BOX + 'border:1px solid #93e2b0;border-left:2px solid #f0913a;background:#0f211f;font:18px Aldrich;color:#93e2b0;']
+    cryo: ['Cryosleep', BOX + 'border:1px solid #93e2b0;border-left:2px solid #f0913a;background:#0f211f;font:18px Aldrich;color:#93e2b0;'],
+    redline: ['Redline', BOX + 'border:1px solid #ff5a52;border-left:6px solid #ff5a52;background:#1a0b10;font:700 16px Orbitron;color:#ff5a52;']
   };
   /* Плашка узнаётся по устройству, без цветов: её могли перекрасить вместе со стилем */
   const flatCss = s => { const e = document.createElement('p'); e.setAttribute('style', s || ''); return e.style.cssText.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi, ''); }, plateOf = one => (one ? Object.keys(PLATE).find(k => flatCss(PLATE[k][1]) === flatCss(one.getAttribute('style'))) || '' : 'none');

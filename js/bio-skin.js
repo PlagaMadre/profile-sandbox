@@ -67,7 +67,8 @@
     silk: [JPBioSilk.NAME, mk(JPBioSilk.DESIGN.palette, JPBioSilk.DESIGN.more), JPBioSilk.DESIGN.deco],
     edo: [JPBioEdo.NAME, mk(JPBioEdo.DESIGN.palette, JPBioEdo.DESIGN.more), JPBioEdo.DESIGN.deco],
     codex: [JPBioCodex.NAME, mk(JPBioCodex.DESIGN.palette, JPBioCodex.DESIGN.more), JPBioCodex.DESIGN.deco],
-    cryo: [JPBioCryo.NAME, mk(JPBioCryo.DESIGN.palette, JPBioCryo.DESIGN.more), JPBioCryo.DESIGN.deco]
+    cryo: [JPBioCryo.NAME, mk(JPBioCryo.DESIGN.palette, JPBioCryo.DESIGN.more), JPBioCryo.DESIGN.deco],
+    redline: [JPBioRedline.NAME, mk(JPBioRedline.DESIGN.palette, JPBioRedline.DESIGN.more), JPBioRedline.DESIGN.deco]
   };
   function slabCss(l, r) { return { 'clip-path': slab(l, r).replace(/^clip-path:|;$/g, '') }; }
 
