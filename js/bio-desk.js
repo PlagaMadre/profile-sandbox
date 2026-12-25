@@ -44,7 +44,7 @@
     note: () => win('Story', `<div style="display:flow-root;padding:16px 18px 18px;">${fly('right', win('Photo', pic(400, 440), '', 1))}${g('sub', 'margin:0 0 10px;', 'Part one', 'h3')}${paras('', TEXT.slice(0, 1))}<div style="height:12px;"></div>${fly('left', win('Frame', pic(400, 320), '', 1), 4, 30)}${paras('', TEXT.slice(1))}</div>`).replace('overflow:hidden;">', '">')
   };
 
-  const add = (P, items) => { P.KIT.push(['desks', 'Окна и чаты', items, 200, .3]); const old = { ...P.GROUPS }; Object.keys(old).forEach(k => delete P.GROUPS[k]); Object.entries(old).forEach(([k, v]) => { if (k === 'icon') P.GROUPS.desk = ['Окна и чаты', 'desks']; P.GROUPS[k] = v; }); };
+  const add = (P, items, name = 'Окна и чаты') => { P.KIT.push(['desks', name, items, 200, .3]); const old = { ...P.GROUPS }; Object.keys(old).forEach(k => delete P.GROUPS[k]); Object.entries(old).forEach(([k, v]) => { if (k === 'icon') P.GROUPS.desk = [name, 'desks']; P.GROUPS[k] = v; }); };
   const five = (F, css, m) => desk([F.pic(0, 800, 560), F.pic(1, 500, 560), F.talk(2), F.pic(3, 700, 480), F.note(4)].join(''), css, m), chat = (me, her, c) => L => roll(0, c, `<div style="display:grid;gap:11px;padding:14px 16px 16px;">${L.map(([m, x], i) => `<div style="justify-self:${m ? 'end' : 'start'};max-width:88%;box-sizing:border-box;${m ? me(i) : her(i)}">${x}</div>`).join('')}</div>`), even = (F, css) => desk([F.pic(0, 800, 600, EVEN[0]), F.log(1, EVEN[1]), F.memo(2, EVEN[2]), F.pic(3, 600, 460, EVEN[3])].join(''), css);
 
   /* ---------- Golden Tarot: карты, разложенные внахлёст ---------- */
@@ -138,6 +138,20 @@
     ]);
   })();
 
+  /* ---------- Nocturne: картинные рамы, письма с набросками и афиши ---------- */
+  (() => {
+    const K = JPBioGothic.pen, { use, h3, crest, box, tx, txt: T0, ital, si, cs, dye, seal, cent, sc, lace, strip, HEAD, BODY } = K, { FULL, at } = JPPen, I = f => use(() => f(K.P)), PH = '24252e/c9cdd8', T = ['The west wing', 'Portrait', 'Letters', 'The garden', 'Note'], TURN = [-1.2, 1.6, -.6, 1.2, -1], SG = ['raven', 'rose', 'key'], txt = () => T0(17, 1.45);
+const { paper, note1, bill, framed } = K, tilt = (i, css, on = 1) => `${css}${on ? `transform:rotate(${TURN[i]}deg);` : ''}`, hung = (i, css, on, k, w, h) => `<div style="${tilt(i, css, on)}">${framed(k, `https://placehold.co/${w}x${h}/${PH}?text=Image`)}</div>`;
+    const CAST = [['The house', 'A guest nobody invited'], ['The guest', 'A house that expected one']], letter = (P, i, css, on, x) => `<div style="${tilt(i, css, on)}">${paper(x, '')}</div>`, poster = (P, i, css, on, L = CAST) => `<div style="${tilt(i, css, on)}">${bill('Tonight only', 'The Title', L, 'Doors at nine', '')}</div>`;
+    const long = [['The story', 'A note, a list or a few lines of the story go here.'], ['The cast', 'The bill is longer than the sheet, so it scrolls. The curtain stays above it.'], ['The ending', 'One more line goes here, and another one can follow it.']];
+    add(JPBioGothic, [
+      ['dwin', 'Рамы, письмо и афиша', I(P => five({ pic: (i, w, h) => i === 1 ? hung(i, SPOT[i], 1, 'paint', 440, 592) : hung(i, SPOT[i], 1, 'wide', 632, 412), talk: i => letter(P, i, SPOT[i], 1, note1(TALK, 'rose')), note: i => poster(P, i, SPOT[i], 1) }, 'padding:10px 8px 16px;'))],
+      ['dflat', 'Стена ровно, с прокруткой', I(P => even({ pic: (i, w, h, m) => hung(i, m, 0, i ? 'paint' : 'wide', i ? 440 : 632, i ? 592 : 412), log: (i, m) => letter(P, i, m, 0, roll(202, P.ink, note1(LOG, 'castle'), 'margin:10px 0 0;padding:0 8px 0 12px;')), memo: (i, m) => `<div style="${m}">${bill('Tonight only', 'The Title', [], roll(120, P.ink, long.map(([a, b]) => `<p style="margin:0 0 9px;${txt()}"><b style="font:400 20px/1.2 ${HEAD};color:${P.rim};">${a}</b><br>${b}</p>`).join(''), 'padding:0 6px;'), '')}</div>` }, 'padding:4px 6px 14px;'))],
+      ['dlog', 'Письма с набросками, с прокруткой', I(P => letter(P, 2, 'margin:0 0 14px;', 0, roll(280, P.ink, note1(LOG.slice(0, 3), 'castle') + note1(LOG.slice(3), 'half', 'left'), 'padding:0 12px 0 0;')))],
+      ['dchat', 'Переписка домов', I(P => `<div style="margin:0 0 14px;border:1px solid ${P.ink};background:${P.lac};"><div style="height:18px;border-bottom:1px solid ${P.ink};background:${FULL(P.ink, strip(sc(lace(), 1.05), 1, 0))};"></div>${rooms({ name: 'houses', H: 74, L: ROOMS, m: '0', side: `background:${P.ink}12;`, tag: ([n], i) => label(`<span style="flex:none;width:46px;height:57px;background:${crest(SG[i])};"></span>`, n, `font:400 20px/1.15 ${HEAD};color:${P.ink};`), on: `background:${P.ink}26;border-left:3px solid ${P.rim};`, conv: `background:${P.lac};border-left:1px solid ${P.ink};`, body: ([n, s, L]) => `<div style="display:flex;align-items:baseline;gap:12px;padding:8px 16px;border-bottom:1px solid ${P.ink};"><span style="flex:1;font:400 24px/1.3 ${HEAD};color:${P.ink};">${n}</span>${ital(s, P.rim)}</div>${chat(() => `padding:7px 13px 8px;border:1px solid ${P.rim};background:${P.rim}24;font:400 17px/1.4 ${BODY};color:${tx()};`, () => `padding:7px 13px 8px;border:1px solid ${P.ink}99;outline:1px solid ${P.ink}40;outline-offset:-4px;${txt()}`, P.ink)(L)}` })}</div>`)],
+      ['dnote', 'Рама в тексте', I(P => `<div style="margin:26px 0 14px;">${box('lattice', () => `<div style="display:flow-root;">${fly('right', `<div style="transform:rotate(1.6deg);">${framed('paint', `https://placehold.co/440x592/${PH}?text=Image`)}</div>`, -58, 42)}${h3('Chapter one', 30, '0 0 8px')}${paras(T0(18, 1.55))}</div>`)}</div>`)]
+    ], 'Рамы, письма и афиши');
+  })();
 
   /* Те же окна среди обычных блоков */
   JPBioBlocks.splice(3, 0, ['Окна и чаты', [

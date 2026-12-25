@@ -10,7 +10,7 @@
     tape: ['Кассета', o => JPBioPlay.tape(o.name, tag(o))]
   };
   /* Колонки больших стилей: у каждой свой корпус и рисунок, цвет меняется вместе с гаммой */
-  const PACK = { fantasy: JPBioFantasy, silk: JPBioSilk, edo: JPBioEdo, codex: JPBioCodex, cryo: JPBioCryo, redline: JPBioRedline }, STYLE = Object.fromEntries(Object.entries(PACK).map(([k, b]) => ['s' + k, [b.NAME, o => JPBioStyle.wrap(() => b.SOUND(o.name, JPBioPlay.play(esc(o.url), o.loop, '#f0e2c4')), b.set)]]));
+  const PACK = { fantasy: JPBioFantasy, silk: JPBioSilk, edo: JPBioEdo, codex: JPBioCodex, cryo: JPBioCryo, redline: JPBioRedline, noct: JPBioGothic }, STYLE = Object.fromEntries(Object.entries(PACK).map(([k, b]) => ['s' + k, [b.NAME, o => JPBioStyle.wrap(() => b.SOUND(o.name, JPBioPlay.play(esc(o.url), o.loop, '#f0e2c4')), b.set)]]));
   /* Ссылки «поделиться» ведут на страницу, а не на файл. У Dropbox прямую можно получить из обычной */
   const direct = s => { const m = /https?:\/\/[^\s"'<>]+/i.exec(s || ''); if (!m) return ''; let u = m[0]; if (/^https?:\/\/(www\.)?dropbox\.com\//i.test(u)) u = u.replace(/^https?:\/\/(www\.)?dropbox\.com/i, 'https://dl.dropboxusercontent.com').replace(/([?&])(dl|raw)=\d(&|$)/i, (z, a, b, c) => (c ? a : '')); return u; };
   const PAGE = /(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com|music\.apple\.com|music\.yandex|vk\.com|tiktok\.com|drive\.google\.com)/i;
