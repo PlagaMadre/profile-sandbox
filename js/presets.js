@@ -25,7 +25,7 @@
   let box = null, sub = null, looks = null; const BOTS = [['card', 'Карточка бота'], ['list', 'Сетка ботов']];
   /* Список разделов живёт в самом меню и виден, пока «Шаблоны и пресеты» открыты */
   function side() {
-    const { h } = JP.ui, on = mine(), bots = UI.left && UI.tab === 'card', style = own2 && UI.left && UI.tab === 'style'; work.classList.toggle('treed', on || bots || style);
+    const { h } = JP.ui, on = mine(), bots = UI.left && UI.tab === 'card', style = own2 && UI.left && UI.tab === 'style'; work.classList.toggle('treed', !!(on || bots || style));
     if (own2 && !looks) { looks = JPBioStyle.tree(h); rail.querySelector('[data-tab=style]').after(looks); } if (looks) { looks.hidden = !style; JPBioStyle.sync(looks); if (style) $('#leftTitle').textContent = JPBioStyle.title(); }
     if (!sub) { sub = h('div', { class: 'tree-in', role: 'group', 'aria-label': 'Боты' }, BOTS.map(([k, t]) => h('button', { type: 'button', 'data-bots': k, onclick: () => JP.bots(k) }, h('span', {}, t)))); rail.querySelector('[data-tab=card]').after(sub); }
     sub.hidden = !bots; if (bots) { const k = UI.bots === 'list' ? 'list' : 'card'; sub.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bots === k))); $('#leftTitle').textContent = BOTS.find(x => x[0] === k)[1]; }

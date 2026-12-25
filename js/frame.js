@@ -7,6 +7,8 @@
   const clipped = el => { for (let p = el.parentElement; p; p = p.parentElement) { if (p.offsetWidth > el.offsetWidth + 6 || p.offsetHeight > el.offsetHeight + 6) return false; if (/hidden|clip/.test(cs(p).overflowX) && /hidden|clip/.test(cs(p).overflowY)) return true; } return false; };
   JP.groups.frame = c => {
     const { h, field, el, d, peek, api } = c; if (el.localName !== 'img' || JP.pseudo) return null;
+    /* Под маской кадр двигают вместе с ней: отдельный сдвиг разошёлся бы с её контуром */
+    if (JP.masked && JP.masked(el)) return [h('p', { class: 'hint' }, 'На картинке маска. Двигать и приближать картинку под ней можно в окне маски.'), h('button', { class: 'btn full', type: 'button', onclick: () => JP.editMask(d) }, 'Изменить маску')];
     const fit = field({ l: 'Как вписать', t: 'select', p: 'object-fit', o: [['cover', 'заполнить'], ['contain', 'целиком'], ['fill', 'растянуть']] }, { ...api, set: (f, v) => { api.set(f, v); JP.emit('redraw'); } });
     if (cs(el).objectFit !== 'cover') return [fit, h('p', { class: 'hint' }, 'Чтобы двигать картинку в рамке, выберите «заполнить».')];
     if (!el.naturalWidth) { if (!el.complete) el.addEventListener('load', () => { if (JP.elOf(JP.sel[0] || null) === el) JP.emit('redraw'); }, { once: true }); return [fit, h('p', { class: 'hint' }, 'Картинка ещё не открылась. Когда появится, её можно будет подвинуть.')]; }

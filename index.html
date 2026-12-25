@@ -23,7 +23,7 @@ window.JPArea = /[?&]bio\b/.test(location.search) ? 'bio' : ''; document.documen
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Onest:wght@400..700&family=Tektur:wght@400..700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=a.3.51">
+<link rel="stylesheet" href="css/app.css?v=a.3.52">
 </head>
 <body>
 <header class="top">
@@ -79,7 +79,6 @@ window.JPArea = /[?&]bio\b/.test(location.search) ? 'bio' : ''; document.documen
     <button data-tab="ready"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM8 6h4v14H8zM13.500 7l3.800-1 3.200 13-3.800 1zM3 20h18"/></svg>Шаблоны и пресеты</button>
     <hr>
     <button data-tab="banner"><svg viewBox="0 0 24 24"><path d="M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z"/></svg>Bio</button>
-    <button data-tab="pics"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15.500 9h.01"/></svg>Картинки</button>
     <button data-tab="card"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM5 14h14M9 17.500h6"/></svg>Боты</button>
     <button data-tab="tags"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8zM7.500 8.500h.01"/></svg>Теги</button>
     <button data-tab="words"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H12l-5 4v-4H3zM8 13l2.500-5.500L13 13M9 11.200h3M16 8v5"/></svg>Подписи</button>
@@ -88,6 +87,9 @@ window.JPArea = /[?&]bio\b/.test(location.search) ? 'bio' : ''; document.documen
     <button data-tab="motion"><svg viewBox="0 0 24 24"><path d="M9 5l11 7-11 7zM3 8h3M2 12h4M3 16h3"/></svg>Движение</button>
     <button data-tab="page"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 8h18M10 8v12"/></svg>Страница</button>
     <button data-tab="win"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Окна</button>
+    <hr>
+    <button data-tab="pics"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15.500 9h.01"/></svg>Картинки</button>
+    <button data-tab="texts"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 9h10M4 13h16M4 17h7M16.500 21l4.500-4.500M15 21l.5-2 5-5 1.500 1.500-5 5z"/></svg>Тексты</button>
     <button data-tab="layers"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Слои</button>
     <hr>
     <button data-tab="demo"><svg viewBox="0 0 24 24"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6.500 18c.8-2.600 3-4 5.500-4s4.700 1.400 5.500 4"/></svg>Заглушка</button>
@@ -99,6 +101,7 @@ window.JPArea = /[?&]bio\b/.test(location.search) ? 'bio' : ''; document.documen
     <section class="pane" id="pane-ready" hidden></section>
     <section class="pane" id="pane-banner"></section>
     <section class="pane" id="pane-pics" hidden></section>
+    <section class="pane" id="pane-texts" hidden></section>
     <section class="pane" id="pane-card" hidden></section>
     <section class="pane" id="pane-tags" hidden></section>
     <section class="pane" id="pane-words" hidden></section>
@@ -160,108 +163,111 @@ window.JPArea = /[?&]bio\b/.test(location.search) ? 'bio' : ''; document.documen
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/lang.js?v=a.3.51"></script>
-<script src="js/site-real.js?v=a.3.51"></script>
-<script src="js/site.js?v=a.3.51"></script>
-<script src="js/css-parse.js?v=a.3.51"></script>
-<script src="js/fix.js?v=a.3.51"></script>
-<script src="js/code-paint.js?v=a.3.51"></script>
-<script src="js/rules.js?v=a.3.51"></script>
-<script src="js/effects.js?v=a.3.51"></script>
-<script src="js/flat.js?v=a.3.51"></script>
-<script src="js/now.js?v=a.3.51"></script>
-<script src="js/safe.js?v=a.3.51"></script>
-<script src="js/banner.js?v=a.3.51"></script>
-<script src="js/shapes.js?v=a.3.51"></script>
-<script src="js/frames.js?v=a.3.51"></script>
-<script src="js/profiles-skin.js?v=a.3.51"></script>
-<script src="js/profiles-cute.js?v=a.3.51"></script>
-<script src="js/profiles-punk.js?v=a.3.51"></script>
-<script src="js/profiles.js?v=a.3.51"></script>
-<script src="js/blocks.js?v=a.3.51"></script>
-<script src="js/bots.js?v=a.3.51"></script>
-<script src="js/stock.js?v=a.3.51"></script>
-<script src="js/siteart.js?v=a.3.51"></script>
-<script src="js/open.js?v=a.3.51"></script>
-<script src="js/inside.js?v=a.3.51"></script>
-<script src="js/icons.js?v=a.3.51"></script>
-<script src="js/header.js?v=a.3.51"></script>
-<script src="js/palette.js?v=a.3.51"></script>
-<script src="js/skins.js?v=a.3.51"></script>
-<script src="js/extras.js?v=a.3.51"></script>
-<script src="js/forms.js?v=a.3.51"></script>
-<script src="js/scenes.js?v=a.3.51"></script>
-<script src="js/app.js?v=a.3.51"></script>
-<script src="js/me.js?v=a.3.51"></script>
-<script src="js/parse.js?v=a.3.51"></script>
-<script src="js/saved.js?v=a.3.51"></script>
-<script src="js/images.js?v=a.3.51"></script>
-<script src="js/grid.js?v=a.3.51"></script>
-<script src="js/flex.js?v=a.3.51"></script>
-<script src="js/sitegrid.js?v=a.3.51"></script>
-<script src="js/spacing.js?v=a.3.51"></script>
-<script src="js/arrange.js?v=a.3.51"></script>
-<script src="js/canvas.js?v=a.3.51"></script>
-<script src="js/wrap.js?v=a.3.51"></script>
-<script src="js/chips.js?v=a.3.51"></script>
-<script src="js/bio-real.js?v=a.3.51"></script>
-<script src="js/bio-clean.js?v=a.3.51"></script>
-<script src="js/bio-tech.js?v=a.3.51"></script>
-<script src="js/bio-frames.js?v=a.3.51"></script>
-<script src="js/bio-blocks.js?v=a.3.51"></script>
-<script src="js/bio-move.js?v=a.3.51"></script>
-<script src="js/bio-hook.js?v=a.3.51"></script>
-<script src="js/bio-area.js?v=a.3.51"></script>
-<script src="js/bio-match.js?v=a.3.51"></script>
-<script src="js/bio-fantasy.js?v=a.3.51"></script>
-<script src="js/bio-silk.js?v=a.3.51"></script>
-<script src="js/bio-edo.js?v=a.3.51"></script>
-<script src="js/bio-codex.js?v=a.3.51"></script>
-<script src="js/bio-cryo.js?v=a.3.51"></script>
-<script src="js/bio-redline.js?v=a.3.51"></script>
-<script src="js/bio-intros.js?v=a.3.51"></script>
-<script src="js/bio-desk.js?v=a.3.51"></script>
-<script src="js/bio-style.js?v=a.3.51"></script>
-<script src="js/bio-skin.js?v=a.3.51"></script>
-<script src="js/bio-text.js?v=a.3.51"></script>
-<script src="js/bio-sound.js?v=a.3.51"></script>
-<script src="js/bio-pages.js?v=a.3.51"></script>
-<script src="js/bio-parts.js?v=a.3.51"></script>
-<script src="js/bio-refit.js?v=a.3.51"></script>
-<script src="js/bio-ready.js?v=a.3.51"></script>
-<script src="js/cardgrid.js?v=a.3.51"></script>
-<script src="js/card.js?v=a.3.51"></script>
-<script src="js/tags.js?v=a.3.51"></script>
-<script src="js/inspect.js?v=a.3.51"></script>
-<script src="js/state-fx.js?v=a.3.51"></script>
-<script src="js/pics.js?v=a.3.51"></script>
-<script src="js/frame.js?v=a.3.51"></script>
-<script src="js/upright.js?v=a.3.51"></script>
-<script src="js/layer-style.js?v=a.3.51"></script>
-<script src="js/copy-style.js?v=a.3.51"></script>
-<script src="js/shape-edit.js?v=a.3.51"></script>
-<script src="js/pick.js?v=a.3.51"></script>
-<script src="js/colors.js?v=a.3.51"></script>
-<script src="js/motion.js?v=a.3.51"></script>
-<script src="js/menu.js?v=a.3.51"></script>
-<script src="js/sticky.js?v=a.3.51"></script>
-<script src="js/live.js?v=a.3.51"></script>
-<script src="js/looks.js?v=a.3.51"></script>
-<script src="js/swatch.js?v=a.3.51"></script>
-<script src="js/units.js?v=a.3.51"></script>
-<script src="js/panels.js?v=a.3.51"></script>
-<script src="js/lessons.js?v=a.3.51"></script>
-<script src="js/hold.js?v=a.3.51"></script>
-<script src="js/history.js?v=a.3.51"></script>
-<script src="js/fonts.js?v=a.3.51"></script>
-<script src="js/shelf.js?v=a.3.51"></script>
-<script src="js/presets.js?v=a.3.51"></script>
-<script src="js/bio-check.js?v=a.3.51"></script>
-<script src="js/code-help.js?v=a.3.51"></script>
-<script src="js/find.js?v=a.3.51"></script>
-<script src="js/commands.js?v=a.3.51"></script>
-<script src="js/view.js?v=a.3.51"></script>
-<script src="js/review.js?v=a.3.51"></script>
-<script src="js/guard.js?v=a.3.51"></script>
+<script src="js/lang.js?v=a.3.52"></script>
+<script src="js/site-real.js?v=a.3.52"></script>
+<script src="js/site.js?v=a.3.52"></script>
+<script src="js/css-parse.js?v=a.3.52"></script>
+<script src="js/fix.js?v=a.3.52"></script>
+<script src="js/code-paint.js?v=a.3.52"></script>
+<script src="js/rules.js?v=a.3.52"></script>
+<script src="js/effects.js?v=a.3.52"></script>
+<script src="js/flat.js?v=a.3.52"></script>
+<script src="js/now.js?v=a.3.52"></script>
+<script src="js/safe.js?v=a.3.52"></script>
+<script src="js/banner.js?v=a.3.52"></script>
+<script src="js/shapes.js?v=a.3.52"></script>
+<script src="js/frames.js?v=a.3.52"></script>
+<script src="js/profiles-skin.js?v=a.3.52"></script>
+<script src="js/profiles-cute.js?v=a.3.52"></script>
+<script src="js/profiles-punk.js?v=a.3.52"></script>
+<script src="js/profiles.js?v=a.3.52"></script>
+<script src="js/blocks.js?v=a.3.52"></script>
+<script src="js/bots.js?v=a.3.52"></script>
+<script src="js/stock.js?v=a.3.52"></script>
+<script src="js/siteart.js?v=a.3.52"></script>
+<script src="js/open.js?v=a.3.52"></script>
+<script src="js/inside.js?v=a.3.52"></script>
+<script src="js/icons.js?v=a.3.52"></script>
+<script src="js/header.js?v=a.3.52"></script>
+<script src="js/palette.js?v=a.3.52"></script>
+<script src="js/skins.js?v=a.3.52"></script>
+<script src="js/extras.js?v=a.3.52"></script>
+<script src="js/forms.js?v=a.3.52"></script>
+<script src="js/scenes.js?v=a.3.52"></script>
+<script src="js/app.js?v=a.3.52"></script>
+<script src="js/me.js?v=a.3.52"></script>
+<script src="js/parse.js?v=a.3.52"></script>
+<script src="js/saved.js?v=a.3.52"></script>
+<script src="js/images.js?v=a.3.52"></script>
+<script src="js/texts.js?v=a.3.52"></script>
+<script src="js/grid.js?v=a.3.52"></script>
+<script src="js/flex.js?v=a.3.52"></script>
+<script src="js/sitegrid.js?v=a.3.52"></script>
+<script src="js/spacing.js?v=a.3.52"></script>
+<script src="js/arrange.js?v=a.3.52"></script>
+<script src="js/canvas.js?v=a.3.52"></script>
+<script src="js/wrap.js?v=a.3.52"></script>
+<script src="js/chips.js?v=a.3.52"></script>
+<script src="js/bio-real.js?v=a.3.52"></script>
+<script src="js/bio-clean.js?v=a.3.52"></script>
+<script src="js/bio-tech.js?v=a.3.52"></script>
+<script src="js/bio-frames.js?v=a.3.52"></script>
+<script src="js/bio-blocks.js?v=a.3.52"></script>
+<script src="js/bio-move.js?v=a.3.52"></script>
+<script src="js/bio-hook.js?v=a.3.52"></script>
+<script src="js/bio-area.js?v=a.3.52"></script>
+<script src="js/bio-match.js?v=a.3.52"></script>
+<script src="js/bio-fantasy.js?v=a.3.52"></script>
+<script src="js/bio-silk.js?v=a.3.52"></script>
+<script src="js/bio-edo.js?v=a.3.52"></script>
+<script src="js/bio-codex.js?v=a.3.52"></script>
+<script src="js/bio-cryo.js?v=a.3.52"></script>
+<script src="js/bio-redline.js?v=a.3.52"></script>
+<script src="js/bio-intros.js?v=a.3.52"></script>
+<script src="js/bio-desk.js?v=a.3.52"></script>
+<script src="js/bio-style.js?v=a.3.52"></script>
+<script src="js/bio-skin.js?v=a.3.52"></script>
+<script src="js/bio-text.js?v=a.3.52"></script>
+<script src="js/bio-sound.js?v=a.3.52"></script>
+<script src="js/bio-pages.js?v=a.3.52"></script>
+<script src="js/bio-parts.js?v=a.3.52"></script>
+<script src="js/bio-refit.js?v=a.3.52"></script>
+<script src="js/bio-ready.js?v=a.3.52"></script>
+<script src="js/cardgrid.js?v=a.3.52"></script>
+<script src="js/card.js?v=a.3.52"></script>
+<script src="js/tags.js?v=a.3.52"></script>
+<script src="js/inspect.js?v=a.3.52"></script>
+<script src="js/state-fx.js?v=a.3.52"></script>
+<script src="js/pics.js?v=a.3.52"></script>
+<script src="js/frame.js?v=a.3.52"></script>
+<script src="js/upright.js?v=a.3.52"></script>
+<script src="js/layer-style.js?v=a.3.52"></script>
+<script src="js/copy-style.js?v=a.3.52"></script>
+<script src="js/shape-edit.js?v=a.3.52"></script>
+<script src="js/mask-math.js?v=a.3.52"></script>
+<script src="js/mask.js?v=a.3.52"></script>
+<script src="js/pick.js?v=a.3.52"></script>
+<script src="js/colors.js?v=a.3.52"></script>
+<script src="js/motion.js?v=a.3.52"></script>
+<script src="js/menu.js?v=a.3.52"></script>
+<script src="js/sticky.js?v=a.3.52"></script>
+<script src="js/live.js?v=a.3.52"></script>
+<script src="js/looks.js?v=a.3.52"></script>
+<script src="js/swatch.js?v=a.3.52"></script>
+<script src="js/units.js?v=a.3.52"></script>
+<script src="js/panels.js?v=a.3.52"></script>
+<script src="js/lessons.js?v=a.3.52"></script>
+<script src="js/hold.js?v=a.3.52"></script>
+<script src="js/history.js?v=a.3.52"></script>
+<script src="js/fonts.js?v=a.3.52"></script>
+<script src="js/shelf.js?v=a.3.52"></script>
+<script src="js/presets.js?v=a.3.52"></script>
+<script src="js/bio-check.js?v=a.3.52"></script>
+<script src="js/code-help.js?v=a.3.52"></script>
+<script src="js/find.js?v=a.3.52"></script>
+<script src="js/commands.js?v=a.3.52"></script>
+<script src="js/view.js?v=a.3.52"></script>
+<script src="js/review.js?v=a.3.52"></script>
+<script src="js/guard.js?v=a.3.52"></script>
 </body>
 </html>

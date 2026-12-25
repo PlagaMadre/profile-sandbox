@@ -12,6 +12,8 @@
   };
   const nearest = (L, k, v) => L.reduce((b, t, i) => Math.abs(t[k] - v) < Math.abs(L[b][k] - v) ? i : b, 0);
   const kids = el => [...el.children].filter(e => { const c = cs(e); return c.display !== 'none' && !/absolute|fixed/.test(c.position) && e.localName !== 'br'; });
+  /* Картинку сайт заворачивает в свой span без номера: блоком сетки считаем саму картинку */
+  const real = e => (e.dataset.jps === undefined && e.querySelector(':scope > [data-jps]')) || e;
   /* Место каждого блока: c, r — первая ячейка; w, h — сколько занимает */
   G.items = el => {
     const L = G.lines(el); if (!L) return []; const N = L.cols.length;
@@ -20,10 +22,10 @@
       if (a !== null && a > 0) return [a, z !== null ? Math.max(1, z - a) : sp || 1]; if (!T.length) return [1, sp || 1];
       const i = nearest(T, k1, lo); return [i + 1, sp || Math.max(1, nearest(T, k2, hi) - i + 1)];
     };
-    return kids(el).map(e => { const c = cs(e), q = e.getBoundingClientRect(), m = JP.moveOf(e), x = q.left - m[0], y = q.top - m[1], [cc, w] = axis(c.gridColumnStart, c.gridColumnEnd, L.cols, 'a', 'b', x, x + q.width, N), [r, h] = axis(c.gridRowStart, c.gridRowEnd, L.rows, 'a', 'b', y, y + q.height, L.rows.length); return { n: +e.dataset.jps, name: JP.blockName(e), c: Math.min(cc, N), r, w: Math.min(w, N - Math.min(cc, N) + 1), h }; });
+    return kids(el).map(e => { const c = cs(e), q = e.getBoundingClientRect(), m = JP.moveOf(e), x = q.left - m[0], y = q.top - m[1], [cc, w] = axis(c.gridColumnStart, c.gridColumnEnd, L.cols, 'a', 'b', x, x + q.width, N), [r, h] = axis(c.gridRowStart, c.gridRowEnd, L.rows, 'a', 'b', y, y + q.height, L.rows.length); const o = real(e); return { n: +o.dataset.jps, name: JP.blockName(o), c: Math.min(cc, N), r, w: Math.min(w, N - Math.min(cc, N) + 1), h }; });
   };
   /* Все ли блоки сетки стоят на своих местах через правки: тогда ряды можно сжимать */
-  G.fixed = el => kids(el).every(e => { const s = JP.peekBase0({ bio: +e.dataset.jps }), r = s && JP.S.visual.base[s]; return r && r['grid-row']; });
+  G.fixed = el => kids(el).every(e => { const s = JP.peekBase0({ bio: +real(e).dataset.jps }), r = s && JP.S.visual.base[s]; return r && r['grid-row']; });
   /* Скрытые блоки: место берём из их правил. Если его уже заняли, показываем ниже остальных */
   G.hidden = el => {
     const L = G.lines(el); if (!L) return []; const N = L.cols.length, seen = G.items(el);

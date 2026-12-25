@@ -169,5 +169,5 @@
     dlg.unsaved = () => pen && P.length || undo.length ? 'Форма ещё не применена. Нажмите «Готово» или «Закрыть»' : ''; dlg.addEventListener('keydown', keys); dlg.addEventListener('cancel', e => { if (pen || sel.size) { e.preventDefault(); if (pen) { pen = false; P = JSON.parse(last); if (P.length < 3) P = start('rect'); } sel.clear(); all(); } }); const ro = new ResizeObserver(size); dlg.addEventListener('close', () => { ro.disconnect(); JP.$('#overlay').focus({ preventScroll: true }); });
     document.body.append(dlg); dlg.showModal(); all(); ro.observe(stage); size(); svg.focus({ preventScroll: true });
   };
-  JP.shapes = { mine, unpack, pack, path, polygon, put, fromPath, frame, start };
+  JP.shapes = { mine, unpack, pack, path, polygon, put, fromPath, frame, start, flat, fromClip, START };
 })();

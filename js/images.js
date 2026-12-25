@@ -64,14 +64,14 @@
     inp.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); take(inp.value); if (!bad.hidden) return; const i = rows.indexOf(el), nx = [...rows.slice(i + 1), ...rows.slice(0, i)].find(r => empty(r._x.src)); if (nx) nx.querySelector('input').focus(); };
     inp.onfocus = () => { inp.select(); };
     pic.onerror = () => { if (!empty(el._x.src)) warn('Картинка не открылась. Проверьте ссылку'); }; pic.onload = () => { measure(); if (!empty(el._x.src)) warn(''); };
-    const who = h('span', { class: 'imwho', translate: 'no' }), eg = h('button', { class: 'imeg', type: 'button', 'aria-haspopup': 'dialog', onclick: () => samples(eg, u => { last = el._x.n; write([[el._x, u]]); show(el._x.n); }) }, 'Взять пример');
-    el.append(h('button', { class: 'impic', type: 'button', title: 'Показать в превью', 'aria-label': 'Показать в превью', onclick: () => { last = x.n; show(el._x.n); } }, pic), h('div', { class: 'imin' }, h('label', { for: id }, h('b', {}, h('span', {}, x.name), x.many ? ' ' + x.num : ''), size), who, inp, bad, eg));
+    const who = h('span', { class: 'imwho', translate: 'no' }), eg = h('button', { class: 'imeg', type: 'button', 'aria-haspopup': 'dialog', onclick: () => samples(eg, u => { last = el._x.n; write([[el._x, u]]); show(el._x.n); }) }, 'Взять пример'), mk = h('button', { class: 'imeg', type: 'button', onclick: () => { last = el._x.n; show(el._x.n); JP.editMask({ bio: el._x.n }); } }, 'Маска');
+    el.append(h('button', { class: 'impic', type: 'button', title: 'Показать в превью', 'aria-label': 'Показать в превью', onclick: () => { last = x.n; show(el._x.n); } }, pic), h('div', { class: 'imin' }, h('label', { for: id }, h('b', {}, h('span', {}, x.name), x.many ? ' ' + x.num : ''), size), who, inp, bad, h('div', { class: 'imacts' }, eg, mk)));
     const many = h('p', { class: 'imwho', translate: 'no' }), measure = () => { const e = live(el._x.n); size.textContent = e && e.offsetWidth > 1 && e.offsetHeight > 1 ? `${e.offsetWidth} × ${e.offsetHeight}` : ''; };
     const kind = h('span', { class: 'imkind' }); who.after(many); inp.after(kind);
     el._set = q => {
       el._x = q; const url = empty(q.src) ? '' : q.src; el.classList.toggle('free', !url); el.classList.toggle('sel', JP.sel.some(s => q.ns.includes(s.bio)));
       if (document.activeElement !== inp || inp.value !== url && url) inp.value = url; const pv = /^(https?:|data:|img\/)/i.test(q.src) ? q.src : JPBanner.stub(120, 90, ''); if (pic.getAttribute('src') !== pv) { warn(''); pic.setAttribute('src', pv); }
-      const kd = /^img\//.test(q.src) ? KIND.demo : !empty(q.src) && KIND[JPRules.media(q.src)]; eg.hidden = q.badge; kind.hidden = !kd; if (kd) { kind.className = 'imkind ' + kd[0]; kind.textContent = T(kd[1]); }
+      const kd = /^img\//.test(q.src) ? KIND.demo : !empty(q.src) && KIND[JPRules.media(q.src)]; eg.hidden = q.badge; mk.hidden = q.badge || q.bg !== undefined; kind.hidden = !kd; if (kd) { kind.className = 'imkind ' + kd[0]; kind.textContent = T(kd[1]); }
       measure(); many.textContent = q.ns.length > 1 ? `${T('Стоит в нескольких местах:')} ${q.ns.length}` : ''; many.hidden = q.ns.length < 2; who.textContent = q.who; who.hidden = !q.who;
     }; el._set(x); return el;
   }
