@@ -16,7 +16,8 @@
 На несколько картинок => For several pictures
 Листающая рамка => Paging frame
 Лента миниатюр => Strip of miniatures
-Закрытые книги => Closed books
+Раскрывающаяся книга => Opening book
+Страницы змейкой => Zigzag pages
 Четыре портрета => Four portraits
 Раскрытый фолиант => Open folio
 Триптих => Triptych
