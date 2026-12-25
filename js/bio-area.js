@@ -229,6 +229,6 @@
   const look = () => setTimeout(() => { const e = JP.doc && JP.doc.getElementById('jp-bio'); if (e) JP.doc.defaultView.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'instant' }); }, 60);
   JP.on('size', () => 0);
   /* Из «Свойств» выделенного: к рамке картинки и к эффектам текста */
-  const shortcuts = (h, el) => { const go = (t, k) => h('button', { class: 'btn full', type: 'button', onclick: () => JPPresets.show(k) }, t); return [el.localName === 'img' && go('Рамка картинки', 'framed'), JPBioScreen.of(el) && go('Заставка экрана', 'screen'), JPBioText.isText(el) && !el.closest('.bio-hook') && go('Шрифт и эффекты', 'fonts')].filter(Boolean); };
+  const shortcuts = (h, el) => { const go = (t, k) => h('button', { class: 'btn full', type: 'button', onclick: () => JPPresets.show(k) }, t); return [...(el.localName === 'img' ? JPBioFrames.props(h) : []), JPBioScreen.of(el) && go('Заставка экрана', 'screen'), JPBioText.isText(el) && !el.closest('.bio-hook') && go('Шрифт и эффекты', 'fonts')].filter(Boolean); };
   JP.area = { shortcuts, tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
 })();

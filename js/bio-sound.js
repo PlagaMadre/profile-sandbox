@@ -9,6 +9,8 @@
     fold: ['Под раскрывашкой', o => `<details style="margin:0 0 14px;padding:0 16px;${box}"><summary style="padding:13px 0;cursor:pointer;font:600 16px/1.3 ${F};color:#ece8f2;">♫ ${o.name}</summary><div style="padding:0 0 14px;">${tag(o)}</div></details>`],
     tape: ['Кассета', o => JPBioPlay.tape(o.name, tag(o))]
   };
+  /* Колонки больших стилей: у каждой свой корпус и рисунок, цвет меняется вместе с гаммой */
+  const PACK = { fantasy: JPBioFantasy, silk: JPBioSilk, edo: JPBioEdo, codex: JPBioCodex }, STYLE = Object.fromEntries(Object.entries(PACK).map(([k, b]) => ['s' + k, [b.NAME, o => JPBioStyle.wrap(() => b.SOUND(o.name, JPBioPlay.play(esc(o.url), o.loop, '#f0e2c4')), b.set)]]));
   /* Ссылки «поделиться» ведут на страницу, а не на файл. У Dropbox прямую можно получить из обычной */
   const direct = s => { const m = /https?:\/\/[^\s"'<>]+/i.exec(s || ''); if (!m) return ''; let u = m[0]; if (/^https?:\/\/(www\.)?dropbox\.com\//i.test(u)) u = u.replace(/^https?:\/\/(www\.)?dropbox\.com/i, 'https://dl.dropboxusercontent.com').replace(/([?&])(dl|raw)=\d(&|$)/i, (z, a, b, c) => (c ? a : '')); return u; };
   const PAGE = /(youtube\.com|youtu\.be|spotify\.com|soundcloud\.com|music\.apple\.com|music\.yandex|vk\.com|tiktok\.com|drive\.google\.com)/i;
@@ -29,10 +31,10 @@
     inp.onchange = take; inp.onpaste = () => setTimeout(take); inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); take(); } };
     const loop = h('input', { type: 'checkbox', id: 'soundLoop' }); loop.checked = a ? a.hasAttribute('loop') : st.loop; loop.onchange = () => { if (a) edit(x => x.toggleAttribute('loop', loop.checked)); else st.loop = loop.checked; };
     const name = h('input', { type: 'text', id: 'soundName', value: st.name, placeholder: 'Song title', autocomplete: 'off', maxlength: 80 }); name.oninput = () => { st.name = name.value; };
-    const put = k => { const u = direct(inp.value) || (a ? cur : st.url); if (!u || NONE.test(u)) { JP.toast('Сначала вставьте ссылку на звук'); return inp.focus(); } JP.area.add(LOOK[k][1]({ url: u, loop: loop.checked, name: esc(name.value.trim() || 'Song title') })); JP.emit('state'); };
+    const put = k => { const u = direct(inp.value) || (a ? cur : st.url); if (!u || NONE.test(u)) { JP.toast('Сначала вставьте ссылку на звук'); return inp.focus(); } JP.area.add((LOOK[k] || STYLE[k])[1]({ url: u, loop: loop.checked, name: esc(name.value.trim() || 'Song title') })); JP.emit('state'); };
     const tile = (k, [t, make]) => JPBioReady.tile(t, make({ url: '', loop: 0, name: 'Song title' }), () => put(k));
     return [h('div', { class: 'field tall' }, h('label', { for: 'soundUrl' }, 'Ссылка на звук'), inp), url && hear(url, note), note, h('label', { class: 'soundloop', for: 'soundLoop' }, loop, h('span', {}, 'Повторять по кругу')),
-      a && h('button', { class: 'btn full', type: 'button', onclick: () => { JP.select({ bio: [...root().querySelectorAll('*')].indexOf(nowIn(root())) }); } }, 'Показать плеер на странице'), h('h4', {}, a ? 'Добавить ещё один плеер' : 'Поставить в Bio'), h('div', { class: 'field tall' }, h('label', { for: 'soundName' }, 'Название'), name), h('div', { class: 'biotiles' }, Object.entries(LOOK).map(([k, x]) => tile(k, x))), h('p', { class: 'hint' }, 'Сама музыка не включится: браузер ждёт, пока гость нажмёт кнопку.')];
+      a && h('button', { class: 'btn full', type: 'button', onclick: () => { JP.select({ bio: [...root().querySelectorAll('*')].indexOf(nowIn(root())) }); } }, 'Показать плеер на странице'), h('h4', {}, a ? 'Добавить ещё один плеер' : 'Поставить в Bio'), h('div', { class: 'field tall' }, h('label', { for: 'soundName' }, 'Название'), name), h('div', { class: 'biotiles' }, Object.entries(LOOK).map(([k, x]) => tile(k, x))), h('h4', {}, 'Колонки в больших стилях'), h('div', { class: 'biotiles' }, Object.entries(STYLE).map(([k, x]) => tile(k, x))), h('p', { class: 'hint' }, 'Сама музыка не включится: браузер ждёт, пока гость нажмёт кнопку.')];
   }
   /* В «Правке» щелчки ловит холст, поэтому у выделенного плеера своя кнопка. Музыка, включённая в «Просмотре», при возврате замолкает */
   const inDoc = () => (JP.doc ? [...JP.doc.querySelectorAll('#jp-bio audio')] : []), hush = but => inDoc().forEach(a => { if (a !== but) a.pause(); });
@@ -40,5 +42,5 @@
   const flip = a => { if (empty(a)) return ask(); if (!a.paused) return a.pause(); hush(a); if (player) player.pause(); a.play().catch(() => JP.toast('Файл не открылся. Проверьте, что ссылка ведёт на сам звук и открыта для всех.')); };
   let mode = JP.UI.mode; const watch = () => { if (mode !== JP.UI.mode) { mode = JP.UI.mode; hush(); } }; JP.on('change', watch); JP.on('state', watch); JP.on('redraw', watch); document.querySelector('#modes').addEventListener('click', () => setTimeout(watch));
   JP.on('doc', d => { if (d && d.addEventListener) d.addEventListener('play', e => { if (e.target.localName !== 'audio') return; if (empty(e.target)) { e.target.pause(); JP.toast('У плеера пока нет вашей ссылки на звук. Вставьте её в разделе «Музыка»'); } else if (player) player.pause(); }, true); });
-  window.JPBioSound = { of, empty, flip, body, has: () => list(root()).some(a => !NONE.test(a.getAttribute('src') || '')), direct, LOOK };
+  window.JPBioSound = { of, empty, flip, body, has: () => list(root()).some(a => !NONE.test(a.getAttribute('src') || '')), direct, LOOK, STYLE };
 })();
