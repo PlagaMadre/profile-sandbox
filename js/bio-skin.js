@@ -66,7 +66,8 @@
     fantasy: [JPBioFantasy.NAME, mk(JPBioFantasy.DESIGN.palette, JPBioFantasy.DESIGN.more), JPBioFantasy.DESIGN.deco],
     silk: [JPBioSilk.NAME, mk(JPBioSilk.DESIGN.palette, JPBioSilk.DESIGN.more), JPBioSilk.DESIGN.deco],
     edo: [JPBioEdo.NAME, mk(JPBioEdo.DESIGN.palette, JPBioEdo.DESIGN.more), JPBioEdo.DESIGN.deco],
-    codex: [JPBioCodex.NAME, mk(JPBioCodex.DESIGN.palette, JPBioCodex.DESIGN.more), JPBioCodex.DESIGN.deco]
+    codex: [JPBioCodex.NAME, mk(JPBioCodex.DESIGN.palette, JPBioCodex.DESIGN.more), JPBioCodex.DESIGN.deco],
+    cryo: [JPBioCryo.NAME, mk(JPBioCryo.DESIGN.palette, JPBioCryo.DESIGN.more), JPBioCryo.DESIGN.deco]
   };
   function slabCss(l, r) { return { 'clip-path': slab(l, r).replace(/^clip-path:|;$/g, '') }; }
 

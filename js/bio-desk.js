@@ -109,6 +109,21 @@
     ]);
   })();
 
+  /* ---------- Cryosleep: бортовые экраны ---------- */
+  (() => {
+    const K = JPBioCryo.pen, { use, h3, sign, box, tx, haz, scan, waveBg, HEAD, BODY, TERM } = K, { FULL } = JPPen, I = f => use(() => f(K.P)), PH = '18352f/93e2b0', T = ['Outer view', 'Portrait', 'Comms', 'Corridor', 'Notes'], TURN = [-1, 1.4, -.6, 1.2, -.8], SG = ['helmet', 'dish', 'alert'];
+    const txt = () => `font:400 16.5px/1.5 ${BODY};color:${tx()};`;
+    const scr = (P, i, x, css, t = T[i], turn = TURN[i]) => `<div style="${css}${turn ? `transform:rotate(${turn}deg);` : ''}border:1px solid ${P.ink};background:${P.lac};box-shadow:0 0 0 3px ${P.lac},0 0 0 4px ${P.ink}80,0 12px 26px #000000b3;overflow:hidden;"><div style="display:flex;align-items:center;gap:9px;padding:5px 10px 5px 0;border-bottom:1px solid ${P.ink};background:${P.ink}${i % 2 ? '12' : '2b'};"><span style="flex:none;width:30px;height:20px;background:${FULL(P.ink, haz([0, 0, 30, 20], P.rim, 9))};"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 15px/1.35 ${HEAD};color:${P.ink};">${t}</span><span style="font:400 19px/1 ${TERM};color:${P.ink};">0${i + 1}</span></div>${x}</div>`;
+    const talk = (P, L = TALK, end = 24) => `<div style="padding:4px 14px ${end}px;">` + L.map(([a, h, x], i) => `<div style="padding:8px 0;${i ? `border-top:1px dashed ${P.ink}59;` : ''}${txt()}"><b style="font:400 15px/1.2 ${HEAD};color:${P.ink};">${a}</b> <span style="font:400 18px/1 ${TERM};color:${P.rim};">${h}</span><br>${x}</div>`).join('') + '</div>', log = (P, h, i, css) => scr(P, i, roll(h, P.ink, talk(P, LOG, 6)) + '<div style="height:24px;"></div>', css, T[2], 0);
+    add(JPBioCryo, [
+      ['dwin', 'Экраны внахлёст', I(P => five({ pic: (i, w, h) => scr(P, i, im(w, h, PH), SPOT[i]), talk: i => scr(P, i, talk(P), SPOT[i]), note: i => scr(P, i, `<p style="margin:0;padding:12px 16px 16px;${txt()}">${NOTE}</p>`, SPOT[i]) }, 'padding:10px 8px 16px;'))],
+      ['dflat', 'Экраны ровно, с прокруткой', I(P => even({ pic: (i, w, h, m) => scr(P, i, im(w, h, PH), m, T[i ? 1 : 0], 0), log: (i, m) => log(P, 210, i, m), memo: (i, m) => scr(P, i, roll(130, P.ink, `<div style="padding:12px 16px 4px;">${paras(txt(), LONG)}</div>`) + '<div style="height:24px;"></div>', m, T[4], 0) }, 'padding:4px 6px 14px;'))],
+      ['dlog', 'Экран с прокруткой', I(P => log(P, 260, 2, 'margin:4px 4px 18px;'))],
+      ['dchat', 'Каналы связи', I(P => `<div style="margin:0 0 14px;border:1px solid ${P.ink};background:${P.lac};"><div style="height:12px;border-bottom:1px solid ${P.ink};background:${FULL(P.ink, haz([0, 0, '100%', 12], P.rim, 12))};"></div>${rooms({ name: 'comms', H: 62, L: ROOMS, m: '0', side: `background:${P.ink}14;`, tag: ([n], i) => label(`<span style="flex:none;width:32px;height:32px;background:${sign(SG[i])};"></span>`, n, `font:400 15px/1.2 ${HEAD};color:${P.ink};`), on: `background:${P.ink}2b;border-left:2px solid ${P.rim};`, conv: `background:${P.lac};border-left:1px solid ${P.ink};`, body: ([n, s, L]) => `<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid ${P.ink};"><span style="font:400 19px/1.2 ${HEAD};color:${P.ink};">${n}</span><span style="flex:1;height:22px;background:${waveBg().replace('/232px 44px', '/116px 22px')};"></span><span style="font:400 19px/1 ${TERM};color:${P.rim};">${s}</span></div>${chat(() => `padding:8px 13px;border:1px solid ${P.ink};background:${P.ink}2b;font:400 16.5px/1.45 ${BODY};color:${tx()};`, () => `padding:8px 13px;border:1px solid ${P.ink}80;border-left:2px solid ${P.rim};${txt()}`, P.ink)(L)}` })}</div>`)],
+      ['dnote', 'Экран в тексте', I(P => `<div style="margin:26px 0 14px;">${box('plate', () => `<div style="display:flow-root;">${fly('right', scr(P, 1, im(400, 460, PH), ''), -52, 38)}${h3('Chapter one', 25, '0 0 10px')}${paras(`font:400 17px/1.6 ${BODY};color:${tx()};`)}</div>`, 'padding:38px 34px 32px;')}</div>`)]
+    ]);
+  })();
+
   /* Те же окна среди обычных блоков */
   JPBioBlocks.splice(3, 0, ['Окна и чаты', [
     ['deskwins', 'Окна внахлёст', 'M3 4h11v8H3zM3 7h11M10 11h11v9H10zM10 14h11', plain.wins()],
