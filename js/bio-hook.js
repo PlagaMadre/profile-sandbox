@@ -12,11 +12,30 @@
   const cut = code => { const s = String(code).replace(/<!--[\s\S]*?-->/g, '').replace(PIC, (m, audio) => audio || ' ').trim(), L = letters(s.slice(0, 4000)); return L.length > LIMIT + 3 ? L.slice(0, LIMIT).join('') + '...' : s; };
   const view = code => { const R = JPBio.render(JPBio.parse(cut(code))).out; R.querySelectorAll('img,audio,marquee,[class*="_imageFrame_"]').forEach(e => e.remove()); const box = document.createElement('div'); box.append(R); return box; };
   const seen = box => { const c = box.cloneNode(true); c.querySelectorAll('*').forEach(e => { if (/none/.test(JPBio.getCss(e, 'display'))) e.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); };
-  const parts = R => { const L = [...R.children], fill = L.find(dull) || null, one = L.find(e => e.classList.contains('bio-hook') && !dull(e)) || (fill && fill.previousElementSibling) || null; return { fill, one }; };
+  const parts = R => { const L = [...R.children], fill = L.find(dull) || null, prev = fill && fill.previousElementSibling, one = L.find(e => e.classList.contains('bio-hook') && !dull(e)) || (prev && ![...prev.querySelectorAll('*')].some(e => JPBio.BLOCK.has(e.localName) || /^(img|audio|details|table)$/.test(e.localName)) ? prev : null); return { fill, one }; };
   const edit = f => { JP.change(S => { const t = JP.tpl(S.html), n = t.content.querySelectorAll('*').length; f(t.content); const add = t.content.querySelectorAll('*').length - n; if (add) JP.sel = []; S.html = t.innerHTML; }); JP.emit('state'); };
+  /* Плашка для фразы: стиль нарочно короткий, он занимает те же 222 знака, что и текст */
+  const PLAIN = 'text-align:center;margin:0 0 14px;', BOX = PLAIN + 'padding:12px;', PLATE = {
+    none: ['Без плашки', PLAIN],
+    jan: ['Janitor 2.0', BOX + 'border-radius:12px;background:#3b2a52;font:600 15px/1.3 Inter;color:#f9a1f3;'],
+    win: ['Окно', BOX + 'border:3px solid #30302b;background:#ffd37a;font:700 15px/1.3 Lexend;color:#30302b;'],
+    cute: ['Hypercute', BOX + 'border-radius:24px;background:#ffd9e8;font:17px/1.3 Jua;color:#8a3f77;'],
+    punk: ['Anime-punk', BOX + "background:#d8ff2a;font:italic 900 19px/1.1 'Roboto Condensed';color:#15151b;"]
+  };
+  const flatCss = s => { const e = document.createElement('p'); e.setAttribute('style', s || ''); return e.style.cssText; }, plateOf = one => (one ? Object.keys(PLATE).find(k => flatCss(PLATE[k][1]) === flatCss(one.getAttribute('style'))) || '' : 'none');
+  /* Сколько знаков фразы влезет: остальное занимают её тег и начало скрытой вставки */
+  const room = one => { const e = one ? one.cloneNode(false) : document.createElement('p'); if (!one) e.setAttribute('style', PLAIN); [...e.classList].forEach(c => /^(bio-|jp-)/.test(c) && e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); return Math.max(0, LIMIT - e.outerHTML.length - '<span style="display:none;">'.length); };
+  const setPlate = k => edit(R => { let { one, fill } = parts(R); if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.textContent = 'One short line about the character.'; R.prepend(one); } one.setAttribute('style', PLATE[k][1]); one.after(fill || filler()); });
+  /* Смена дизайна: фраза ждёт в стороне, чтобы дизайн не менял её стиль кусками, и возвращается в своей плашке. Свой стиль фразы не трогаем */
+  const aside = R => { const { one, fill } = parts(R), L = [one, fill].filter(Boolean), own = [...R.children].some(e => !L.includes(e)); if (!one || !own || R.firstElementChild !== one) return () => 0; const ours = !!plateOf(one); L.forEach(e => e.remove()); return k => { if (ours && PLATE[k]) one.setAttribute('style', PLATE[k][1]); R.prepend(...L); }; };
+  /* Выбор плашки: стоит и рядом с фразой, и в «Дизайне» */
+  const plates = () => { const { h } = JP.ui, { one } = parts(JP.tpl(JP.S.html).content), on = plateOf(one), max = room(one), n = one ? [...one.textContent.trim()].length : 0; return [
+    h('p', { class: 'hint' }, 'Цветной фон первой фразы. Он виден на карточке бота в ленте и в профиле, поэтому бота легче заметить. Стиль занимает те же 222 знака, так что фраза должна быть короткой.'),
+    h('p', { class: n > max ? 'hint platebad' : 'hint' }, JPLang.t('Длина фразы:') + ` ${n} / ${max}`),
+    h('div', { class: 'biotiles two2 plates' }, Object.entries(PLATE).map(([k, [name, css]]) => JPBioReady.tile(name, `<p style="${css.replace(PLAIN, 'text-align:center;margin:0;')}">Your line</p>`, () => setPlate(k), on === k, false, '#1f1a2b', .8)))]; };
   /* Начало готовых Bio: фраза, которую заменят своей, и скрытая вставка */
-  const start = s => { const one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', 'text-align:center;margin:0 0 14px;'); one.textContent = s; return one.outerHTML + filler().outerHTML; };
-  const setText = s => edit(R => { let { one, fill } = parts(R); if (!s) { if (one && one.classList.contains('bio-hook')) one.remove(); if (fill) fill.remove(); return; } if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', 'text-align:center;margin:0 0 14px;'); R.prepend(one); } one.textContent = s; if (!fill) one.after(filler()); });
+  const start = (s, k = 'none') => { const one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', PLATE[k][1]); one.textContent = s; return one.outerHTML + filler().outerHTML; };
+  const setText = s => edit(R => { let { one, fill } = parts(R); if (!s) { if (one && one.classList.contains('bio-hook')) one.remove(); if (fill) fill.remove(); return; } if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', PLAIN); R.prepend(one); } one.textContent = s; one.after(fill || filler()); });
   const filler = () => { const f = document.createElement('span'); f.className = 'bio-hook'; f.setAttribute('style', 'display:none;'); f.textContent = FILL; return f; };
   const shut = on => edit(R => { const { fill } = parts(R); if (!on) return fill && fill.remove(); if (!fill && R.firstElementChild) R.firstElementChild.after(filler()); });
   const boxOf = (h, node, tall) => { const s = h('span', { class: 'hookbox' }); s.attachShadow({ mode: 'open' }).innerHTML = `<style>*{max-width:100%}p{margin:0 0 6px}h1,h2,h3,h4,h5,h6{margin:0;font-size:inherit;font-weight:inherit}</style><div inert style="box-sizing:border-box;height:150px;overflow:hidden;padding:10px;background:#1f1a2b;color:#d7cfef;font:400 ${tall ? 13 : 11.2}px/1.45 Lexend,sans-serif;text-align:center;overflow-wrap:anywhere;"></div>`; s.shadowRoot.lastChild.append(node); return s; };
@@ -29,13 +48,14 @@
     full.querySelectorAll('*').forEach(e => JPBio.BLOCK.has(e.localName) && e.append(' ')); start.textContent = full.textContent.replace(/\s+/g, ' ').trim().slice(0, 230) || JPLang.t('Bio пока пустое');
     live.cmp.replaceChildren(h('div', {}, h('h4', {}, 'Начало Bio'), boxOf(h, start, 1)), h('div', {}, h('h4', {}, 'В превью'), boxOf(h, box)));
     live.say.textContent = tell(code, !!f, t);
+    live.plates.replaceChildren(...plates());
     if (document.activeElement !== live.inp) live.inp.value = one ? one.textContent.trim() : ''; live.hide.setAttribute('aria-pressed', String(!!f)); live.hide.textContent = JPLang.t(f ? 'Показывать остальное Bio в превью' : 'Скрыть остальное Bio от превью'); live.hide.disabled = !code.trim();
   }
   function panel(h, group) {
-    const cmp = h('div', { class: 'hookcmp' }), say = h('p', { class: 'hint', role: 'status' }), inp = h('input', { type: 'text', id: 'hookText', maxlength: 140, autocomplete: 'off', placeholder: 'Короткая фраза или цитата' }), hide = h('button', { class: 'btn full', type: 'button', onclick: () => shut(hide.getAttribute('aria-pressed') !== 'true') });
+    const cmp = h('div', { class: 'hookcmp' }), say = h('p', { class: 'hint', role: 'status' }), pick = h('div', {}), inp = h('input', { type: 'text', id: 'hookText', maxlength: 140, autocomplete: 'off', placeholder: 'Короткая фраза или цитата' }), hide = h('button', { class: 'btn full', type: 'button', onclick: () => shut(hide.getAttribute('aria-pressed') !== 'true') });
     inp.onchange = () => setText(inp.value.trim()); inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } };
-    const g = group('Текст в превью бота', h('p', { class: 'hint' }, 'Карточка бота берёт самое начало Bio: первые 222 знака кода вместе с оформлением. Картинки сайт пропускает, места они не занимают.'), cmp, say, h('div', { class: 'field tall' }, h('label', { for: 'hookText' }, 'Фраза для превью'), inp), h('div', { class: 'hookbtns' }, hide)); live = { box: g, cmp, say, inp, hide }; g.addEventListener('toggle', fill); setTimeout(fill); return g;
+    const g = group('Текст в превью бота', h('p', { class: 'hint' }, 'Карточка бота берёт самое начало Bio: первые 222 знака кода вместе с оформлением. Картинки сайт пропускает, места они не занимают.'), cmp, say, h('div', { class: 'field tall' }, h('label', { for: 'hookText' }, 'Фраза для превью'), inp), h('h4', {}, 'Плашка для фразы'), pick, h('div', { class: 'hookbtns' }, hide)); live = { box: g, cmp, say, inp, hide, plates: pick }; g.addEventListener('toggle', fill); setTimeout(fill); return g;
   }
   let wait = 0; const soon = () => { clearTimeout(wait); wait = setTimeout(fill, 150); }; ['state', 'change', 'select', 'redraw'].forEach(k => JP.on(k, soon));
-  window.JPBioHook = { is, cut, view, seen, panel, start, now, LIMIT };
+  window.JPBioHook = { is, cut, view, seen, panel, start, now, aside, plates, plateOf: R => plateOf(parts(R).one), LIMIT };
 })();

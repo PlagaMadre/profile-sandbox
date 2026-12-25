@@ -4,6 +4,10 @@
    Новая подпись: добавьте строку «по-русски => in English». Чего не хватает, видно в JPLang.missing. */
 (function () {
   const DICT = `
+Плашка для фразы => Plate for the line
+Без плашки => No plate
+Длина фразы: => Line length:
+Цветной фон первой фразы. Он виден на карточке бота в ленте и в профиле, поэтому бота легче заметить. Стиль занимает те же 222 знака, так что фраза должна быть короткой. => A coloured background for the first line. It shows on the bot card in the feed and in the profile, so the bot is easier to notice. The style uses the same 222 characters, so keep the line short.
 Карточка в ленте => Card in the feed
 Колонки и ряды, в ячейки которых встают блоки. => Columns and rows; blocks go into their cells.
 Вставить ссылку => Paste a link
@@ -87,7 +91,7 @@ Bio пока пустое => The Bio is empty
 Биться => Beat
 Раскладки => Layouts
 Сначала выберите раскладку или добавьте блок => Pick a layout or add a block first
-Меняет цвета, шрифты и рамки всей страницы. Тексты, картинки и порядок блоков остаются. => Changes the colors, fonts and frames of the whole page. Texts, pictures and block order stay.
+Меняет цвета, шрифты и рамки всей страницы вместе с плашкой первой фразы. Тексты, картинки и порядок блоков остаются. => Changes the colours, fonts and borders of the whole page, along with the plate of the first line. Texts, pictures and block order stay.
 Сначала выделите блок на странице => Select a block on the page first
 Движение получит выделенный блок. => The selected block gets the motion.
 Выделите блок на странице, потом выберите движение. => Select a block on the page, then pick a motion.
