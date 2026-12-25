@@ -22,9 +22,11 @@
     cute: ['Hypercute', BOX + 'border-radius:24px;background:#ffd9e8;font:17px/1.3 Jua;color:#8a3f77;'],
     punk: ['Anime-punk', BOX + "background:#d8ff2a;font:italic 900 19px/1.1 'Roboto Condensed';color:#15151b;"],
     fantasy: ['Golden Tarot', BOX + 'border:1px solid #f3d9a4;background:#17151b;font:600 17px/1.3 Cinzel;color:#f3d9a4;'],
-    silk: ['Crimson Silk', BOX + 'border:2px solid #ecc878;outline:1px solid #ecc878;outline-offset:-6px;background:#9c1c22;font:400 18px/1.3 DM Serif Text;color:#ecc878;']
+    silk: ['Crimson Silk', BOX + 'border:1px solid;background:#7a1b20;font:18px DM Serif Text;color:#ecc878;'],
+    edo: ['Ukiyo', BOX + 'border-left:9px solid #b9402f;background:#f4ead5;font:700 19px Alegreya Sans SC;color:#2b2a35;']
   };
-  const flatCss = s => { const e = document.createElement('p'); e.setAttribute('style', s || ''); return e.style.cssText; }, plateOf = one => (one ? Object.keys(PLATE).find(k => flatCss(PLATE[k][1]) === flatCss(one.getAttribute('style'))) || '' : 'none');
+  /* Плашка узнаётся по устройству, без цветов: её могли перекрасить вместе со стилем */
+  const flatCss = s => { const e = document.createElement('p'); e.setAttribute('style', s || ''); return e.style.cssText.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi, ''); }, plateOf = one => (one ? Object.keys(PLATE).find(k => flatCss(PLATE[k][1]) === flatCss(one.getAttribute('style'))) || '' : 'none');
   /* Сколько знаков фразы влезет: остальное занимают её тег и начало скрытой вставки */
   const room = one => { const e = one ? one.cloneNode(false) : document.createElement('p'); if (!one) e.setAttribute('style', PLAIN); [...e.classList].forEach(c => /^(bio-|jp-)/.test(c) && e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); return Math.max(0, LIMIT - e.outerHTML.length - '<span style="display:none;">'.length); };
   const setPlate = k => edit(R => { let { one, fill } = parts(R); if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.textContent = 'One short line about the character.'; R.prepend(one); } one.setAttribute('style', PLATE[k][1]); one.after(fill || filler()); });
