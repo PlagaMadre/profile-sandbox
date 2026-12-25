@@ -45,7 +45,7 @@
     const was = cur(), g = P[k] ? k : home(k) === 'wins' ? [...OPEN].find(x => HOME.wins[1].includes(x)) || 'notif' : ''; UI.part = home(k); if (g) OPEN.add(g);
     if (mine()) { JP.drawPane('ready'); pane.scrollTop = 0; JP.save(); } else JP.tab('ready');
     if (cur() === 'wins') JP.openWin(g); else if (was === 'wins' && HOME.wins[1].includes(JP.pop)) JP.select(null);
-    if (P[k]) { const e = $(`#partsBox [data-g=${k}]`); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'instant' }); }
+    if (P[k]) { const e = $(`#partsBox [data-g=${k}]`); if (e) e.scrollIntoView({ block: own2 ? 'start' : 'nearest', behavior: 'instant' }); }
   };
   window.JPPresets = { draw, show, side, P, home, isOpen: k => OPEN.has(k) };
 })();

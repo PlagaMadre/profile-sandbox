@@ -80,6 +80,24 @@
     JP.change(S => { const t = JP.tpl(S.html), x = picked(t.content); put(x, o); JP.sel = [{ bio: [...t.content.querySelectorAll('*')].indexOf(x) }]; S.html = t.innerHTML; }, key); if (!key) JP.emit('state');
   };
 
+  /* ---------- шрифт: выделенному тексту, заголовкам или всей странице ----------
+     Пишется теми же правками, что и поле «Шрифт» справа, поэтому смена дизайна его не сбрасывает */
+  const SCOPE = [['one', 'выделенный текст'], ['head', 'все заголовки'], ['all', 'весь текст']], HEAD = 'h1,h2,h3,h4,h5,h6,.bio-r-title,.bio-r-sub,.bio-r-foldt'; let scope = 'one', set = 0, sheet = false;
+  const free = e => !e.closest('.bio-hook,.bio-deco,.bio-tx') && !JPBioHook.is(e) && !(e.closest('.bio-keep')), famOf = e => { const c = [...e.classList].find(x => /^jp-\d+$/.test(x)); return c && (JP.S.visual.base['.' + c] || {})['font-family'] || ''; };
+  const aims = R => { if (scope === 'one') { const e = picked(R); return e && !hook(e) ? [e] : []; } const L = [...R.querySelectorAll(scope === 'head' ? HEAD : '*')].filter(free); return scope === 'head' ? L.filter(e => e.textContent.trim()) : L.filter(e => !e.parentElement || !free(e.parentElement) || /(^|;)\s*font(-family)?\s*:/.test(e.getAttribute('style') || '') || famOf(e) || /^h[1-6]$/.test(e.localName)); };
+  const fontNow = () => { const L = aims(JP.tpl(JP.S.html).content).map(famOf); return L.length && L.every(x => x === L[0]) ? L[0] : ''; };
+  const setFont = f => {
+    if (!aims(JP.tpl(JP.S.html).content).length) return JP.toast(scope === 'one' ? 'Сначала выделите заголовок или текст на странице' : 'В Bio пока нет такого текста');
+    JP.change(S => { const t = JP.tpl(S.html), V = S.visual; let n = Math.max(0, ...[...S.html.matchAll(/\bjp-(\d+)\b/g)].map(m => +m[1]), ...Object.values(V).flatMap(v => Object.keys(v)).map(s => +(/^\.jp-(\d+)/.exec(s) || [0, 0])[1]));
+      aims(t.content).forEach(e => { let c = [...e.classList].find(x => /^jp-\d+$/.test(x)); if (!c) { if (!f) return; c = 'jp-' + ++n; e.classList.add(c); } const s = '.' + c, o = V.base[s] = V.base[s] || {}; if (f) o['font-family'] = f; else Object.values(V).forEach(v => v[s] && delete v[s]['font-family']); if (!Object.keys(o).length) delete V.base[s]; }); S.html = t.innerHTML; }); JP.emit('state');
+  };
+  const fonts = () => {
+    const h = JP.ui.h, F = JP.ui.field, now = fontNow(), G = JPSite.FONT_SETS, again = () => JPPresets.draw(), pick2 = (get, go) => ({ get, isSet: () => false, reset() {}, set: (f, v) => { go(v); again(); } }), k = look(); if (!sheet) { sheet = true; JPSite.FONT_URLS.forEach(u => document.head.append(h('link', { rel: 'stylesheet', href: u }))); }
+    return [F({ l: 'Что меняем', t: 'select', p: 'scope', o: SCOPE }, pick2(() => scope, v => { scope = v; })), F({ l: 'Шрифты', t: 'select', p: 'set', o: G.map(([n], i) => [String(i), n]) }, pick2(() => String(set), v => { set = +v; })),
+      h('div', { class: 'biotiles two2 fontset' }, G[set][1].map(f => { const v = JPBanner.fontStack(f), b = JPBioReady.tile(f, `<p style="margin:0;text-align:center;font:400 34px/1.2 ${v.replace(/"/g, "'")};color:${INK[k] || INK['']};">Your title</p>`, () => setFont(now === v ? '' : v), now === v, false, BACK[k] || BACK[''], .62); b.lastChild.setAttribute('translate', 'no'); if (JPSite.CYR_FONTS.has(f)) b.lastChild.append(h('small', { title: 'В шрифте есть русские буквы', translate: 'no' }, ' Яя')); return b; })),
+      now ? h('button', { class: 'btn full', type: 'button', onclick: () => setFont('') }, 'Вернуть прежний шрифт') : ''];
+  };
+
   /* ---------- панель ---------- */
   const INK = { win: '#30302b', cute: '#8a3f77', punk: '#f1eadb', '': '#ece8f2' }, BACK = { win: '#faf3e7', cute: '#fff0f3', punk: '#24252d', '': '#1b1724' };
   const demo = (o, text = 'Your title') => { const k = look(), d = document.createElement('p'); d.setAttribute('style', `margin:0;padding:0 6px;text-align:${o.l && o.l.k === 'drop' ? 'left' : 'center'};font:600 ${o.l && o.l.k === 'drop' ? 20 : 34}px/1.25 Fraunces,serif;color:${INK[k] || INK['']};`); d.textContent = text; put(d, o); return [d.outerHTML, BACK[k] || BACK['']]; };
@@ -97,5 +115,5 @@
     return [tiles(Object.entries(W).map(([k, x]) => [k, x[0], { w: mk(k) }]), w && w.k, k => wear(x => (x.w && x.w.k === k ? { ...x, w: null } : { ...x, w: mk(k) }))),
       w ? F({ l: W[w.k][1] ? 'Первый цвет' : 'Цвет эффекта', t: 'color', p: 'a', solid: 1 }, api(() => w.a, v => HEX.test(v) && upd({ a: v.toLowerCase() }, 'txa'))) : '', w && W[w.k][1] ? F({ l: 'Второй цвет', t: 'color', p: 'b', solid: 1 }, api(() => w.b, v => HEX.test(v) && upd({ b: v.toLowerCase() }, 'txb'))) : ''];
   };
-  window.JPBioText = { adopt, L, W, letters, whole, put, strip, read, host, isText, hasIn: q => { const e = picked(); return !!e && !!read(e)[q]; } };
+  window.JPBioText = { fonts, ownFont: () => [...JP.tpl(JP.S.html).content.querySelectorAll('[class*="jp-"]')].some(famOf), adopt, L, W, letters, whole, put, strip, read, host, isText, hasIn: q => { const e = picked(); return !!e && !!read(e)[q]; } };
 })();

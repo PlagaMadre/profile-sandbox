@@ -4,8 +4,15 @@
    Новая подпись: добавьте строку «по-русски => in English». Чего не хватает, видно в JPLang.missing. */
 (function () {
   const DICT = `
+Типография => Typography
+Шрифт и эффекты => Font and effects
+Что меняем => Apply to
+выделенный текст => selected text
+все заголовки => all headings
+весь текст => all text
+В Bio пока нет такого текста => There is no such text in the bio yet
+Вернуть прежний шрифт => Restore previous font
 Картинка в рамке => Framed picture
-Эффекты текста => Text effects
 В рамке => Framed
 Две в рамках => Two framed
 Рамка и текст => Frame and text
