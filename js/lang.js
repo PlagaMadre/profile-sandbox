@@ -4,6 +4,8 @@
    Новая подпись: добавьте строку «по-русски => in English». Чего не хватает, видно в JPLang.missing. */
 (function () {
   const DICT = `
+Код длиннее проверенного предела: сайт может не сохранить такое Bio => The code is longer than the tested limit: the site may not save this Bio
+Длина готового кода. Bio такой длины сайт сохраняет, это проверено => Length of the final code. The site is tested to save a Bio this long
 Меняет цвета, шрифты и рамки всей страницы вместе с плашкой первой фразы. Тексты, картинки, размеры и порядок блоков остаются, как вы их сделали. => Changes the colours, fonts and borders of the whole page, along with the plate of the first line. Texts, pictures, sizes and block order stay the way you made them.
 Теги в текст => Tags in text
 Вытяните плашку прямо в текст: она встанет в строку между словами. Мимо текста она станет отдельным рядом. => Drag a tag right into the text: it sits in the line between words. Dropped outside text, it becomes its own row.
@@ -4491,7 +4493,7 @@ url() в style: сайт, скорее всего, вырежет => url() in st
 `;
   /* Подписи с подстановками: [шаблон, замена]; $1… переводятся отдельно */
   const RULES = [
-    [/^Исправлено мест: (\d+)\. Осталось: (\d+)$/, 'Places fixed: $1. Left: $2'], [/^Исправлено мест: (\d+)\. Вернуть: Ctrl\+Z$/, 'Places fixed: $1. To undo: Ctrl+Z'], [/^Мест, закреплённых в пикселях: (\d+)$/, 'Places fixed in pixels: $1'], [/^Длина кода, тысяч знаков: ([\d.]+) из (\d+)$/, 'Code length, thousand characters: $1 of $2'], [/^Страница отдалена (текст обрежется|блок вылезает за рамку, край срежется, px): ([\s\S]*)$/, (z, a, b) => `When the page is zoomed out, ${/^т/.test(a) ? 'this text gets cut' : 'the block sticks out of the frame and gets cut, px'}: ${b}`],
+    [/^Исправлено мест: (\d+)\. Осталось: (\d+)$/, 'Places fixed: $1. Left: $2'], [/^Исправлено мест: (\d+)\. Вернуть: Ctrl\+Z$/, 'Places fixed: $1. To undo: Ctrl+Z'], [/^Мест, закреплённых в пикселях: (\d+)$/, 'Places fixed in pixels: $1'], [/^Код: ([\d\s]+) из ([\d\s]+) знаков$/, (z, a, b) => `Code: ${a.replace(/\s/g, ',')} of ${b.replace(/\s/g, ',')} characters`], [/^Длина кода, тысяч знаков: ([\d.]+) из (\d+)$/, 'Code length, thousand characters: $1 of $2'], [/^Страница отдалена (текст обрежется|блок вылезает за рамку, край срежется, px): ([\s\S]*)$/, (z, a, b) => `When the page is zoomed out, ${/^т/.test(a) ? 'this text gets cut' : 'the block sticks out of the frame and gets cut, px'}: ${b}`],
     [/^На (телефоне|компьютере) текст обрежется: ([\s\S]*)$/, (z, a, b) => `${a === 'телефоне' ? 'On a phone' : 'On a computer'} this text gets cut: ${b}`], [/^На (телефоне|компьютере) блок вылезает за рамку, край срежется, px: (\d+)$/, (z, a, b) => `${a === 'телефоне' ? 'On a phone' : 'On a computer'} the block sticks out of the frame and its edge gets cut, px: ${b}`],
     [/^Тег <([\w-]+)> вырежется вместе с содержимым$/, 'The <$1> tag will be stripped with everything inside'], [/^Атрибут ([\w-]+) вырежется: скрипты в описании не работают$/, 'The $1 attribute will be stripped: scripts do not work in descriptions'],
     [/^position: ([\w-]+) вырежется\. Накладывайте слои в одной ячейке: display:grid и grid-area:1\/1$/, 'position: $1 will be stripped. Put layers into one cell instead: display:grid and grid-area:1/1'], [/^Анимации «([^»]+)» нет в стилях сайта, движения не будет$/, 'The site has no “$1” animation, so nothing will move'], [/^Шрифта «([^»]+)» нет на сайте: у большинства покажется запасной$/, 'The site has no “$1” font: most people will see a fallback'],

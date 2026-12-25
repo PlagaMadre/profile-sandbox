@@ -148,5 +148,9 @@
   };
   /* В плитке часть стоит на фоне своей страницы: светлому дизайну нужен светлый фон */
   const skinned = (look, html) => `<div style="${K.css(look, 'page')}border-radius:0;padding:14px 16px;">${html}</div>`;
+  /* Строчка под превью: сколько знаков в готовом коде. Считается тот же код, который уходит в буфер, поэтому пробелы и стили тоже в счёте */
+  const meter = document.createElement('span'), sp = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'); let due = 0, seenHtml, seenVis; meter.className = 'codelen'; meter.id = 'codeLen';
+  const measure = () => { due = 0; const vis = JSON.stringify(JP.S.visual); if (seenHtml === JP.S.html && seenVis === vis) return; seenHtml = JP.S.html; seenVis = vis; const n = seenHtml.trim() ? JP.area.code().length : 0, over = n > LIMIT; meter.textContent = `Код: ${sp(n)} из ${sp(LIMIT)} знаков`; meter.classList.toggle('over', over); meter.title = over ? 'Код длиннее проверенного предела: сайт может не сохранить такое Bio' : 'Длина готового кода. Bio такой длины сайт сохраняет, это проверено'; };
+  document.getElementById('issuesHead').after(meter); ['state', 'redraw'].forEach(e => JP.on(e, () => { clearTimeout(due); due = setTimeout(measure, 250); })); due = setTimeout(measure, 600);
   window.JPBioParts = { SLOTS, DEFS, PLAIN, TAIL, make, compose, plan, cut, add, act, groups, draw, apart, rows, slotOf };
 })();
