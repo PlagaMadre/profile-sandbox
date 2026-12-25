@@ -205,6 +205,14 @@
   const sheets = [['Компьютер', wide], ['Телефон', small]], kindOf = w => (w <= 768 ? 'phone' : 'desk');
   const sheet = w => B.doc(kindOf(w)).replace('data-slot="bio"', 'data-slot="bio" id="jp-bio"').replace('</head>', () => (w <= 768 ? '<style>html{scrollbar-width:none}</style></head>' : '</head>'));
   const dress = (d, w) => { d.getElementById('jp-bio').replaceChildren(d.importNode(B.render(ready()).out, true)); bot(d, kindOf(w)); around(d); };
+  /* Карточка бота, как в ленте и в профиле: та же вёрстка сайта, в описании то, что останется от Bio */
+  const CARD = 182, tiny = () => {
+    const b = UI.bot, x = JPBioHook.now(), d = new DOMParser().parseFromString(B.doc('desk'), 'text/html'), box = d.createElement('div'), slug = t => t.toLowerCase().replace(/[^\p{L}\d]+/gu, '');
+    const tags = [...(b.limit === false ? [] : ['limitless']), ...b.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => t[0] === '#' ? ['custom', slug(t), t] : ['tag', slug(t), known(t)])];
+    JPSite.setMe({ name: '@' + b.author.replace(/^@/, ''), badge: false, bots: [{ name: b.name, chats: b.msgs, tokens: b.tokens, tags, desc: x.html, img: b.pic || FACE }] }); box.innerHTML = JPSite.cards(1); JPSite.setMe(JP.me ? JP.me.data : null);
+    box.style.cssText = `width:${CARD}px;margin:14px`; d.querySelectorAll('script').forEach(e => e.remove()); d.body.replaceChildren(box); d.body.style.cssText += ';margin:0;min-width:0;overflow:hidden auto'; d.documentElement.style.cssText += ';scrollbar-width:none;overflow:hidden auto';
+    return { w: CARD + 28, doc: '<!doctype html>' + d.documentElement.outerHTML, spare: b.spare, say: x.say, good: x.good };
+  };
   const judge = (d, w) => spill(d, kindOf(w), true).map(([t, , e]) => { e.style.outline = '3px solid #ff5c5c'; e.style.outlineOffset = '-3px'; e.dataset.jpBad = 1; return t; });
   /* Бот шаблона: лежит рядом с кодом Bio в «Моих шаблонах». Из чужого файла берутся только понятные поля */
   const FROM = ['name', 'author', 'tags', 'chats', 'msgs', 'likes', 'tokens'], picOk = v => (typeof v === 'string' && /^(https:|data:image\/)/.test(v) ? v : '');
@@ -219,5 +227,5 @@
   /* Показать на холсте начало Bio: выше стоит крупный аватар */
   const look = () => setTimeout(() => { const e = JP.doc && JP.doc.getElementById('jp-bio'); if (e) JP.doc.defaultView.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'instant' }); }, 60);
   JP.on('size', () => 0);
-  JP.area = { sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
+  JP.area = { tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
 })();

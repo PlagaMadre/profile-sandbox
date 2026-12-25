@@ -669,7 +669,7 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     bar.append(h('span', { class: 'grow' }), h('label', { class: 'check' }, c, ' Нажимать сразу на всех экранах'));
   }
   function drawCompare() {
-    const box = $('#compare'), run = ++cmpRun, all = !!UI.cmpAll, H = Math.max(300, box.clientHeight - 108), WW = box.clientWidth - (all ? 58 : 47); box.textContent = ''; box.classList.toggle('all', all); screens = []; foldAt = -1;
+    const box = $('#compare'), run = ++cmpRun, all = !!UI.cmpAll, H = Math.max(300, box.clientHeight - 108), tiny = JP.area && JP.area.tiny(), zk = Math.max(1, Math.min(1.45, H / 520)), WW = box.clientWidth - (all ? 58 : 47) - (tiny ? tiny.w * zk + 22 : 0); box.textContent = ''; box.classList.toggle('all', all); screens = []; foldAt = -1;
     $$('#cmpMode button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.m === 'all') === all));
     /* Высоту делят поровну, а оставшуюся ширину забирает компьютер: пустого места рядом не остаётся */
     let zp = Math.min(.9, H / 844), zt = JP.area ? 0 : Math.min(.8, H / 1180 * 1.12); const DW = JP.area ? 1458 : 1440, zc = Math.max(.34, Math.min(1.1, (WW - 390 * zp - 820 * zt) / DW)), q = Math.max(.55, Math.min(1.4, (WW - DW * zc) / (390 * zp + 820 * zt))); zp *= q; zt *= q;
@@ -685,6 +685,9 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
       };
       win.append(f); box.append(h('div', { class: 'cmp', style: `width:${w * z + 2}px` }, h('h3', {}, `${n}, ${w} px`), res, win));
     });
+    if (!tiny) return; const w = tiny.w, win = h('div', { class: 'win', style: `width:${w * zk}px;height:${H}px` }), f = h('iframe', { sandbox: 'allow-same-origin', title: 'Карточка в ленте', style: `width:${w}px;height:${Math.round(H / zk)}px;transform:scale(${zk})` });
+    f.onload = () => { const d = f.contentDocument; if (!d) return; const i = d.querySelector('.pp-cc-avatar'); if (i && tiny.spare) i.onerror = () => { i.onerror = null; i.src = tiny.spare; }; d.addEventListener('click', e => e.preventDefault()); if (all) { const full = Math.ceil(d.querySelector('.pp-cc-wrapper').getBoundingClientRect().height) + 28; f.style.height = full + 'px'; win.style.height = full * zk + 'px'; } }; f.srcdoc = tiny.doc;
+    win.append(f); box.append(h('div', { class: 'cmp feedcol', style: `width:${w * zk + 2}px` }, h('h3', {}, 'Карточка в ленте'), h('div', {}, tiny.good ? h('p', { class: 'good' }, tiny.say) : h('ul', { class: 'lv-risk' }, h('li', {}, tiny.say))), win));
   }
   $$('#cmpMode button').forEach(b => b.onclick = () => { UI.cmpAll = b.dataset.m === 'all'; JP.save(); drawCompare(); });
   let cmpT; window.addEventListener('resize', () => { if (!cmp.open) return; clearTimeout(cmpT); cmpT = setTimeout(() => cmp.open && drawCompare(), 250); });

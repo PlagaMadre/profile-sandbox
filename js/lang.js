@@ -4,6 +4,7 @@
    Новая подпись: добавьте строку «по-русски => in English». Чего не хватает, видно в JPLang.missing. */
 (function () {
   const DICT = `
+Карточка в ленте => Card in the feed
 Колонки и ряды, в ячейки которых встают блоки. => Columns and rows; blocks go into their cells.
 Вставить ссылку => Paste a link
 ▶ Слушать => ▶ Listen
