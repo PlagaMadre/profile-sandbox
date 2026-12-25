@@ -54,7 +54,8 @@
     });
     const f = document.createDocumentFragment(); f.append(...slot.childNodes); return f;
   }
-  const build = JP.buildCss, MARK = '/* ═══ [visual]', parts = () => { const css = build({ flat: true }), i = css.lastIndexOf(MARK); return i < 0 ? [css, ''] : [css.slice(0, i), css.slice(i)]; };
+  /* Палитра уже вписана в цвета самих тегов. Её правила для профиля (шапка, окна, наведение) в Bio не нужны */
+  const build = JP.buildCss, MARK = '/* ═══ [visual]', parts = () => { const p = JP.S.pal; JP.S.pal = null; let css; try { css = build({ flat: true }); } finally { JP.S.pal = p; } const i = css.lastIndexOf(MARK); return i < 0 ? [css, ''] : [css.slice(0, i), css.slice(i)]; };
   const pack = L => L.map(r => `${r.s} {${r.D.map(d => `${d.p}: ${d.v}${d.imp ? ' !important' : ''}`).join(';')}}`).join('\n');
   /* Пока правят мышкой, эти правки идут отдельным стилем: так холст отзывается сразу. В «Просмотре» на странице стоит ровно тот код, который копируется */
   const editing = () => UI.mode === 'edit';

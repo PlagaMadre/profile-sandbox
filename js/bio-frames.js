@@ -52,7 +52,7 @@
         + `<g transform="translate(150 366)">${L(-14, 0, -96, 1.05)}${L(14, 0, 96, 1.05)}${L(-10, 6, -136, .8)}${L(10, 6, 136, .8)}${R(-20, -2, .8)}${R(20, -2, .8)}${R(0, 4, 1.25)}</g>`; } }
   };
   const enc = s => s.replace(/[%#"()]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase()).replace(/> </g, '><'), memo = {};
-  const art = (k, c) => memo[k + c] || (memo[k + c] = `url('data:image/svg+xml,${enc(`<svg xmlns="http://www.w3.org/2000/svg" id="jpf-${k}-${c.slice(1)}" viewBox="0 0 ${DRAW[k].w} ${DRAW[k].h}" preserveAspectRatio="none">${DRAW[k].d({ c, hi: mix(c, '#ffffff', .45), lo: mix(c, '#000000', .52), dk: mix(c, '#000000', .84) })}</svg>`)}')`);
+  const art = (k, c, m = k + c + (DRAW[k].vary ? DRAW[k].vary() : '')) => memo[m] || (memo[m] = `url('data:image/svg+xml,${enc(`<svg xmlns="http://www.w3.org/2000/svg" id="jpf-${k}-${c.slice(1)}" viewBox="0 0 ${DRAW[k].w} ${DRAW[k].h}" preserveAspectRatio="none">${DRAW[k].d({ c, hi: mix(c, '#ffffff', .45), lo: mix(c, '#000000', .52), dk: mix(c, '#000000', .84) })}</svg>`)}')`);
   /* Картинка чуть заходит под рамку, чтобы по краю окна не светилась щель */
   const fit = ({ w, h, o }) => { const u = w * .008, [l, t, r, b] = [o[0] - u, o[1] - u, o[2] + u, o[3] + u], pc = v => +(v / w * 100).toFixed(2); return { pad: `${pc(t)}% ${pc(w - r)}% ${pc(h - b)}% ${pc(l)}%`, ar: `${Math.round(r - l)}/${Math.round(b - t)}` }; };
   /* f: { k, c } своя нарисованная или { url, w, h, o } по ссылке */

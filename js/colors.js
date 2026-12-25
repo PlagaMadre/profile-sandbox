@@ -26,7 +26,7 @@
     if (/style=|color=/i.test(S.html)) {
       const t = JP.tpl(S.html); let hit = 0;
       t.content.querySelectorAll('[style],[color],[bgcolor],.bio-fan').forEach(e => {
-        if (solid(e)) return; const own = e.classList.contains('bio-fan') && /bio-ink-([0-9a-f]{6})/.exec(e.className); if (own) { const n = fn(F.read('#' + own[1]), 'акцент'); if (n) { e.className = e.className.replace(own[0], 'bio-ink-' + F.hexOf(n).slice(1, 7)); hit = 1; } }
+        if (solid(e)) return; if (e.classList.contains('bio-fan')) e.className = e.className.replace(/bio-(ink|lac|rim)-([0-9a-f]{6})/g, (m, k, x) => { const c = F.read('#' + x), n = fn(c, F.lab(c)[0] < .4 ? 'фон' : 'акцент'); if (!n) return m; hit = 1; return `bio-${k}-${F.hexOf(n).slice(1, 7)}`; });
         const s = e.getAttribute('style'); if (s) { const v = s.replace(DECL, (m, k, q, x) => k + q + each(x, k.toLowerCase(), c => fn(c, KIND(k.toLowerCase())), fn)); if (v !== s) { e.setAttribute('style', v); hit = 1; } }
         ['color', 'bgcolor'].forEach(a => { const v = e.getAttribute(a), c = v && F.read(v), n = c && fn(c, a === 'color' ? 'текст' : 'фон'); if (n) { e.setAttribute(a, F.hexOf(n)); hit = 1; } });
       });

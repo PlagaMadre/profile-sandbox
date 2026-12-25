@@ -290,7 +290,7 @@
     ['gallery', 'Галерея карт', [['row', 'Лента карт', c => reel(c, 'mix')], ['wall', 'Сетка карт', c => wall(c)], ['spread', 'Расклад веером', c => spread(c)], ['closed', 'Закрытые карты', c => flips(c)]], 176, .19],
     ['pics', 'Рамки', [['crest', PICS.fcrest.n, c => pic(c, 'fcrest')], ['tarotp', PICS.ftarot.n, c => pic(c, 'ftarot')], ['lunep', PICS.flune.n, c => pic(c, 'flune')]], 190, .4], ['rings', 'Круги для портрета', list(RING, (c, k) => pic(c, 'r' + k, 220)), 122, .5],
     ['vin', 'Виньетки', list(VIN, vig), 104, .5], ['labels', 'Этикетки', list(LAB, label), 72, .38], ['ribbons', 'Ленты', [['ribbon', 'Лента', c => ribbon(c)], ['crest', 'Лента с солнцем', c => ribbon(c, 'Title', 1)]], 84, .36],
-    ['lines', 'Горизонтальные', list(LINE, rule), 58, .5], ['posts', 'Вертикальные', list(POST, post), 128, .46],
+    ['lines', 'Горизонтальные', list(LINE, rule), 58, .5], ['posts', 'Вертикальные', list(POST, post), 142, .46],
     ['btn', 'Контурные кнопки', list(BTN, line), 58, .36], ['solid', 'Залитые кнопки', list(SOLID, solid), 58, .36], ['pill', 'Светлые капсулы', list(PILL, pill), 58, .36], ['tabs', 'Вкладки', list(TAB, tab), 74, .5],
     ['legend', 'Выпадающие списки', [['pillar', 'Легенда карты', pillar]], 200, .24], ['maps', 'Показатели', [['strip', 'Полоса с запасами', strip], ['chart', 'График', chart]], 76, .32], ['letters', 'Письма', [['letter', 'Письмо с печатью', letter]], 170, .34]
   ];
@@ -313,27 +313,8 @@
     deco: [`<div style="height:46px;background:${A(INK, 260, 60, VIN.sky[1])} center 10px/auto 40px no-repeat;pointer-events:none;"></div>`, `<div style="height:44px;background:${A(INK, 260, 60, VIN.crown[1])} center top/auto 38px no-repeat;pointer-events:none;"></div>`]
   };
 
-  /* ---------- вкладка «Стиль» ---------- */
-  const st = { ink: INK }, one = (go, c, css) => { const x = document.createElement('div'); x.innerHTML = go(c); const w = document.createElement('div'); w.className = `bio-keep bio-fan bio-ink-${c.slice(1)}`; if (css) w.setAttribute('style', css); w.append(...x.childNodes); return JPBio.mini(w.outerHTML); };
-  const F2 = () => JPBioFrames, own = () => { const q = F2().picked(), f = q && q.e.closest('.bio-fan'), c = f && /bio-ink-([0-9a-f]{6})/.exec(f.className); return c ? { f, c: '#' + c[1] } : null; };
-  /* Перекрасить вставленный элемент: цвет узора стоит в рисунках и в тексте одинаково */
-  const paint = v => F2().change(R => { const q = F2().picked(R), f = q && q.e.closest('.bio-fan'), c = f && /bio-ink-([0-9a-f]{6})/.exec(f.className); if (!c) return q && q.e; const re = new RegExp(`(#|%23|-)${c[1]}`, 'gi'); [f, ...f.querySelectorAll('*')].forEach(e => ['style', 'class'].forEach(a => { const s = e.getAttribute(a); if (s) e.setAttribute(a, s.replace(re, `$1${v.slice(1)}`)); })); return q.e; }, 'fanink');
-  const HINT = { icons: 'Каждая встаёт в строку: добавьте несколько подряд, и они лягут рядом.', banners: 'Выделите картинку в Bio, и рамка баннера наденется на неё. Без выделения добавится баннер с заглушкой.', cards: 'Выделите картинку в Bio, и рамка карты наденется на неё. Без выделения добавится карта целиком.', corners: 'Выделите блок в Bio, и уголки встанут по его углам. Без выделения добавится новый блок.', pics: 'Выделите картинку в Bio, и рамка наденется на неё. Без выделения добавится новая картинка в рамке.', rings: 'Выделите картинку в Bio, и круг наденется на неё. Без выделения добавится новый портрет.' };
-  /* Уголки надеваются на выделенный блок. Внутри других элементов набора они не ставятся: там свой рисунок */
-  const target = (R = JP.tpl(JP.S.html).content) => { const q = F2().picked(R), e = q && q.e; if (!e || !/^(div|section|details|blockquote|p|h[1-6]|ul|ol|table)$/.test(e.localName) || e.closest('.bio-hook,.bio-deco') || q.fr) return null; const f = e.closest('.bio-fan'); if (!f) return e; return [f, ...f.querySelectorAll('div')].find(x => /jpc-/.test(JPBio.getCss(x, 'background'))) || null; };
-  const wearCorners = k => { if (!target()) return false; F2().change(R => { const at = F2().picked(R).e, e = target(R), had = JPBio.getCss(e, 'background') || JPBio.getCss(e, 'background-color'); JPBio.setCss(e, 'background', [cornerBg(st.ink, k), ...layers(had).filter(x => !/jpc-/.test(x))].join(',')); return at; }); return true; };
-  const group = () => GROUPS[JP.UI.fan] ? JP.UI.fan : 'frame', open = k => { JP.UI.fan = k; if (JP.UI.left && JP.UI.tab === 'style') { JP.drawPane('style'); document.querySelector('#pane-style').scrollTop = 0; JP.save(); } else JP.tab('style'); };
-  const tree = h => h('div', { class: 'tree-in', role: 'group', 'aria-label': 'Стиль' }, h('div', { class: 'twig' }, h('button', { type: 'button', class: 'twig-t', onclick: () => open('frame') }, h('span', {}, 'Golden Tarot')), Object.entries(GROUPS).map(([k, [t]]) => h('button', { type: 'button', 'data-fan': k, onclick: () => open(k) }, h('span', {}, t)))));
-  const INROW = 'display:inline-block;margin:0 8px 12px;vertical-align:middle;';
   const FK = { crest: 'fcrest', tarotp: 'ftarot', tarot: 'ftarot', lune: 'flune', lunep: 'flune', ...Object.fromEntries(Object.keys(BAN).map(k => [k, k])) };
-  let seen = '', later;
-  const draw = () => {
-    const { h, field } = JP.ui, p = document.querySelector('#pane-style'); if (!p || !JP.doc) return; if (!p.firstChild) p.append(h('div', {}), h('div', { class: 'fan' })); window.JPPresets && JPPresets.side(); const [A, Z] = p.children, sel = own(), now = sel ? sel.c : st.ink;
-    const list = () => { const g0 = group(), key = JPLang.lang + st.ink + g0; if (seen === key) return; seen = key; const c = st.ink; Z.replaceChildren(...GROUPS[g0][1].split(' ').map(x => KIT.find(q => q[0] === x)).map(([g, name, L, tall, z]) => h('section', { class: 'cutgrp', 'data-g': g }, h('h4', {}, name), HINT[g] && h('p', { class: 'hint' }, HINT[g]), h('div', { class: 'biotiles two2', style: `--tall:${tall}px` }, L.map(([k, n, go]) => { const html = one(go, c, g === 'icons' ? INROW : ''), fk = g === 'rings' ? 'r' + k : FK[k], put = () => { const q = fk && F2().picked(); if (q && (q.fr || q.img)) F2().put({ k: fk, c: st.ink }); else if (g !== 'corners' || !wearCorners(k)) JP.area.add(html); }; return JP.pull(JPBioReady.tile(n, html, put, undefined, false, NIGHT, z), () => html); }))))); };
-    if (!A.contains(document.activeElement) || !A.firstChild) A.replaceChildren(h('p', { class: 'hint' }, 'Щёлкните по элементу или перетащите его в Bio. Чтобы вся страница и обычные блоки были в этом стиле, наденьте дизайн «Golden Tarot».'),
-      h('button', { class: 'btn full', type: 'button', onclick: () => JPPresets.show('skin') }, 'Открыть дизайн страницы'),
-      field({ l: sel ? 'Цвет выделенного элемента' : 'Цвет узора', t: 'color', p: 'c', solid: 1 }, { get: () => now, isSet: () => false, reset() {}, set: (x, v) => { if (!/^#[0-9a-f]{6}$/i.test(v)) return; st.ink = v.toLowerCase(); if (own()) paint(st.ink); clearTimeout(later); later = setTimeout(list, 200); } }));
-    list();
-  };
-  window.JPBioFantasy = { GROUPS, group, tree, KIT, INK, DESIGN, NIGHT, page: () => page(INK), one, draw, NAME: 'Golden Tarot' };
+  /* Перо и холсты общие для всех стилей */
+  window.JPPen = { n1, wrap, S, F, C, R, DI, G, L, ST, curl, CU, leaf, dup, ink, A, stretch, NS, both, at, FULL, four, updown, sides, edge, mirror, flip, spin, span, rise, layers };
+  window.JPBioFantasy = { NAME: 'Golden Tarot', KIT, GROUPS, DESIGN, NIGHT, INK, FK, cornerBg, face: NIGHT, set: { ink: INK }, colors: [['ink', 'Цвет узора', 'Цвет выделенного элемента']], ringKey: k => 'r' + k, page: () => page(INK) };
 })();
