@@ -36,6 +36,7 @@
     const { h } = JP.ui, k = cur(); if (!pane.firstChild) pane.append(h('div', { id: 'readyBox' }), h('div', { id: 'partsBox' })); side();
     const A = $('#readyBox'), B = $('#partsBox'); A.hidden = k !== 'whole'; B.hidden = k === 'whole'; B.textContent = ''; if (k === 'whole') return JPShelf.drawReady(A);
     JPShelf.rest(A); if (!JP.doc) return;
+    if (own2) { HOME[k][1].forEach(g => B.append(h('section', { class: 'cutgrp', 'data-g': g }, HOME[k][1].length > 1 && h('h4', {}, P[g].t), P[g].body().filter(Boolean)))); return; }
     HOME[k][1].forEach(g => { const on = OPEN.has(g), s = h('summary', {}, P[g].t); s.onclick = e => { e.preventDefault(); flip(g, !OPEN.has(g)); JP.drawPane('ready'); const n = B.querySelector(`[data-g=${g}] > summary`); if (n) n.focus({ preventScroll: true }); }; B.append(h('details', { class: 'grp', 'data-g': g, open: on }, s, on && h('div', { class: 'grp-in' }, P[g].body().filter(Boolean)))); });
     if (k === 'wins') B.querySelectorAll('[data-g] > .grp-in').forEach(x => x.addEventListener('click', e => { const g = x.parentElement.dataset.g; if (JP.pop !== g && e.target.closest('.tpl')) JP.openWin(g); }, true));
   }

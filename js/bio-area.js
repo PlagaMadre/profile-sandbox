@@ -30,7 +30,7 @@
     return e && nests(e) ? D.flatMap(d => d.p === 'height' ? [{ ...d, p: 'height', v: 'auto' }, { ...d, p: 'min-height' }] : d.p === 'max-height' ? [] : [d]) : D;
   };
   /* То же для подложки, высота которой записана прямо в теге */
-  const stretch = f => { const r = f.children.length === 1 && f.firstElementChild; if (!r || !nests(r)) return f; const v = B.getCss(r, 'height'), m = B.getCss(r, 'max-height'); if (FIXED.test(v)) { B.setCss(r, 'height', ''); B.setCss(r, 'min-height', v); } if (FIXED.test(m)) B.setCss(r, 'max-height', ''); return f; };
+  const stretch = f => { const own = [...f.children].filter(e => !JPBioHook.is(e)), r = own.length === 1 && own[0]; if (!r || !nests(r)) return f; const v = B.getCss(r, 'height'), m = B.getCss(r, 'max-height'); if (FIXED.test(v)) { B.setCss(r, 'height', ''); B.setCss(r, 'min-height', v); } if (FIXED.test(m)) B.setCss(r, 'max-height', ''); return f; };
   let lost = {};
   function rulesOf(css) {
     const out = []; lost = {}; JPCss.parse(css).rules.forEach((r, i) => {
@@ -64,7 +64,7 @@
   const quotes = s => s.replace(/ style="[^"]*"/g, m => m.replace(/&lt;/g, '<').replace(/&gt;/g, '>')).replace(/="([^"]*&quot;[^"]*)"/g, (z, v) => v.includes("'") ? z : `='${v.replace(/&quot;/g, '"')}'`);
   function ready(num) {
     const t = JP.tpl(JP.S.html); if (num) t.content.querySelectorAll('*').forEach((e, i) => e.setAttribute('data-b', i)); const f = stretch(bake(t.innerHTML, parts().join('\n')));
-    f.querySelectorAll('[class]').forEach(e => { [...e.classList].filter(c => /^(jp-\d+|bio-[\w-]+)$/.test(c)).forEach(c => e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); }); return f;
+    f.querySelectorAll('[data-bio-own]').forEach(e => e.removeAttribute('data-bio-own')); f.querySelectorAll('[class]').forEach(e => { [...e.classList].filter(c => /^(jp-\d+|bio-[\w-]+)$/.test(c)).forEach(c => e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); }); return f;
   }
   const code = () => { const d = document.createElement('div'); d.append(ready()); return B.mini(quotes(d.innerHTML)); };
   JP.exportCode = part => part === 'css' ? '' : B.pretty(code()); JP.buildHtml = () => code();
@@ -96,7 +96,7 @@
     const slot = d.getElementById('jp-bio'); if (!slot) return []; const box = slot.getBoundingClientRect(), V = d.defaultView, out = [], done = [], own = e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()), scr = at === 'phone' ? 'На телефоне' : 'На компьютере';
     for (const e of slot.querySelectorAll(all ? '*' : '[data-jps]')) {
       if (out.length > 7) break; if (done.some(x => x.contains(e))) continue; const c = V.getComputedStyle(e), r = e.getBoundingClientRect(); if (!r.width || !r.height || c.visibility === 'hidden' || e.checkVisibility && !e.checkVisibility()) continue;
-      if (/hidden|clip/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 1 && own(e) && c.textOverflow !== 'ellipsis') { out.push([`${scr} текст обрежется: ${e.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)}`, +e.dataset.jps, e]); done.push(e); continue; }
+      if (e.localName !== 'marquee' && /hidden|clip/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 1 && own(e) && c.textOverflow !== 'ellipsis') { out.push([`${scr} текст обрежется: ${e.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)}`, +e.dataset.jps, e]); done.push(e); continue; }
       const over = Math.round(Math.max(r.right - box.right, box.left - r.left)); if (over <= 8 || c.pointerEvents === 'none' || !e.textContent.trim() && e.localName !== 'img') continue;
       let p = e.parentElement, cut = false; while (p && p !== slot) { if (V.getComputedStyle(p).overflowX !== 'visible') { cut = true; break; } p = p.parentElement; } if (cut) continue;
       out.push([`${scr} блок вылезает за рамку, край срежется, px: ${over}`, +e.dataset.jps, e]); done.push(e);
@@ -104,29 +104,37 @@
   }
 
   /* ---------- блоки ---------- */
+  /* Блок надевает дизайн страницы ещё до вставки: щелчком, перетаскиванием и через «Внутрь» он приходит одинаковым */
+  const fit = html => { const root = JP.tpl(JP.S.html).content, look = JPBioSkin.of(root); if (!look || look === 'none') return html; const w = document.createElement('div'); w.innerHTML = B.mini(html); JPBioSkin.dress(w, look, JPBioSkin.count(root)); return w.innerHTML; };
+  /* Выбрана ячейка на карте сетки: блок идёт туда, а не под выделенный */
   function add(html) {
+    const cell = JP.grid.cell, box = cell && JP.grid.current(); if (box && +box.dataset.jps === cell.box) return JP.grid.add(fit(B.mini(html)));
     const sel = JP.sel.length === 1 && JP.sel[0].bio !== undefined ? JP.sel[0].bio : -1; let n = -1;
     JP.change(() => JP.editHtml((all, root) => {
-      const node = JP.tpl(B.mini(html)).content.firstElementChild, one = root.children.length === 1 && root.firstElementChild, box = one && one.localName === 'div' && [...one.children].some(x => B.BLOCK.has(x.localName)) ? one : null; let at = all[sel];
+      const node = JP.tpl(fit(B.mini(html))).content.firstElementChild, own = [...root.children].filter(e => !JPBioHook.is(e)), one = own.length === 1 && own[0], box = one && one.localName === 'div' && [...one.children].some(x => B.BLOCK.has(x.localName)) ? one : null; let at = all[sel];
       while (at && at.parentElement && (/^(p|h[1-6]|summary|blockquote|li|ul|ol|table|tbody|thead|tr|td|th|a|dl)$/.test(at.parentElement.localName) || !B.BLOCK.has(at.localName))) at = at.parentElement;
-      if (at && at !== box) at.after(node); else if (box) box.append(node); else root.append(node); n = [...root.querySelectorAll('*')].indexOf(node);
+      if (at && at !== box) at.after(node); else if (box) { const end = box.lastElementChild; end && end.classList.contains('bio-deco') && end !== box.firstElementChild ? end.before(node) : box.append(node); } else root.append(node); n = [...root.querySelectorAll('*')].indexOf(node);
     })); JP.select({ bio: n }); const e = JP.elOf({ bio: n }); if (e) e.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
+  const EMPTY = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px;';
+  /* Пустая сетка два на два: дальше её меняют на карте, а блоки ставят в ячейки */
+  const newGrid = () => { JP.snap(); JP.hold(() => { add(`<div style="${EMPTY}"></div>`); const n = JP.sel[0].bio; JP.grid.setRows(n, 2); JP.select({ bio: n }); }); JP.emit('state'); };
+  const noGrid = h => { const n = JP.grid.all().length; return [h('p', { class: 'hint' }, 'Колонки и ряды, в ячейки которых встают блоки.'), h('button', { class: 'btn full', type: 'button', onclick: newGrid }, 'Пустая сетка'), n ? h('p', { class: 'hint' }, `В вашем Bio есть сетки: ${n}. Щёлкните по блоку в превью, и его сетка откроется здесь.`) : '']; };
   function adds(h, group) {
-    const file = h('div', { class: 'openbio' }, h('button', { class: 'btn full', onclick: () => JPShelf.pick() }, 'Открыть файл с кодом'), h('p', { class: 'hint' }, 'Подойдут .html, .txt и сохранённая страница бота .mhtml. Файл можно просто перетащить в окно.')), g = group('Добавить блоки', h('p', { class: 'hint' }, 'Новый блок встаёт под выделенным. Его можно перетащить на страницу, в том числе внутрь другого блока.'), JPBioBlocks.map(([t, list]) => [h('h4', {}, t), h('div', { class: 'adds' }, list.map(([id, n, d, html]) => { const b = h('button', { class: 'add', 'data-add': id, onclick: () => add(html) }), i = h('span', { class: 'ico' }); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`; b.append(i, h('span', {}, n)); return JP.pull(b, () => B.mini(html)); }))])); g.classList.add('addgrp'); const box = document.createDocumentFragment(); box.append(file, g); return box;
+    const file = h('div', { class: 'openbio' }, h('button', { class: 'btn full', onclick: () => JPShelf.pick() }, 'Открыть файл с кодом'), h('p', { class: 'hint' }, 'Подойдут .html, .txt и сохранённая страница бота .mhtml. Файл можно просто перетащить в окно.')), g = group('Добавить блоки', h('p', { class: 'hint' }, 'Новый блок встаёт под выделенным. Его можно перетащить на страницу, в том числе внутрь другого блока.'), JPBioBlocks.map(([t, list]) => [h('h4', {}, t), h('div', { class: 'adds' }, list.map(([id, n, d, html]) => { const b = h('button', { class: 'add', 'data-add': id, onclick: () => add(html) }), i = h('span', { class: 'ico' }); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`; b.append(i, h('span', {}, n)); return JP.pull(b, () => B.mini(html)); }))])); g.classList.add('addgrp'); const box = document.createDocumentFragment(); box.append(file, group('Сетка', JP.area.slot = h('div', { class: 'gridslot' })), JPBioHook.panel(h, group), g); return box;
   }
 
   /* Меню «Добавить внутрь», «Внутри блока» и правая кнопка берут блоки из общего списка: здесь в нём только те, что живут в тегах без CSS */
   const swap = () => {
     if (swap.done) return; swap.done = true; const S = JPBanner.BLOCKS, mine = Object.fromEntries(JPBioBlocks.flatMap(x => x[1]).map(x => [x[0], x])); Object.keys(S).forEach(k => delete S[k]); Object.values(mine).forEach(([id, n, d, html]) => { S[id] = [n, html, '']; });
-    JPBanner.html = k => (mine[k] ? B.mini(mine[k][3]) : ''); JP.emptyTheme = () => null; JP.addBlock = (k, d) => { if (d) JP.sel = [d]; add(mine[k][3]); }; JP.putBlock = make => add(make()); JPShapes.KEYS.length = 0; JPSite.PARTS.length = 0;
+    JPBanner.html = k => (mine[k] ? fit(B.mini(mine[k][3])) : ''); JP.emptyTheme = () => null; JP.addBlock = (k, d) => { if (d) JP.sel = [d]; add(mine[k][3]); }; JP.putBlock = make => add(make()); JPShapes.KEYS.length = 0; JPSite.PARTS.length = 0;
     const icon = JPIcon.block; JPIcon.block = k => (mine[k] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${mine[k][2]}"/></svg>` : icon(k));
   };
   JP.on('doc', swap);
   const NAMES = { h1: 'Заголовок', h2: 'Заголовок', h3: 'Заголовок', h4: 'Заголовок', h5: 'Заголовок', h6: 'Заголовок', details: 'Раскрывашка', summary: 'Шапка раскрывашки', ol: 'Список', blockquote: 'Цитата', hr: 'Линия', table: 'Таблица', tr: 'Строка', td: 'Ячейка', th: 'Ячейка', strong: 'Выделенный текст', em: 'Курсив', i: 'Курсив' };
   const name = JP.blockName; JP.blockName = e => {
     if (NAMES[e.localName]) return NAMES[e.localName]; if (!/^(div|span|section|article)$/.test(e.localName)) return name(e);
-    if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) return 'Текст'; if (!e.children.length) return 'Украшение'; const d = B.getCss(e, 'display'); return /grid/.test(d) ? 'Сетка' : /flex/.test(d) ? 'Ряд' : 'Блок';
+    if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) return 'Текст'; if (!e.children.length) return /background|border|box-shadow|clip-path/.test(e.getAttribute('style') || '') ? 'Украшение' : 'Пустой блок'; const d = B.getCss(e, 'display'); return /grid/.test(d) ? 'Сетка' : /flex/.test(d) ? 'Ряд' : 'Блок';
   };
   $('#cmpTitle').textContent = 'Bio на разных экранах'; const rail = $('#rail [data-tab=demo]'); if (rail) rail.lastChild.data = 'Бот';
 
@@ -211,5 +219,5 @@
   /* Показать на холсте начало Bio: выше стоит крупный аватар */
   const look = () => setTimeout(() => { const e = JP.doc && JP.doc.getElementById('jp-bio'); if (e) JP.doc.defaultView.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'instant' }); }, 60);
   JP.on('size', () => 0);
-  JP.area = { sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, look, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
+  JP.area = { sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
 })();

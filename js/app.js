@@ -237,6 +237,12 @@
   };
   /* Служебные отметки в превью: принудительное наведение, раскрытое содержимое, открытое окно сайта */
   const FORCE = ['hover', 'active', 'focus', 'focus-visible', 'focus-within', 'target'];
+  /* Из блока всё удалили, и он сжался в ничто: в «Правке» ему даётся место с подписью, чтобы его можно было найти и выделить. В код это не попадает */
+  const hollow = (d, edit) => {
+    d.querySelectorAll('[data-jp-void]').forEach(e => e.removeAttribute('data-jp-void')); if (!edit) return; const V = d.defaultView;
+    const L = [...d.querySelectorAll('#jp-bio [data-jps]')].filter(e => { if (e.children.length || !/^(div|section|article|aside|p|h[1-6]|details|summary|blockquote|li|ul|ol|a|figure|td)$/.test(e.localName) || e.textContent.trim()) return false; const r = e.getBoundingClientRect(); if (r.width > 8 && r.height > 8) return false; const c = V.getComputedStyle(e); return c.display !== 'none' && c.backgroundImage === 'none' && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) && !parseFloat(c.borderTopWidth) && !parseFloat(c.borderLeftWidth) && !parseFloat(c.borderBottomWidth) && !(e.parentElement.closest('details:not([open])') && !r.width && !r.height); });
+    L.forEach(e => e.setAttribute('data-jp-void', JPLang.t('Пустой блок')));
+  };
   JP.mark = () => {
     const d = JP.doc; if (!d) return; const edit = JP.UI.mode === 'edit', els = edit ? JP.els() : [];
     FORCE.forEach(s => d.querySelectorAll('.jp-' + s).forEach(e => e.classList.remove('jp-' + s)));
@@ -244,7 +250,7 @@
     /* Теги, спрятанные до наведения: в «Правке» одна карточка показана раскрытой */
     if (edit && !JP.state && JP.looks && JP.looks.now('tags')) { const c = els[0] && els[0].closest('.pp-cc-wrapper') || d.querySelector('.pp-cc-wrapper'); if (c) c.classList.add('jp-hover'); }
     const shown = !edit ? '' : Object.entries(JP.S.visual.base).filter(([, o]) => o['--jp-open']).map(([s, o]) => { const [k, , h] = o['--jp-open'].split(' '); return JPFx.REVEAL[k] ? `${full(s)}:not(.jp-play) {${Object.entries(JPFx.REVEAL[k][2](h)).map(([p, v]) => `${p}: ${v} !important`).join(';')}}` : ''; }).join('\n');
-    d.getElementById('jp-force').textContent = shown;
+    d.getElementById('jp-force').textContent = shown + '\n[data-jp-void]{display:block!important;box-sizing:border-box!important;min-width:90px!important;min-height:38px!important;outline:1px dashed #c98a5a!important;outline-offset:-1px}[data-jp-void]::before{content:attr(data-jp-void);display:block;padding:10px 12px;font:500 12px/18px system-ui,sans-serif;color:#d9a27a;text-align:left;letter-spacing:0;text-transform:none}';
     d.querySelectorAll('[data-jp-pop]').forEach(p => { p.hidden = JP.pop !== p.dataset.jpPop; }); JPLive.menu(d);
     /* в «Правке» один тег выбран: его вид и черту после него можно оформить */
     const tg = d.querySelector('[data-jp-own]'); if (edit && JP.pop === 'filter') { if (!tg && !d.querySelector('.pp-fl-tag-selected')) { const t = d.querySelectorAll('.pp-fl-tag-button')[2]; if (t) { t.dataset.jpOwn = 1; JPLive.pickTag(t); } } } else if (tg) { delete tg.dataset.jpOwn; if (tg.dataset.selected === 'true') JPLive.pickTag(tg); }
@@ -252,8 +258,9 @@
     if (edit) {
       /* закрытый спойлер или список раскрыт, пока выбрано что-то внутри */
       els.forEach(e => { const f = e.closest('.bio-flip-back'); if (f) f.closest('.bio-flip').classList.add('jp-hover'); });
-      d.querySelectorAll('details[data-jps]:not(.bio-shot)').forEach(t => { const ask = t.matches('.hc-ask') && t.closest('.hc-fact'), zone = ask || (t.matches('.bio-reveal-key,.bio-room-dir') ? t.parentElement : t), list = t.matches('.pf-folder') && t.nextElementSibling, want = els.some(e => zone.contains(e) || list && list.contains(e)); if (want && !t.open) { t.open = true; t.dataset.jpTmp = 1; } else if (!want && t.dataset.jpTmp) { t.open = !ask && !!t.getAttribute('name') && ![...d.querySelectorAll('details[open]')].some(x => x !== t && x.getAttribute('name') === t.getAttribute('name')); delete t.dataset.jpTmp; } }); if (els.length) JPLive.show(d, els[0]); }
+      d.querySelectorAll('details[data-jps]:not(.bio-shot)').forEach(t => { const ask = t.matches('.hc-ask') && t.closest('.hc-fact'), zone = ask || (t.matches('.bio-reveal-key,.bio-room-dir') ? t.parentElement : t), list = t.matches('.pf-folder') && t.nextElementSibling, want = els.some(e => JP.area ? t.contains(e) && e !== t && !(e.closest('summary') && e.closest('summary').parentElement === t) : zone.contains(e) || list && list.contains(e)); if (want && !t.open) { t.open = true; t.dataset.jpTmp = 1; } else if (!want && t.dataset.jpTmp && !JP.area) { t.open = !ask && !!t.getAttribute('name') && ![...d.querySelectorAll('details[open]')].some(x => x !== t && x.getAttribute('name') === t.getAttribute('name')); delete t.dataset.jpTmp; } }); if (els.length) JPLive.show(d, els[0]); }
     else d.querySelectorAll('[data-jp-tmp]').forEach(t => { t.open = false; delete t.dataset.jpTmp; });
+    hollow(d, edit);
   };
   /* Окна сайта: что открыто в режиме «Правка» */
   JP.pop = ''; JP.WINDOWS = [['notif', 'Уведомления', '.pp-top-bar-notifications-popover'], ['menu', 'Меню пользователя', '.pp-top-bar-app-menu-list'], ['options', 'Меню Options', '.pp-uc-options-menu-list'], ['sort', 'Список сортировки', '.react-select__menu'], ['filter', 'Фильтр по тегам', '.chakra-modal__content'], ['tip', 'Подсказка Follow', '.pp-uc-follow-tooltip'], ['guest', 'Кнопки для гостя', '.pp-top-bar-auth-buttons'], ['empty', 'Профиль без ботов', '.pp-cc-list-empty']];

@@ -23,7 +23,12 @@
 
   /* ---------- зажатое колёсико: лента сама ползёт туда, куда отвели мышь, и тем быстрее, чем дальше. Отпустили — встала.
      Сначала двигается приближенный холст, потом листается страница внутри. Координаты экранные: они одни и те же над холстом и над страницей в «Просмотре» ---------- */
-  let mid = null; const DEAD = 10, spot = document.createElement('div'); spot.className = 'midspot'; spot.hidden = true; spot.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="2.5"/><path d="M16 4l4 5h-8zM16 28l4-5h-8zM4 16l5-4v8zM28 16l-5-4v8z"/></svg>'; document.body.append(spot);
+  let mid = null; const DEAD = 10;
+  /* Значком становится сам курсор: точка и тонкие стрелки, а в пути остаётся только стрелка туда, куда едет страница. Тёмный контур держит его видимым на любом фоне */
+  const ARROW = { u: 'M12 9l4-4 4 4', d: 'M12 23l4 4 4-4', l: 'M9 12l-4 4 4 4', r: 'M23 12l4 4-4 4' };
+  const curs = Object.fromEntries(['udlr', 'u', 'd', 'l', 'r'].map(k => { const p = [...k].map(c => ARROW[c]).join(''), g = (c, w, q) => `<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="${q}" fill="${c}"/>`; return [k, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${g('#161616', 3.6, 3)}${g('#f4f4f2', 1.6, 1.8)}</svg>`)}") 16 16,all-scroll`]; }));
+  /* У страницы в превью свой документ и свои курсоры, поэтому правило ставится и туда, на время прокрутки */
+  const veil = []; const look = k => { if (mid.look === k) return; mid.look = k; if (!veil.length) [document, JP.doc].forEach(d => { if (!d || !d.head) return; const t = d.createElement('style'); d.head.append(t); veil.push(t); }); veil.forEach(t => { t.textContent = `*,*::before,*::after{cursor:${curs[k]}!important}`; }); };
   const shift = (el, p, all, see, d) => { const to = el[p] + d, ok = Math.max(0, Math.min(el[all] - el[see], to)); el[p] = ok; return to - ok; };
   /* Точек в секунду от сдвига мыши: у самой отметки медленно, дальше заметно быстрее */
   const pace = q => { const a = Math.abs(q) - DEAD; return a <= 0 ? 0 : Math.sign(q) * Math.min(6000, a * 5 + a * a * .06); };
@@ -32,14 +37,13 @@
     if (dx || dy) { const x = JP.bare ? dx : shift(stage, 'scrollLeft', 'scrollWidth', 'clientWidth', dx), y = JP.bare ? dy : shift(stage, 'scrollTop', 'scrollHeight', 'clientHeight', dy), k = scale(); if ((x || y) && JP.doc) JP.doc.defaultView.scrollBy({ left: x / k, top: y / k, behavior: 'instant' }); }
     mid.raf = requestAnimationFrame(creep);
   };
-  const midMove = e => { if (!mid) return; if (!(e.buttons & 4)) return midEnd(); e.preventDefault(); mid.dx = e.screenX - mid.x; mid.dy = e.screenY - mid.y; };
-  const midEnd = () => { if (!mid) return; cancelAnimationFrame(mid.raf); mid = null; spot.hidden = true; body.classList.remove('creep'); };
-  const midStart = (e, inner) => {
-    midEnd(); const r = frame.getBoundingClientRect(), k = scale(), x = inner ? r.left + e.clientX * k : e.clientX, y = inner ? r.top + e.clientY * k : e.clientY;
-    mid = { x: e.screenX, y: e.screenY, dx: 0, dy: 0, rx: 0, ry: 0, t: performance.now() }; spot.style.left = x + 'px'; spot.style.top = y + 'px'; spot.hidden = false; body.classList.add('creep'); mid.raf = requestAnimationFrame(creep);
+  const midMove = e => { if (!mid) return; if (!(e.buttons & 4)) return midEnd(); e.preventDefault(); mid.dx = e.screenX - mid.x; mid.dy = e.screenY - mid.y; const ax = Math.abs(mid.dx), ay = Math.abs(mid.dy); look(Math.max(ax, ay) <= DEAD ? 'udlr' : ay >= ax ? (mid.dy < 0 ? 'u' : 'd') : mid.dx < 0 ? 'l' : 'r'); };
+  const midEnd = () => { if (!mid) return; cancelAnimationFrame(mid.raf); mid = null; veil.splice(0).forEach(t => t.remove()); };
+  const midStart = e => {
+    midEnd(); mid = { x: e.screenX, y: e.screenY, dx: 0, dy: 0, rx: 0, ry: 0, t: performance.now() }; look('udlr'); mid.raf = requestAnimationFrame(creep);
   };
   /* Без preventDefault браузер включает свою прокрутку, а щелчок колёсиком по ссылке открывает вкладку */
-  const middle = (d, on) => { d.addEventListener('mousedown', e => { if (e.button !== 1 || !on(e)) return; e.preventDefault(); midStart(e, d !== document); }, true); d.addEventListener('mousemove', midMove, true); d.addEventListener('mouseup', e => { if (e.button === 1) midEnd(); }, true); d.addEventListener('auxclick', e => { if (e.button === 1 && on(e)) e.preventDefault(); }, true); };
+  const middle = (d, on) => { d.addEventListener('mousedown', e => { if (e.button !== 1 || !on(e)) return; e.preventDefault(); midStart(e); }, true); d.addEventListener('mousemove', midMove, true); d.addEventListener('mouseup', e => { if (e.button === 1) midEnd(); }, true); d.addEventListener('auxclick', e => { if (e.button === 1 && on(e)) e.preventDefault(); }, true); };
   middle(document, e => stage.contains(e.target) && !modal()); addEventListener('blur', () => { if (!document.hasFocus()) midEnd(); });
 
   /* ---------- скрытый интерфейс: профиль во всё окно, как у посетителя ---------- */

@@ -173,15 +173,21 @@
   let last = '';
   function paint() {
     requestAnimationFrame(paint); if (UI.mode !== 'edit' || !JP.doc || !JP.doc.defaultView) return;
-    const els = JP.els(), R = els.map(els.length === 1 && !JP.pseudo ? frameOf : rect), hv = hover && JP.elOf(hover), gl = gridView(els).concat(gapView(els)), gh = gapHandles(), sig = JSON.stringify([gh, R, hv && rect(hv), guides, k, JP.sel, JP.pop, gl, JP.more, els.length === 1 && els[0].className, JP.S.html.length, els.length === 1 && [JP.corners(els[0]).x, JP.corners(els[0]).y], drag && drag.kind, drag && drag.i, drag && drag.c, drag && drag.all]);
+    const els = JP.els(), R = els.map(els.length === 1 && !JP.pseudo ? frameOf : rect), hv = hover && JP.elOf(hover), gl = gridView(els).concat(gapView(els)), gh = gapHandles(), sig = JSON.stringify([gh, R, hv && rect(hv), guides, k, JP.sel, JP.pop, gl, JP.more, els.length === 1 && els[0].className, els.length === 1 && els[0].closest('details') && els[0].closest('details').open, els.length === 1 && window.JPBioSound && (JPBioSound.of(els[0]) || {}).paused, JP.S.html.length, els.length === 1 && [JP.corners(els[0]).x, JP.corners(els[0]).y], drag && drag.kind, drag && drag.i, drag && drag.c, drag && drag.all]);
     if (sig === last) return; last = sig;
     ov.querySelectorAll('.box,.guide').forEach(e => e.remove());
     gl.forEach(g => put(g));
-    if (hv && !els.includes(hv)) ov.append(mk('', rect(hv)));
+    if (hv && !els.includes(hv)) { const r = rect(hv), b = mk('hov', r), n = document.createElement('span'); n.className = 'hovname'; n.textContent = JP.nameOf(hover); if (r.t * k < 20) b.classList.add('in'); b.append(n); ov.append(b); }
     R.forEach((r, i) => {
       if (!r.w && !r.h) return; const b = mk('sel', r), n = document.createElement('span'); if (r.a) b.style.transform = `rotate(${r.a}deg)`; n.className = 'tagname'; n.textContent = `${JP.nameOf(JP.sel[i])}${JP.pseudo} · ${Math.round(r.w)}×${Math.round(r.h)}`; const flat = r.a ? mk('tagbox', rect(els[i])) : b, u = r.a ? rect(els[i]) : r; if (R.length < 2) flat.append(n); else if (!i) { /* у группы одна подпись, иначе они закрывают друг друга и ручки */ const g = { l: Math.min(...R.map(q => q.l)), t: Math.min(...R.map(q => q.t)) }, w = Math.max(...R.map(q => q.r)) - g.l, m = mk('tagbox', { ...g, w, h: Math.max(...R.map(q => q.b)) - g.t }); n.textContent = 'Выделено: ' + R.length; if (g.t * k < 22) m.classList.add('in'); m.append(n); ov.append(m); } if (u.t * k < 22) flat.classList.add('in'); if (u.l * k > ov.clientWidth - 260 && u.r * k > 260) { n.style.left = 'auto'; n.style.right = '-2px'; }
       const op = R.length === 1 && !JP.popOf(els[0]) && JP.opens(els[0]), tab = R.length === 1 && els[0].closest('[data-jp-tab][aria-selected=false]');
       const more = R.length === 1 && els[0].closest('[data-jp-more]'); if (more) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = JP.more ? 'Свернуть теги' : 'Показать все'; c.onpointerdown = e => { e.stopPropagation(); JP.allTags(!JP.more); last = ''; }; n.append(c); }
+      const chip = (t, title, go) => { const c = document.createElement('button'); c.className = 'chip'; c.textContent = t; c.title = title; c.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); go(c); last = ''; }; n.append(c); };
+      if (R.length === 1 && !drag && JP.sel[0].bio !== undefined) {
+        if (els[0].parentElement && els[0].parentElement.closest('[data-jps]')) { const c = document.createElement('button'); c.className = 'chip up'; c.textContent = '↑'; c.title = 'Выделить блок, в котором он лежит'; c.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); JP.selectParent(); last = ''; }; n.prepend(c); }
+        const fold = JP.area && (els[0].localName === 'details' ? els[0] : els[0].closest('summary') && els[0].closest('summary').parentElement); if (fold && fold.localName === 'details') chip(fold.open ? 'Свернуть' : 'Раскрыть', 'Только здесь, в коде ничего не меняется', () => { fold.open = !fold.open; delete fold.dataset.jpTmp; });
+      }
+      if (R.length === 1 && !drag && window.JPBioSound) { const a = JPBioSound.of(els[0]); if (a) chip(JPBioSound.empty(a) ? 'Вставить ссылку' : a.paused ? '▶ Слушать' : '❚❚ Пауза', '', () => JPBioSound.flip(a)); }
       const plus = R.length === 1 && !JP.pseudo && !drag && JP.sel[0].bio !== undefined && JPInside.chip(els[0]); if (plus) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = plus[0]; c.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); plus[1](c); }; n.append(c); }
       if (op || tab) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = tab ? 'Показать вкладку' : JP.pop === op ? 'Закрыть окно' : 'Открыть окно'; c.onpointerdown = e => { e.stopPropagation(); if (tab) { JP.siteTab(tab); JP.emit('select'); } else if (JP.pop === op) { JP.pop = ''; JP.mark(); last = ''; } else JP.openWin(op); }; n.append(c); }
       if (R.length === 1 && !JP.pseudo) {
@@ -237,15 +243,31 @@
   /* Кнопку продержали ради копирования класса: отпускание уже ничего не выделяет */
   JP.heldOn = () => { if (drag && !drag.on) drag.was = null; };
   const pt = e => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
-  const hit = (x, y) => { const e = JP.doc.elementFromPoint(x, y); return e && e.localName !== 'html' && e.localName !== 'body' ? JP.descOf(e) : null; };
+  /* Тонкая линия в пару точек: попасть в неё мышью трудно, поэтому хватает щелчка рядом */
+  const slim = (e, x, y) => { let best = null; for (const c of e.children) { if (c.dataset.jps === undefined) continue; const r = c.getBoundingClientRect(), lo = Math.min(r.width, r.height); if (lo > 8 || Math.max(r.width, r.height) < 12) continue; const q = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (q < 6 / k && (!best || q < best.q)) best = { q, c }; } return best && best.c; };
+  const hit = (x, y) => { let e = JP.doc.elementFromPoint(x, y); if (e && JP.area) e = slim(e, x, y) || e; return e && e.localName !== 'html' && e.localName !== 'body' ? JP.descOf(e) : null; };
 
+  /* Bio бота: классов нет, поэтому уровни считаем по дереву. Подложка целиком берётся щелчком по её краю,
+     обёртки вокруг одного блока пропускаются: на вид это тот же блок */
+  const alone = e => { const c = e.children.length === 1 && e.firstElementChild; if (!c || /^(details|summary|a)$/.test(e.localName) || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) return false; const a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); return Math.abs(a.width - b.width) < 3 && Math.abs(a.height - b.height) < 3; };
+  function levels(el) {
+    const top = JP.doc.getElementById('jp-bio'), one = top.children.length === 1 && top.firstElementChild, base = one && one.children.length > 1 ? one : top, L = []; if (el === base) return [el];
+    for (let e = el; e && e !== base && e !== top; e = e.parentElement) if (e.dataset.jps !== undefined && (e === el || !alone(e))) L.unshift(e); return L;
+  }
   const pick = (d, deep) => {
+    if (JP.area && d && d.bio !== undefined && !deep) {
+      const L = levels(JP.elOf(d)), desc = e => ({ bio: +e.dataset.jps }), cur = JP.sel.length === 1 && JP.els()[0], i = L.indexOf(cur); if (i >= 0) return { d: desc(L[i]), next: L[i + 1] && desc(L[i + 1]) };
+      const in1 = cur && L.find(e => cur !== e && cur.contains(e)); if (in1) return { d: desc(in1) };
+      return { d: desc(cur && L.find(e => e.parentElement === cur.parentElement) || L[0]) };
+    }
     const el = JP.elOf(d), ban = d && d.bio !== undefined && el.closest('.bio-banner'); if (!ban || deep || el === ban) return { d };
     const ch = []; for (let e = el; e && e !== ban; e = e.parentElement) if (e.dataset.jps) ch.unshift(e); const desc = e => ({ bio: +e.dataset.jps }), cur = JP.els()[0], i = ch.indexOf(cur);
     if (i >= 0) return { d: desc(ch[i]), next: ch[i + 1] && desc(ch[i + 1]) };
     return { d: desc(ch.find(e => cur && cur !== ban && e.parentElement === cur.parentElement) || ch[0]) };
   };
 
+  /* Что выделит щелчок: это же обводится, пока мышь просто едет */
+  const aim = (raw, e) => { if (!raw || !JP.elOf(raw)) return raw; const { d, next } = pick(raw, e.ctrlKey || e.metaKey), cur = JP.sel.length === 1 && JP.sel[0]; return cur && same(cur, d) && next || d; };
   /* Что под указателем: для меню по правой кнопке */
   JP.at = e => { const [x, y] = pt(e), raw = hit(x, y); return { x, y, raw, d: raw && pick(raw, e.ctrlKey || e.metaKey).d }; }; JP.peek = d => { hover = d; };
 
@@ -370,7 +392,7 @@
   window.addEventListener('keydown', alt); window.addEventListener('keyup', alt);
   const onMove = e => {
     if (!JP.doc) return; const [x, y] = pt(e);
-    if (!drag) { hover = UI.mode === 'edit' ? hit(x, y) : null; return; } lastMove = e; setAlt(!!e.altKey);
+    if (!drag) { hover = UI.mode === 'edit' ? aim(hit(x, y), e) : null; return; } lastMove = e; setAlt(!!e.altKey);
     if (drag.kind === 'gap') { const q = drag.ax === 'x' ? x - drag.x : y - drag.y; if (!drag.on) { if (Math.abs(q) * k < 3) return; hover = null; drag.on = true; JP.snap(); } const v = JP.spaceStop(drag.v0 + q, e.altKey, k); if (v !== drag.v) { drag.v = v; drag.A.set(v); JP.refresh(); JP.emit('space', drag); } return; }
     let dx = x - drag.x, dy = y - drag.y; if (!drag.on) { if (Math.hypot(dx, dy) * k < 4) return; hover = null; begin(); }
     guides = [];
@@ -497,7 +519,7 @@
   }
   const outdoors = (x, y) => { const f = rect(JP.doc.getElementById('jp-bio').closest('.pp-uc-about-me') || JP.doc.getElementById('jp-bio')); return x < f.l || x > f.r || y < f.t || y > f.b; };
   function pullDrop(make, t) {
-    const away = t.free && outdoors(t.x, t.y); JP.snap(); const html = make(); JP.hold(() => {
+    const away = t.free && outdoors(t.x, t.y); JP.snap(); const html = JP.area ? JP.area.fit(make()) : make(); JP.hold(() => {
       if (!JP.S.theme) { JP.S.theme = JP.emptyTheme(); } JP.grid.cell = null; JP.grid.open = null; let n;
       JP.editHtml((all, root) => {
         const v = JP.tpl(html).content.firstElementChild, ban = t.free && [...root.children].find(e => e.matches('.bio-banner')); v.classList.remove('bio-half'); if (!v.classList.length) v.removeAttribute('class');
@@ -562,7 +584,7 @@
   ov.addEventListener('dblclick', e => {
     if (Date.now() - tapped < 700) return;
     const [x, y] = pt(e), d = hit(x, y), el = JP.elOf(d); if (!el) return;
-    if (d.site && JP.opens(el) && !JP.popOf(el)) { JP.openWin(JP.opens(el)); return; } if (!JP.isText(el)) { if (d.site) JP.toast('Этот текст подставляет сайт, его можно только оформить'); return; }
+    if (d.site && JP.opens(el) && !JP.popOf(el)) { JP.openWin(JP.opens(el)); return; } if (!JP.isText(el)) { if (JP.area) JP.select(d); if (d.site) JP.toast('Этот текст подставляет сайт, его можно только оформить'); return; }
     JP.editText(d);
   });
 
@@ -635,7 +657,7 @@
       /* Остаёмся в том же контейнере: выбранное не трогаем, а если удалили его само, выбираем родителя */
       const was = JP.sel.filter(d => d.bio !== undefined).map(d => d.bio), into = JP.grid.open;
       JP.editHtml((all, root) => {
-        const hold = boxes.map(n => all[n]), gone = nums.map(n => all[n]), lives = e => e && !gone.some(g => g.contains(e)), kept = was.map(n => all[n]).filter(lives), dad = gone.map(e => e.parentElement).find(lives), keep = kept.length ? kept : dad && !dad.matches('.bio-banner') ? [dad] : [], inside = into !== null && lives(all[into]) ? all[into] : null, own = gone.flatMap(e => [e, ...e.querySelectorAll('[class*="jp-"]')]).flatMap(e => [...e.classList]).filter(c => /^jp-\d+$/.test(c));
+        const hold = boxes.map(n => all[n]), gone = nums.map(n => all[n]), lives = e => e && !gone.some(g => g.contains(e)), kept = was.map(n => all[n]).filter(lives), dad = gone.map(e => e.parentElement).find(lives), near = gone.length === 1 && JP.area && (gone[0].nextElementSibling || gone[0].previousElementSibling), keep = kept.length ? kept : dad && dad.dataset && all.includes(dad) && !dad.matches('.bio-banner') ? [dad] : near ? [near] : [], inside = into !== null && lives(all[into]) ? all[into] : null, own = gone.flatMap(e => [e, ...e.querySelectorAll('[class*="jp-"]')]).flatMap(e => [...e.classList]).filter(c => /^jp-\d+$/.test(c));
         gone.forEach(e => e.remove()); const now = [...root.querySelectorAll('*')]; left = hold.map(e => now.indexOf(e)).filter(n => n >= 0); stay = keep.map(e => now.indexOf(e)).filter(n => n >= 0); selfSet = !kept.length && stay.length > 0; open = kept.length ? (inside ? now.indexOf(inside) : null) : stay[0] ?? null;
         /* вместе с блоком уходят и его правки */
         own.filter(c => !root.querySelector('.' + c)).forEach(c => Object.values(JP.S.visual).forEach(m => Object.keys(m).forEach(k => { if (new RegExp(`\\.${c}(?![\\w-])`).test(k)) delete m[k]; })));
