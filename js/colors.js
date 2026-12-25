@@ -8,7 +8,7 @@
   /* Цвета внутри рисунков фона записаны как %23rrggbb. Узоры стиля и дизайна меняются вместе со страницей */
   const DRAWN = /%23([0-9a-f]{6})(?=%2[27])/gi, each = (v, p, fn, raw) => {
     if (window.JPArea !== 'bio' || !/data:image\/svg/.test(v)) return F.each(v, p, fn); const kept = [];
-    const rest = F.each(v.replace(/url\((['"])data:image\/svg[^)]*\)/g, u => { kept.push(/jpw-|jpf-(carved|bloom|arch|oval)-/.test(u) ? u : u.replace(DRAWN, (m, hex) => { const c = F.read('#' + hex), n = raw(c, F.lab(c)[0] < .4 ? 'фон' : 'акцент'); return n ? '%23' + F.hexOf(n).slice(1, 7) : m; })); return `url(jp-svg-${kept.length - 1})`; }), p, fn);
+    const rest = F.each(v.replace(/url\((['"])data:image\/svg[^)]*\)/g, u => { kept.push(/jpw-|jpf-(carved|bloom|arch|oval)-/.test(u) ? u : u.replace(DRAWN, (m, hex) => { const c = F.read('#' + hex), n = raw(c, 'рисунок'); return n ? '%23' + F.hexOf(n).slice(1, 7) : m; })); return `url(jp-svg-${kept.length - 1})`; }), p, fn);
     return rest.replace(/url\(jp-svg-(\d+)\)/g, (m, q) => kept[+q]);
   };
   /* Вещи со своим материалом не перекрашиваются: пергамент, телефон, монитор, ноутбук, кассета */
@@ -26,7 +26,7 @@
     if (/style=|color=/i.test(S.html)) {
       const t = JP.tpl(S.html); let hit = 0;
       t.content.querySelectorAll('[style],[color],[bgcolor],[class*="bio-ink-"]').forEach(e => {
-        if (solid(e)) return; if (/bio-ink-/.test(e.className)) e.className = e.className.replace(/bio-(ink|lac|rim|ex)-([0-9a-f]{6}(?:-[0-9a-f]{6})*)/g, (m, k, L) => `bio-${k}-` + L.split('-').map(x => { const c = F.read('#' + x), n = fn(c, F.lab(c)[0] < .4 ? 'фон' : 'акцент'); if (!n) return x; hit = 1; return F.hexOf(n).slice(1, 7); }).join('-'));
+        if (solid(e)) return; if (/bio-ink-/.test(e.className)) e.className = e.className.replace(/bio-(ink|lac|rim|ex)-([0-9a-f]{6}(?:-[0-9a-f]{6})*)/g, (m, k, L) => `bio-${k}-` + L.split('-').map(x => { const c = F.read('#' + x), n = fn(c, 'рисунок'); if (!n) return x; hit = 1; return F.hexOf(n).slice(1, 7); }).join('-'));
         const s = e.getAttribute('style'); if (s) { const v = s.replace(DECL, (m, k, q, x) => k + q + each(x, k.toLowerCase(), c => fn(c, KIND(k.toLowerCase())), fn)); if (v !== s) { e.setAttribute('style', v); hit = 1; } }
         ['color', 'bgcolor'].forEach(a => { const v = e.getAttribute(a), c = v && F.read(v), n = c && fn(c, a === 'color' ? 'текст' : 'фон'); if (n) { e.setAttribute(a, F.hexOf(n)); hit = 1; } });
       });
@@ -50,9 +50,15 @@
      Каждому прежнему цвету достаётся свой новый, поэтому к исходным можно вернуться. */
   const chroma = l => Math.hypot(l[1], l[2]), hue = l => Math.atan2(l[2], l[1]) * 180 / Math.PI, apart = (a, b) => Math.abs((a - b + 540) % 360 - 180);
   const restore = S => { const inv = S.pal && S.pal.inv; S.pal = null; if (inv && Object.keys(inv).length) walk(S, c => { const o = inv[F.hexOf(c)]; return o ? { ...F.read(o), a: c.a } : null; }); };
+  /* Фон самой страницы Bio: нижний непрозрачный слой у блока, в котором лежит больше всего. По нему видно, светлая она или тёмная */
+  const ground = S => {
+    if (window.JPArea !== 'bio') return null; let best = null, len = 0;
+    JP.tpl(S.html).content.querySelectorAll('[style*="background"]').forEach(e => { const n = e.innerHTML.length; if (n <= len || n < S.html.length / 2) return; let last = null; e.getAttribute('style').replace(DECL, (m, p, q, x) => { if (/^background(-color)?$/i.test(p)) each(x, p, c => { if (c.a > .8) last = c; return null; }, () => null); return m; }); if (last) { best = last; len = n; } });
+    return best && F.lab(best)[0];
+  };
   function repaint(S, k, c) {
     restore(S); if (!c) return; const all = gather(S).map(g => ({ ...g, l: F.lab(F.read(g.hex)) })), mid = kind => { const L = all.filter(g => g.kinds[kind] && chroma(g.l) < .12).map(g => [g.l[0], g.kinds[kind]]).sort((a, b) => a[0] - b[0]), sum = L.reduce((s, x) => s + x[1], 0); let at = 0; for (const [l, n] of L) { at += n; if (at >= sum / 2) return l; } return null; };
-    let from = mid('фон'), to = mid('текст'); if (S.theme && F.read(S.theme.bg)) from = F.lab(F.read(S.theme.bg))[0]; if (from === null) from = .2; if (to === null || Math.abs(to - from) < .25) to = from < .55 ? .94 : .2;
+    let from = mid('фон'), to = mid('текст'); if (S.theme && F.read(S.theme.bg)) from = F.lab(F.read(S.theme.bg))[0]; const own = ground(S); if (own !== null) from = own; if (from === null) from = .2; if (to === null || Math.abs(to - from) < .25) to = from < .55 ? .94 : .2;
     const R = Object.fromEntries(Object.entries(c).map(([q, v]) => [q, F.lab(F.read(v))])), stops = [[0, R.bg], [.1, R.panel], [.32, R.line], [1, R.text]];
     const axis = t => { if (t <= 0) return R.bg; if (t >= 1) return R.text; const i = stops.findIndex(s => s[0] >= t), [a, A] = stops[i - 1], [b, B] = stops[i], q = (t - a) / (b - a); return A.map((v, n) => v + (B[n] - v) * q); };
     const loud = (l, t) => chroma(l) > (window.JPArea === 'bio' ? .07 : .075) && (Math.abs(t) > .3 || chroma(l) > .13), place = l => (l[0] - from) / (to - from), hot = all.filter(g => loud(g.l, place(g.l))).sort((a, b) => b.n * chroma(b.l) - a.n * chroma(a.l)), main = hot[0] && hot[0].l, other = main && (hot.find(g => apart(hue(g.l), hue(main)) > 45) || {}).l;
@@ -61,7 +67,7 @@
       if (kind === 'плёнка') { if (chroma(l) < .015) return used[key] = col; const b = main && apart(hue(l), hue(main)) > 45 ? R.accent2 : R.accent, q = chroma(l) / Math.max(.02, chroma(b)); n = [l[0], b[1] * q, b[2] * q]; }
       else if (main && loud(l, t)) { const two = apart(hue(l), hue(main)) > 45, base = two ? R.accent2 : R.accent, src = two && other || main, q = Math.max(.35, Math.min(1.15, chroma(l) / Math.max(.02, chroma(src)))); n = [Math.max(.12, Math.min(.98, base[0] + (l[0] - src[0]) * .5)), base[1] * q, base[2] * q]; if (kind === 'текст' && Math.abs(n[0] - R.bg[0]) < .3 && Math.abs(l[0] - from) > .3) n[0] = R.bg[0] + (dark ? .42 : -.42);
         /* Кнопка, на которой лежал обычный текст, остаётся под обычный текст */
-        if (/фон|акцент/.test(kind) && Math.abs(l[0] - from) < Math.abs(l[0] - to) && Math.abs(n[0] - R.text[0]) < .42) n[0] = R.text[0] + (dark ? -.42 : .42); }
+        if (/фон|акцент|рисунок/.test(kind) && Math.abs(l[0] - from) < Math.abs(l[0] - to) && Math.abs(n[0] - R.text[0]) < .42) n[0] = R.text[0] + (dark ? -.42 : .42); }
       else if (kind === 'тень' && l[0] < .35) return used[key] = col; else n = axis(t);
       let o = F.unlab(n), hx = F.hexOf(o); for (let i = 1; inv[hx] && inv[hx] !== hex && i < 40; i++) { const d = (i + 1 >> 1) * (i % 2 ? 1 : -1), ch = 'bgr'[i % 3]; const z = { ...o, [ch]: Math.max(0, Math.min(255, Math.round(o[ch]) + d)) }; hx = F.hexOf(z); if (!inv[hx]) o = z; } inv[hx] = hex; return used[key] = F.read(hx); };
     walk(S, (col, kind) => { if (!col.a) return null; return { ...fit(F.hexOf(col), col, kind), a: col.a }; }); S.pal = { k, c: { ...c }, inv };

@@ -122,6 +122,7 @@
 Меню на дощечках => Menu on plates
 Эма с числами => Ema with numbers
 Оценки данго => Dango ratings
+Нить с журавликами => Crane string
 Шкалы из бамбука => Bamboo bars
 Письма и стихи => Letters and poems
 Почтовая открытка => Postcard
@@ -1175,6 +1176,7 @@ CSS этого элемента => CSS of this element
 Заливка => Fill
 Рамка и углы => Border and corners
 Пустая сетка => Empty grid
+рисунок => drawing
 плёнка => tint
 Какая сетка => Which grid
 Изменить у всех => Change for all
