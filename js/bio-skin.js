@@ -101,5 +101,5 @@
   const make = k => { const t = B.parse(LAY[k][2]()); wear(t, 'none'); const x = document.createElement('div'); x.append(t); return B.mini(x.innerHTML); };
   /* Сколько частей каждой роли уже есть на странице: новый блок продолжает чередование цветов */
   const count = R => { const n = {}; R.querySelectorAll('[class*="bio-r-"]').forEach(e => { const r = roleOf(e); n[r] = (n[r] || 0) + 1; }); return n; };
-  window.JPBioSkin = { count, LAY, SKIN, make, wear, dress, of };
+  window.JPBioSkin = { PAD, css: (k, r) => Object.entries([].concat(SKIN[k][1][r])[0]).map(([p, v]) => `${p}:${v};`).join('').replace(/"/g, '&quot;'), count, LAY, SKIN, make, wear, dress, of };
 })();

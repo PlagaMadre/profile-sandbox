@@ -21,7 +21,7 @@
     win: ['Окно', BOX + 'border:3px solid #30302b;background:#ffd37a;font:700 15px/1.3 Lexend;color:#30302b;'],
     cute: ['Hypercute', BOX + 'border-radius:24px;background:#ffd9e8;font:17px/1.3 Jua;color:#8a3f77;'],
     punk: ['Anime-punk', BOX + "background:#d8ff2a;font:italic 900 19px/1.1 'Roboto Condensed';color:#15151b;"],
-    fantasy: ['Elegant fantasy', BOX + 'border:1px solid #f3d9a4;background:#17151b;font:600 17px/1.3 Cinzel;color:#f3d9a4;']
+    fantasy: ['Golden Tarot', BOX + 'border:1px solid #f3d9a4;background:#17151b;font:600 17px/1.3 Cinzel;color:#f3d9a4;']
   };
   const flatCss = s => { const e = document.createElement('p'); e.setAttribute('style', s || ''); return e.style.cssText; }, plateOf = one => (one ? Object.keys(PLATE).find(k => flatCss(PLATE[k][1]) === flatCss(one.getAttribute('style'))) || '' : 'none');
   /* Сколько знаков фразы влезет: остальное занимают её тег и начало скрытой вставки */

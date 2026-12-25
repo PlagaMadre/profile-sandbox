@@ -99,6 +99,6 @@
         stripe + row(link('LINK 1', PK) + link('LINK 2', AC) + link('LINK 3', CY), 12, 'margin:30px 0 0;')) + tape('THE END', AC, INK));
   }
 
-  const PAGES = { pjan: ['Janitor 2.0', 'Обложка, анкета, сцены лентой, история, переписка, альбом', jan], pwin: ['Окно', 'Окна программы: персонаж, заметки, каналы, сцены, плеер', win], pcute: ['Hypercute', 'Портрет с лепестками, капли-сцены, брелок, переписка', cute], ppunk: ['Anime-punk', 'Заставка, карточка бойца, раунды, сцены, дуэль', punk] }, made = {};
+  const PAGES = { pjan: ['Janitor 2.0', 'Обложка, анкета, сцены лентой, история, переписка, альбом', jan], pwin: ['Окно', 'Окна программы: персонаж, заметки, каналы, сцены, плеер', win], pcute: ['Hypercute', 'Портрет с лепестками, капли-сцены, брелок, переписка', cute], ppunk: ['Anime-punk', 'Заставка, карточка бойца, раунды, сцены, дуэль', punk], pfantasy: ['Golden Tarot', 'Карты таро: портрет, анкета, баннеры, три закрытые карты, легенда мира, письмо', () => root('fantasy', JPBioSkin.css('fantasy', 'page') + `padding:${JPBioSkin.PAD};`, JPBioFantasy.page())] }, made = {};
   window.JPBioPages = { PAGES, make: k => made[k] || (made[k] = JPBio.mini(PAGES[k][2]())) };
 })();
