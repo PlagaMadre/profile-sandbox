@@ -245,7 +245,7 @@
   const pt = e => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
   /* Тонкая линия в пару точек: попасть в неё мышью трудно, поэтому хватает щелчка рядом */
   const slim = (e, x, y) => { let best = null; for (const c of e.children) { if (c.dataset.jps === undefined) continue; const r = c.getBoundingClientRect(), lo = Math.min(r.width, r.height); if (lo > 8 || Math.max(r.width, r.height) < 12) continue; const q = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (q < 6 / k && (!best || q < best.q)) best = { q, c }; } return best && best.c; };
-  const hit = (x, y) => { let e = JP.doc.elementFromPoint(x, y); if (e && JP.area) e = slim(e, x, y) || e; return e && e.localName !== 'html' && e.localName !== 'body' ? JP.descOf(e) : null; };
+  const hit = (x, y) => { let e = JP.doc.elementFromPoint(x, y); if (e && JP.area) e = slim(e, x, y) || e; if (e && JP.lift) e = JP.lift(e); return e && e.localName !== 'html' && e.localName !== 'body' ? JP.descOf(e) : null; };
 
   /* Bio бота: классов нет, поэтому уровни считаем по дереву. Подложка целиком берётся щелчком по её краю,
      обёртки вокруг одного блока пропускаются: на вид это тот же блок */
@@ -573,10 +573,10 @@
   JP.isText = el => el && el.closest('[data-jps]') && el.textContent.trim() && [...el.children].every(c => /^(b|i|u|s|em|strong|span|br|small|mark|a|font|code|sup|sub)$/.test(c.localName));
   JP.editText = d => {
     const el = JP.elOf(d); if (!el) return;
-    JP.select(d); el.contentEditable = 'true'; ov.classList.add('off'); frame.focus(); el.focus();
+    const X = JP.fxText, fx = X && X.has(el) && X.read(el); JP.select(d); if (fx) X.strip(el); el.contentEditable = 'true'; ov.classList.add('off'); frame.focus(); el.focus();
     const g = JP.doc.getSelection(); g.selectAllChildren(el); let done = false;
     const fin = keep => { if (done) return; done = true; ov.classList.toggle('off', UI.mode !== 'edit'); el.removeEventListener('blur', ok); el.removeEventListener('keydown', key); el.removeAttribute('contenteditable');
-      const c = el.cloneNode(true); c.querySelectorAll('[data-jps]').forEach(n => n.removeAttribute('data-jps')); if (JP.tidy) JP.tidy(c); const h = c.innerHTML;
+      const c = el.cloneNode(true); c.querySelectorAll('[data-jps]').forEach(n => n.removeAttribute('data-jps')); if (JP.tidy) JP.tidy(c); if (fx && c.textContent.trim()) X.put(c, fx); const h = c.innerHTML;
       if (keep) JP.change(() => JP.editHtml(all => { all[d.bio].innerHTML = h; })); else { JP.doc.getElementById('jp-bio').innerHTML = JP.bioHtml(); } JP.emit('select'); };
     const ok = () => fin(true), key = v => { if (v.key === 'Escape') { v.preventDefault(); fin(false); ov.focus(); } if (v.key === 'Enter' && !v.shiftKey) { v.preventDefault(); fin(true); ov.focus(); } };
     el.addEventListener('blur', ok); el.addEventListener('keydown', key);

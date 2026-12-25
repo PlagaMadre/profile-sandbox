@@ -242,7 +242,7 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     if (key === layKey && layDoc === JP.doc && layRows.length && layRows[0][1].isConnected) { layRows.forEach(([d, r]) => { const on = JP.sel.some(s => s.bio === d.bio && s.site === d.site); if (r.classList.contains('sel') !== on) { r.classList.toggle('sel', on); r.firstElementChild.classList.toggle('sel', on); if (on && JP.sel.length === 1 && !p.matches(':hover')) r.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } }); return; }
     layKey = key; layDoc = JP.doc; layRows = [];
     const t = JP.tpl(JP.S.html), all = new Map([...t.content.querySelectorAll('*')].map((e, i) => [e, i])), live = JP.doc ? new Map([...JP.doc.querySelectorAll('[data-jps]')].map(e => [+e.dataset.jps, e])) : new Map(); p.textContent = '';
-    const walk = (n, k) => { if (n.localName === 'br') return []; const own = [...n.childNodes].filter(c => c.nodeType === 3).map(c => c.data).join(' ').trim().replace(/\s+/g, ' ').slice(0, 30), nm = JP.blockName(n); return [layRow({ bio: all.get(n) }, own ? `${nm} «${own}»` : nm, k, live.get(all.get(n))), ...[...n.children].flatMap(c => walk(c, Math.min(k + 1, 9)))]; };
+    const walk = (n, k) => { if (n.localName === 'br') return []; const fx = JP.fxText && [...n.children].some(c => c.matches('.bio-tx')), own = (fx ? [n.textContent] : [...n.childNodes].filter(c => c.nodeType === 3).map(c => c.data)).join(' ').trim().replace(/\s+/g, ' ').slice(0, 30), nm = JP.blockName(n); return [layRow({ bio: all.get(n) }, own ? `${nm} «${own}»` : nm, k, live.get(all.get(n))), ...(fx ? [] : [...n.children].flatMap(c => walk(c, Math.min(k + 1, 9))))]; };
     const hid = [...new Set(Object.values(JP.S.visual).flatMap(v => Object.entries(v).filter(([, d]) => d.display === 'none').map(([s]) => s)))];
     const nameOf = s => { const own = JPSite.NAMES[s.slice(1)]; if (own) return own; try { const e = JP.doc.querySelector(s), d = e && JP.descOf(e); return d ? JP.nameOf(d) : s; } catch (x) { return s; } };
     /* Строка «Скрыто» есть всегда и одной высоты, поэтому список под ней не сдвигается */
@@ -441,10 +441,10 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
   /* Ветка: все, во что вложен элемент, он сам и то, что лежит прямо в нём */
   const whoIs = (e, own) => { if (e.id !== 'jp-bio' && e.closest('[data-jps]')) return e.dataset.jps === undefined || e.localName === 'br' ? null : { bio: +e.dataset.jps }; const c = JP.partClass(e); return c && (JPSite.NAMES[c] || own) ? { site: '.' + c, i: [...JP.doc.querySelectorAll('.' + c)].indexOf(e) } : null; };
   const upFrom = el => { const out = []; for (let e = el; e && e.localName !== 'body'; e = e.parentElement) { const x = whoIs(e, e === el); if (x) out.unshift(x); } return out; };
-  const kidsOf = el => /^(svg|picture)$/.test(el.localName) ? [] : [...el.children].flatMap(e => { const x = whoIs(e); return x ? [[x, e]] : kidsOf(e); });
+  const kidsOf = el => /^(svg|picture)$/.test(el.localName) || JP.fxText && [...el.children].some(c => c.matches('.bio-tx')) ? [] : [...el.children].flatMap(e => { const x = whoIs(e); return x ? [[x, e]] : kidsOf(e); });
   let brAt = {};
   function branch(chain, el) {
-    const label = (x, e) => { const nm = JP.nameOf(x), own = x.bio !== undefined ? [...e.childNodes].filter(c => c.nodeType === 3).map(c => c.data).join(' ').trim().replace(/\s+/g, ' ').slice(0, 24) : ''; return own ? `${nm} «${own}»` : nm; };
+    const label = (x, e) => { const nm = JP.nameOf(x), own = x.bio !== undefined ? [...e.childNodes].filter(c => c.nodeType === 3 || c.nodeType === 1 && c.matches('.bio-tx')).map(c => c.textContent).join(' ').trim().replace(/\s+/g, ' ').slice(0, 24) : ''; return own ? `${nm} «${own}»` : nm; };
     const row = (x, k, txt, cls, more) => { const e = JP.elOf(x), b = pickBtn(x, txt, 0); b.style.paddingLeft = 8 + Math.min(k, 14) * 7 + 'px'; b.title = txt; if (cls === 'now') b.setAttribute('aria-current', 'true'); b.onpointerenter = () => JP.peek(x); b.onpointerleave = () => JP.peek(null); b.addEventListener('click', () => JP.peek(null)); return h('div', { class: `lr ${cls}${cls === 'now' ? ' sel' : ''}${e && JP.isOff(e) ? ' off' : ''}` }, b, more && h('span', { class: 'deep', 'aria-hidden': 'true' }, more)); };
     /* Одинаковые соседи (карточки, теги сайта) — одной строкой */
     const once = e => { const seen = new Map(); kidsOf(e).forEach(([x, q]) => { const key = x.site || 'b' + x.bio, s = seen.get(key); if (s) { s.n++; if (q === el) s.e = q; } else seen.set(key, { x, e: q, n: 1, key }); }); return [...seen.values()]; };
@@ -504,6 +504,7 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     const con = [], setA = (n, a) => v => { JP.change(() => JP.editHtml(all => { v ? all[n].setAttribute(a, v) : all[n].removeAttribute(a); }), 'at' + n + a); }, fieldOf = (id, l, v, go) => { const t = h('input', { type: 'text', id, placeholder: 'https://…', value: v }); typed(t, () => go(t.value.trim())); return h('div', { class: 'field tall' }, h('label', { for: id }, l), t); };
     if (JP.isText(el)) { const t = h('textarea', { id: 'txt', 'aria-label': 'Текст' }); t.value = el.textContent.replace(/[ \t]*\n\s*/g, ' ').trim(); if (!el.children.length) { t.oninput = () => JP.change(() => JP.editHtml(all => { all[d.bio].textContent = t.value; }), 'tx' + d.bio); con.push(t); } else con.push(h('p', { class: 'hint' }, 'Внутри есть оформление: правьте текст двойным щелчком в превью.')); }
     if (el.localName === 'img') { const v = el.getAttribute('src') || ''; con.push(fieldOf('isrc', 'Ссылка на картинку', v.startsWith('data:') ? '' : v, setA(d.bio, 'src'))); }
+    if (JP.area) con.push(...JP.area.shortcuts(h, el));
     const a = el.closest('a[data-jps]'); if (a) con.push(fieldOf('ahref', 'Куда ведёт ссылка', a.getAttribute('href') || '', setA(+a.dataset.jps, 'href')));
     con.push(...JPBots.settings(el), ...JPBlocks.settings(el));
     return con;

@@ -2,6 +2,7 @@
    раскрывашки details, ленты со scroll-snap, бегущие строки marquee и движение из стилей самого сайта (JPBioMove).
    Тексты нейтральные, цвета задаются здесь же и меняются в «Цвета в коде». */
 (function () {
+  if (window.JPArea !== 'bio') return;
   const INK = '#ece8f2', SOFT = '#b9b0c9', ACC = '#c9a2ff', CARD = '#ffffff0f', LINE = '#ffffff2b', F = 'Lexend,sans-serif', T = 'Fraunces,serif';
   const ph = (w, h) => `https://placehold.co/${w}x${h}/2a2140/8d7bb5?text=Image`, pic = (w, h, css = '') => `<img src="${ph(w, h)}" style="display:block;width:100%;${css}">`, bg = (w, h, at = 'center/cover') => `url('${ph(w, h)}') ${at}`;
   const t = `font:400 16px/1.6 ${F};color:${INK}`, box = `border:1px solid ${LINE};border-radius:12px;background:${CARD}`, LINK = 'https://janitorai.com';
@@ -15,6 +16,7 @@
   const story = s => `<div style="flex:none;width:72px;scroll-snap-align:start;text-align:center;">${face(72)}<div style="margin:6px 0 0;font:400 13px/1.3 ${F};color:${INK};">${s}</div></div>`;
   /* Вкладки вокруг картинки. Наложения через position сайт вырезает, поэтому лист нулевой высоты сдвигается на середину через transform.
      Высоты заданы числом: сдвиг считается от ряда кнопки */
+  const FR = JPBioFrames.LAY, FRAME = { k: 'carved', c: JPBioFrames.DRAW.carved.c };
   const HI = 84, GAP = 6, SIDE = 14, ring = n => { const r = Math.ceil(n / 2), all = r * HI + (r - 1) * GAP; return `<div style="container-type:inline-size;display:grid;grid-template-columns:${SIDE}% minmax(0,1fr) ${SIDE}%;grid-template-rows:repeat(${r},${HI}px);gap:${GAP}px;margin:0 0 14px;"><div class="bio-r-pic" style="grid-area:1/2/${r + 1};display:grid;box-sizing:border-box;overflow:hidden;"><div style="background:${bg(900, 600)};"></div></div>${Array.from({ length: n }, (_, i) => { const row = i >> 1, right = i % 2; return `<details name="ring"${i ? '' : ' open'} style="grid-area:${row + 1}/${right ? 3 : 1};min-width:0;"><summary class="bio-r-card" style="display:grid;place-items:center;box-sizing:border-box;height:${HI}px;list-style:none;cursor:pointer;${box};font:600 20px/1 ${F};color:${INK};">${i + 1}</summary><div style="height:0;"><div style="display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:calc(${100 - 2 * SIDE}cqi - ${2 * GAP}px);height:${all}px;padding:14px;transform:translate(calc(${right ? `-${100 - 2 * SIDE}cqi + ${GAP}px` : `${SIDE}cqi + ${GAP}px`}),-${HI + row * (HI + GAP)}px);pointer-events:none;"><div class="bio-r-screen" style="box-sizing:border-box;width:100%;max-height:100%;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8888 transparent;padding:14px 16px;border:1px solid #8886;border-radius:10px;background:#161020;font:400 15px/1.55 ${F};color:${INK};text-align:center;pointer-events:auto;"><p class="bio-r-sub" style="margin:0 0 6px;font:600 20px/1.25 ${T};color:${ACC};">Title ${i + 1}</p><p style="margin:0;">Your text</p></div></div><div class="bio-r-bar" style="width:40%;height:4px;margin:0 auto;border-radius:4px;background:${ACC};transform:translateY(-${all + 14}px);pointer-events:none;"></div></div></details>`; }).join('')}</div>`; };
   const B = [
     ['Основа', [
@@ -35,6 +37,9 @@
       ['cap', 'Подпись поверх', 'M3 4h18v16H3zM6 16h12', `<div class="bio-r-pic" style="display:grid;margin:0 0 14px;border-radius:12px;overflow:hidden;"><div style="grid-area:1/1;">${pic(800, 500)}</div><div style="grid-area:1/1;align-self:end;padding:48px 18px 16px;background:linear-gradient(transparent,#0d0816e6);"><p class="bio-r-capt" style="margin:0;font:600 22px/1.25 ${T};color:#fff;">Caption over the picture</p></div></div>`],
       ['round', 'Круглый портрет', 'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a3 3 0 100 6 3 3 0 000-6M6.5 18c1-3 10-3 11 0', face(190, 'margin:0 auto 14px;')],
       ['row', 'Ряд картинок', 'M3 6h5v12H3zM10 6h4v12h-4zM16 6h5v12h-5z', `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;">${[1, 2, 3].map(() => `<div class="bio-r-pic" style="display:grid;overflow:hidden;box-sizing:border-box;">${pic(400, 520)}</div>`).join('')}</div>`],
+      ['framed', 'В рамке', 'M3 3h18v18H3zM7 7h10v10H7zM3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4', FR.one[1](FRAME)],
+      ['framepair', 'Две в рамках', 'M2 5h9v14H2zM4.5 8h4v8h-4zM13 5h9v14h-9zM15.5 8h4v8h-4z', FR.pair[1](FRAME)],
+      ['frametext', 'Рамка и текст', 'M2 4h11v16H2zM5 7h5v10H5zM16 8h6M16 12h6M16 16h4', FR.text[1](FRAME)],
       ['strip', 'Лента картинок', 'M2 6h7v12H2zM11 6h7v12h-7zM21 6v12', snap(10, [1, 2, 3, 4].map(() => `<div class="bio-r-pic" style="display:grid;overflow:hidden;box-sizing:border-box;flex:0 0 46%;scroll-snap-align:start;">${pic(480, 620)}</div>`).join(''))]
     ]],
     ['О персонаже', [
@@ -67,5 +72,5 @@
   ];
   /* На панели: пять групп, ровные ряды по три. Первыми стоят самые нужные */
   const ALL = Object.fromEntries(B.flatMap(x => x[1]).map(x => [x[0], x])), pick = (t, ids) => [t, ids.split(' ').map(k => ALL[k])];
-  window.JPBioBlocks = [pick('Основа', 'wrap title text line link quote'), pick('Картинки', 'img cap side row round strip'), pick('Сведения', 'chips facts cols chat who warn'), pick('Живое', 'spoil tabs ring shine pages scroll veil'), pick('Медиа', 'video post stories song audio more'), ['Техника', JPBioTech]];
+  window.JPBioBlocks = [pick('Основа', 'wrap title text line link quote'), pick('Картинки', 'img cap side row round strip framed framepair frametext'), pick('Сведения', 'chips facts cols chat who warn'), pick('Живое', 'spoil tabs ring shine pages scroll veil'), pick('Медиа', 'video post stories song audio more'), ['Техника', JPBioTech]];
 })();

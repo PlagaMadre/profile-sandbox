@@ -71,13 +71,13 @@
   JPNow.code = x => x; JPNow.undo = x => x;
   /* Код поправили руками: теперь он и есть исходник, все стили уже в тегах */
   const blankAll = S => { S.css = ''; S.visual = JP.blank().visual; S.theme = null; S.fix = {}; S.pal = S.head = null; S.keyframes = {}; };
-  JP.applyDoc = (was, now) => { if (was === now) return true; const S = JP.S, html = B.flat(now); blankAll(S); JP.sel = []; S.html = html; return true; };
+  JP.applyDoc = (was, now) => { if (was === now) return true; const S = JP.S, html = JPBioText.adopt(B.flat(now)); blankAll(S); JP.sel = []; S.html = html; return true; };
   const read = JP.readCode; JP.readCode = text => {
     text = text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, ''); const fence = /^\s*```[\w-]*\n([\s\S]*?)\n```\s*$/.exec(text); if (fence) text = fence[1];
     if (!/<[a-z][\w-]*[\s>/]/i.test(text) && /&lt;(div|p|span|center|img|details|h[1-6])\b/i.test(text)) { const t = document.createElement('textarea'); t.innerHTML = text; text = t.value; }
     /* Целая страница из редактора кода: нужны её стили и содержимое, а заголовок и служебные теги нет */
     if (/<(!doctype|html|body)[\s>]/i.test(text)) { const d = new DOMParser().parseFromString(text, 'text/html'), st = [...d.querySelectorAll('style')]; st.forEach(x => x.remove()); text = st.map(x => x.outerHTML).join('\n') + d.body.innerHTML; }
-    if (/<style[\s>]/i.test(text)) { const S = read(text); S.html = B.mini(S.html); return S; } const S = JP.blank(); S.html = B.load(text); return S; };
+    if (/<style[\s>]/i.test(text)) { const S = read(text); S.html = B.mini(S.html); return S; } const S = JP.blank(); S.html = JPBioText.adopt(B.load(text)); return S; };
   JP.tidy = c => c.querySelectorAll('a[target]').forEach(a => { a.removeAttribute('target'); a.removeAttribute('rel'); });
 
   /* ---------- проверка ---------- */
@@ -227,5 +227,7 @@
   /* Показать на холсте начало Bio: выше стоит крупный аватар */
   const look = () => setTimeout(() => { const e = JP.doc && JP.doc.getElementById('jp-bio'); if (e) JP.doc.defaultView.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'instant' }); }, 60);
   JP.on('size', () => 0);
-  JP.area = { tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
+  /* Из «Свойств» выделенного: к рамке картинки и к эффектам текста */
+  const shortcuts = (h, el) => { const go = (t, k) => h('button', { class: 'btn full', type: 'button', onclick: () => JPPresets.show(k) }, t); return [el.localName === 'img' && go('Рамка картинки', 'framed'), JPBioText.isText(el) && !el.closest('.bio-hook') && go('Эффекты текста', 'letters')].filter(Boolean); };
+  JP.area = { shortcuts, tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
 })();
