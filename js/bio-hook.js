@@ -14,7 +14,9 @@
   const seen = box => { const c = box.cloneNode(true); c.querySelectorAll('*').forEach(e => { if (/none/.test(JPBio.getCss(e, 'display'))) e.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); };
   const parts = R => { const L = [...R.children], fill = L.find(dull) || null, one = L.find(e => e.classList.contains('bio-hook') && !dull(e)) || (fill && fill.previousElementSibling) || null; return { fill, one }; };
   const edit = f => { JP.change(S => { const t = JP.tpl(S.html), n = t.content.querySelectorAll('*').length; f(t.content); const add = t.content.querySelectorAll('*').length - n; if (add) JP.sel = []; S.html = t.innerHTML; }); JP.emit('state'); };
-  const setText = s => edit(R => { let { one, fill } = parts(R); if (!s) { if (one && one.classList.contains('bio-hook')) one.remove(); if (fill) fill.remove(); return; } if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', 'text-align:center;'); R.prepend(one); } one.textContent = s; if (!fill) one.after(filler()); });
+  /* Начало готовых Bio: фраза, которую заменят своей, и скрытая вставка */
+  const start = s => { const one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', 'text-align:center;margin:0 0 14px;'); one.textContent = s; return one.outerHTML + filler().outerHTML; };
+  const setText = s => edit(R => { let { one, fill } = parts(R); if (!s) { if (one && one.classList.contains('bio-hook')) one.remove(); if (fill) fill.remove(); return; } if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', 'text-align:center;margin:0 0 14px;'); R.prepend(one); } one.textContent = s; if (!fill) one.after(filler()); });
   const filler = () => { const f = document.createElement('span'); f.className = 'bio-hook'; f.setAttribute('style', 'display:none;'); f.textContent = FILL; return f; };
   const shut = on => edit(R => { const { fill } = parts(R); if (!on) return fill && fill.remove(); if (!fill && R.firstElementChild) R.firstElementChild.after(filler()); });
   const boxOf = (h, node, tall) => { const s = h('span', { class: 'hookbox' }); s.attachShadow({ mode: 'open' }).innerHTML = `<style>*{max-width:100%}p{margin:0 0 6px}h1,h2,h3,h4,h5,h6{margin:0;font-size:inherit;font-weight:inherit}</style><div inert style="box-sizing:border-box;height:150px;overflow:hidden;padding:10px;background:#1f1a2b;color:#d7cfef;font:400 ${tall ? 13 : 11.2}px/1.45 Lexend,sans-serif;text-align:center;overflow-wrap:anywhere;"></div>`; s.shadowRoot.lastChild.append(node); return s; };
@@ -32,5 +34,5 @@
     const g = group('Текст в превью бота', h('p', { class: 'hint' }, 'Карточка бота берёт самое начало Bio: первые 222 знака кода вместе с оформлением. Картинки сайт пропускает, места они не занимают.'), cmp, say, h('div', { class: 'field tall' }, h('label', { for: 'hookText' }, 'Фраза для превью'), inp), h('div', { class: 'hookbtns' }, hide)); live = { box: g, cmp, say, inp, hide }; g.addEventListener('toggle', fill); setTimeout(fill); return g;
   }
   let wait = 0; const soon = () => { clearTimeout(wait); wait = setTimeout(fill, 150); }; ['state', 'change', 'select', 'redraw'].forEach(k => JP.on(k, soon));
-  window.JPBioHook = { is, cut, view, seen, panel, LIMIT };
+  window.JPBioHook = { is, cut, view, seen, panel, start, LIMIT };
 })();

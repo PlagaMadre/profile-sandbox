@@ -18,7 +18,7 @@
   /* Страницы под профили: готовый дизайн целиком */
   const G = JPBioPages, PG = Object.fromEntries(Object.entries(G.PAGES).map(([k, [n, about]]) => [k, { 0: n, 1: about, get 2() { return G.make(k); } }])), EVERY = { ...ALL, ...PG }, each = f => Object.fromEntries(Object.entries(EVERY).map(([k, x]) => [k, f(x, k)]));
   /* Полка шаблонов общая: она спрашивает список у JPProfiles */
-  Object.assign(JPProfiles, { LIST: each(x => ({ name: x[0] })), ABOUT: each(x => x[1]), THUMB: each((x, k) => plan(PLAN[k] ? k : 'cover')), FLAT: k => !!PLAN[k], GROUPS: [['Страницы под профили', Object.keys(PG)], ['Раскладки', Object.keys(ALL)]], make: k => Object.assign(JP.blank(), { html: EVERY[k][2] }) });
+  Object.assign(JPProfiles, { LIST: each(x => ({ name: x[0] })), ABOUT: each(x => x[1]), THUMB: each((x, k) => plan(PLAN[k] ? k : 'cover')), FLAT: k => !!PLAN[k], GROUPS: [['Страницы под профили', Object.keys(PG)], ['Раскладки', Object.keys(ALL)]], make: k => Object.assign(JP.blank(), { html: JPBioHook.start('One short line about the character.') + EVERY[k][2] }) });
 
   /* ---------- подложка: оформляет самый внешний блок ---------- */
   const NONE = ['background', 'background-color', 'border', 'outline', 'outline-offset', 'box-shadow', 'border-radius', 'padding', 'animation'], pad = 'clamp(16px,4.5vw,30px)';
