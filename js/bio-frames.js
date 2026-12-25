@@ -22,12 +22,12 @@
     carved: { n: 'Резная', w: 300, h: 430, o: [58, 72, 242, 358], c: '#8d939b', d: o => {
       const { c, hi, lo, dk } = o, { M, D, defs, up, L, R, pearl } = kit(o);
       const arm = up('M4 6C14-12 34-18 47-7C54 1 48 12 39 9C33 6 36-1 41 1', 5) + up('M47-7C58-17 74-12 80 0C83 9 74 14 71 7', 3.6) + L(24, -9, -18, .62) + L(60, -11, 24, .52) + L(80, 2, 96, .5) + pearl(56, 6, 3);
-      const corner = `<g id="k">${arm}</g><use href="#k" transform="matrix(0 1 1 0 0 0)"/>` + L(4, 4, -45, 1.12) + L(2, 6, -84, .66) + L(6, 2, -6, .66) + R(9, 9, .82);
+      const corner = `<g id="k">${arm}</g><use href="#k" transform="matrix(0 1 1 0 0 0)"/>` + L(4, 4, -45, 1.12) + L(2, 6, -84, .66) + L(6, 2, -6, .66) + pearl(9, 9, 7.5);
       const top = up('M4 20C22 24 40 14 42-3C42-15 28-17 26-7C25-1 32 1 34-4', 4.6) + up('M42 0C54 8 66 4 70-2', 3) + L(40, -6, 34, .6) + L(54, 5, 70, .52);
       return defs + p('M12 26H288V404H12ZM58 72V358H242V72Z', `fill="${D}" fill-rule="evenodd"`) + p(box(15, 29, 0, 372), line(dk, 9)) + p(box(15, 29, 0, 372), line(M, 6)) + p(box(13.5, 27.5, 0, 375), line(hi, 1)) + p(box(30, 44, 0, 342), line(lo, 13)) + p(box(27, 41, 0, 348), line(c, 1)) + p(box(41, 55, 0, 320), line(dk, 7)) + p(box(41, 55, 0, 320), beads(hi, 4.4, 7.05)) + p(box(52, 66, 0, 298), line(dk, 13)) + p(box(52, 66, 0, 298), line(M, 9)) + p(box(49.5, 63.5, 0, 303), line(hi, 1.2))
-        + `<g id="q">${both(300, `<g transform="translate(24 38)">${corner}</g>` + `<g transform="translate(24 215)">${up('M0-34C-14-24-14-8 0 0C-14 8-14 24 0 34', 4)}${L(0, -30, 0, .62)}${L(0, 30, 180, .62)}${R(0, 0, .74)}</g>`)}</g>`
+        + `<g id="q">${both(300, `<g transform="translate(24 38)">${corner}</g>` + `<g transform="translate(24 215)">${up('M0-34C-14-24-14-8 0 0C-14 8-14 24 0 34', 4)}${L(0, -30, 0, .62)}${L(0, 30, 180, .62)}${pearl(0, 0, 6)}</g>`)}</g>`
         + `<g id="t">${both(300, `<g transform="translate(150 30)">${top.replace(/id="k"/g, '')}</g>`, 'tb')}${[-66, -44, -22, 22, 44, 66, 0].map(a => L(150, 42, a, a ? .92 - Math.abs(a) * .003 : 1.02)).join('')}${pearl(150, 42, 7.5)}</g>` + `<use href="#t" transform="translate(0 430) scale(1 -1)"/>`
-        + `<g transform="translate(0 430) scale(1 -1)">${both(300, `<g transform="translate(24 38)">${`<use href="#k"/><use href="#k" transform="matrix(0 1 1 0 0 0)"/>` + L(4, 4, -45, 1.12) + L(2, 6, -84, .66) + L(6, 2, -6, .66) + R(9, 9, .82)}</g>`, 'cb')}</g>`; } },
+        + `<g transform="translate(0 430) scale(1 -1)">${both(300, `<g transform="translate(24 38)">${`<use href="#k"/><use href="#k" transform="matrix(0 1 1 0 0 0)"/>` + L(4, 4, -45, 1.12) + L(2, 6, -84, .66) + L(6, 2, -6, .66) + pearl(9, 9, 7.5)}</g>`, 'cb')}</g>`; } },
     bloom: { n: 'Цветочная', w: 300, h: 400, o: [56, 56, 244, 344], c: '#8d939b', d: o => {
       const { hi, lo, dk, c } = o, { M, D, defs, up, L, R, pearl } = kit(o);
       const half = up('M34 34C56 14 76 44 98 28S132 18 150 28', 3) + up('M34 34C12 56 46 78 28 102S20 150 32 172S26 196 27 201', 3)

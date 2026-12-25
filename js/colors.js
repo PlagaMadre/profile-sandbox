@@ -5,6 +5,14 @@
   const THEME = { bg: 'фон', panel: 'фон', text: 'текст', accent: 'акцент', line: 'рамка' };
   const DECL = /([\w-]+)(\s*:\s*)([^;{}]+)/g;
 
+  /* Цвета внутри рисунков фона записаны как %23rrggbb. Узоры стиля и дизайна меняются вместе со страницей */
+  const DRAWN = /%23([0-9a-f]{6})(?=%2[27])/gi, each = (v, p, fn, raw) => {
+    if (window.JPArea !== 'bio' || !/data:image\/svg/.test(v)) return F.each(v, p, fn); const kept = [];
+    const rest = F.each(v.replace(/url\((['"])data:image\/svg[^)]*\)/g, u => { kept.push(/jpw-|jpf-(carved|bloom|arch|oval)-/.test(u) ? u : u.replace(DRAWN, (m, hex) => { const c = F.read('#' + hex), n = raw(c, F.lab(c)[0] < .4 ? 'фон' : 'акцент'); return n ? '%23' + F.hexOf(n).slice(1, 7) : m; })); return `url(jp-svg-${kept.length - 1})`; }), p, fn);
+    return rest.replace(/url\(jp-svg-(\d+)\)/g, (m, q) => kept[+q]);
+  };
+  /* Вещи со своим материалом не перекрашиваются: пергамент, телефон, монитор, ноутбук, кассета */
+  const solid = e => window.JPArea === 'bio' && !!e.closest('.bio-mat,.bio-keep:not(.bio-fan,.bio-tx,.bio-tl,.bio-tw)');
   /* Обходит все цвета. fn(цвет, вид) может вернуть новый цвет: тогда он записывается в S */
   function walk(S, fn) {
     if (S.theme) Object.entries(THEME).forEach(([k, kind]) => { const c = S.theme[k] && F.read(S.theme[k]), n = c && fn(c, kind); if (n) S.theme[k] = F.write({ ...n, a: c.a }); });
@@ -17,8 +25,9 @@
     }
     if (/style=|color=/i.test(S.html)) {
       const t = JP.tpl(S.html); let hit = 0;
-      t.content.querySelectorAll('[style],[color],[bgcolor]').forEach(e => {
-        const s = e.getAttribute('style'); if (s) { const v = s.replace(DECL, (m, k, q, x) => k + q + F.each(x, k.toLowerCase(), c => fn(c, KIND(k.toLowerCase())))); if (v !== s) { e.setAttribute('style', v); hit = 1; } }
+      t.content.querySelectorAll('[style],[color],[bgcolor],.bio-fan').forEach(e => {
+        if (solid(e)) return; const own = e.classList.contains('bio-fan') && /bio-ink-([0-9a-f]{6})/.exec(e.className); if (own) { const n = fn(F.read('#' + own[1]), 'акцент'); if (n) { e.className = e.className.replace(own[0], 'bio-ink-' + F.hexOf(n).slice(1, 7)); hit = 1; } }
+        const s = e.getAttribute('style'); if (s) { const v = s.replace(DECL, (m, k, q, x) => k + q + each(x, k.toLowerCase(), c => fn(c, KIND(k.toLowerCase())), fn)); if (v !== s) { e.setAttribute('style', v); hit = 1; } }
         ['color', 'bgcolor'].forEach(a => { const v = e.getAttribute(a), c = v && F.read(v), n = c && fn(c, a === 'color' ? 'текст' : 'фон'); if (n) { e.setAttribute(a, F.hexOf(n)); hit = 1; } });
       });
       if (hit) S.html = t.innerHTML;
@@ -46,7 +55,7 @@
     let from = mid('фон'), to = mid('текст'); if (S.theme && F.read(S.theme.bg)) from = F.lab(F.read(S.theme.bg))[0]; if (from === null) from = .2; if (to === null || Math.abs(to - from) < .25) to = from < .55 ? .94 : .2;
     const R = Object.fromEntries(Object.entries(c).map(([q, v]) => [q, F.lab(F.read(v))])), stops = [[0, R.bg], [.1, R.panel], [.32, R.line], [1, R.text]];
     const axis = t => { if (t <= 0) return R.bg; if (t >= 1) return R.text; const i = stops.findIndex(s => s[0] >= t), [a, A] = stops[i - 1], [b, B] = stops[i], q = (t - a) / (b - a); return A.map((v, n) => v + (B[n] - v) * q); };
-    const loud = (l, t) => chroma(l) > .075 && (Math.abs(t) > .3 || chroma(l) > .13), place = l => (l[0] - from) / (to - from), hot = all.filter(g => loud(g.l, place(g.l))).sort((a, b) => b.n * chroma(b.l) - a.n * chroma(a.l)), main = hot[0] && hot[0].l, other = main && (hot.find(g => apart(hue(g.l), hue(main)) > 45) || {}).l;
+    const loud = (l, t) => chroma(l) > (window.JPArea === 'bio' ? .07 : .075) && (Math.abs(t) > .3 || chroma(l) > .13), place = l => (l[0] - from) / (to - from), hot = all.filter(g => loud(g.l, place(g.l))).sort((a, b) => b.n * chroma(b.l) - a.n * chroma(a.l)), main = hot[0] && hot[0].l, other = main && (hot.find(g => apart(hue(g.l), hue(main)) > 45) || {}).l;
     const used = {}, inv = {}, dark = R.text[0] > R.bg[0];
     const fit = (hex, col, kind) => { const key = hex + kind; if (used[key]) return used[key]; const l = F.lab(col), t = place(l); let n;
       if (kind === 'плёнка') { if (chroma(l) < .015) return used[key] = col; const b = main && apart(hue(l), hue(main)) > 45 ? R.accent2 : R.accent, q = chroma(l) / Math.max(.02, chroma(b)); n = [l[0], b[1] * q, b[2] * q]; }
