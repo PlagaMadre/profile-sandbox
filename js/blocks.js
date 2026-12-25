@@ -7,7 +7,11 @@
   const track = (hide, s) => `<div class="bio-marquee-track"${hide ? ' aria-hidden="true"' : ''}>${s}</div>`, run = '<span>New bots every week</span><span>✦</span><span>Requests are open</span><span>✦</span>';
   const win = (title, text) => `<div class="bio-win"><div class="bio-win-bar">${title}</div><div class="bio-win-body">${text}</div></div>`;
 
+  const ringPic = () => `<div class="bio-ring-pic"><img src="${JPBanner.stub(900, 600, 'Picture')}" alt=""></div>`;
+  const ring = () => `<div class="bio-tabs bio-tabs-ring">${ringPic()}${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<details class="bio-tab" name="bio-tabs-1"${n > 1 ? '' : ' open'}><summary>${n}</summary><div class="bio-tab-body"><div class="bio-title">Title ${n}</div><div class="bio-text">Your text</div></div></details>`).join('')}</div>`;
+
   Object.assign(JPBanner.BLOCKS, {
+    ring: ['Вкладки вокруг картинки', ring(), ''],
     gallery: ['Галерея', `<div class="bio-gallery bio-cols-3">${[1, 2, 3, 4, 5, 6].map(shot).join('')}</div>`,
       `.bio-gallery { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .bio-shot { display: block; min-width: 0; aspect-ratio: 1; overflow: hidden; border-radius: ${B}; }
@@ -95,6 +99,16 @@
     'bio-tabs-bottom': '.bio-tabs-bottom { align-items: flex-end; }\n.bio-tabs-bottom > .bio-tab > .bio-tab-body { inset: 0 0 44px 0; }',
     'bio-tabs-left': '.bio-tabs-left { flex-direction: column; }\n.bio-tabs-left > .bio-tab { flex: none; width: 30%; }\n.bio-tabs-left > .bio-tab > .bio-tab-body { inset: 0 0 0 calc(30% + 6px); }',
     'bio-tabs-right': '.bio-tabs-right { flex-direction: column; align-items: flex-end; }\n.bio-tabs-right > .bio-tab { flex: none; width: 30%; }\n.bio-tabs-right > .bio-tab > .bio-tab-body { inset: 0 calc(30% + 6px) 0 0; }',
+    /* вкладки по бокам картинки: текст открывается поверх неё */
+    'bio-tabs-ring': `.bio-tabs-ring { --bio-side: max(44px, 13%); display: grid; grid-template-columns: var(--bio-side) minmax(0, 1fr) var(--bio-side); grid-auto-rows: minmax(76px, 1fr); gap: 6px; height: auto; padding: 8px; background: var(--bio-panel); border: ${LINE}; border-radius: ${B}; }
+.bio-tabs-ring > .bio-tab { grid-column: 1; }
+.bio-tabs-ring > .bio-tab:nth-of-type(even) { grid-column: 3; }
+.bio-tabs-ring > .bio-tab > summary { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 76px; padding: 4px; line-height: 1.2; white-space: normal; font-size: 20px; background: var(--bio-bg); border: ${LINE}; }
+.bio-tabs-ring > .bio-tab[open] > summary { background: var(--bio-accent); pointer-events: auto; }
+.bio-tabs-ring > .bio-tab > .bio-tab-body { inset: 20px calc(var(--bio-side) + 28px); height: fit-content; max-height: calc(100% - 40px); margin: auto 0; text-align: center; background: var(--bio-bg); scrollbar-width: thin; scrollbar-color: var(--bio-line) transparent; }`,
+    'bio-ring-pic': `.bio-ring-pic { display: none; }
+.bio-tabs-ring > .bio-ring-pic { position: absolute; display: block; grid-column: 2 / 3; inset: 8px 0; overflow: hidden; border-radius: ${B}; }
+.bio-ring-pic > img { display: block; width: 100%; height: 100%; object-fit: cover; }`,
     /* бегущая строка */
     'bio-run-right': '.bio-run-right > .bio-marquee-track { animation-direction: reverse; }',
     'bio-run-up': '.bio-run-up { flex-direction: column; height: 120px; }\n.bio-run-up > .bio-marquee-track { flex-direction: column; min-width: 0; min-height: 100%; gap: 10px; white-space: normal; text-align: center; animation-name: bio-run-y; }\n@keyframes bio-run-y { to { transform: translateY(-100%); } }',
@@ -132,7 +146,7 @@
     'bio-window': [['Где появляется', [['', 'Под кнопкой'], ['bio-to-push', 'Под кнопкой, сдвигая соседей'], ['bio-to-up', 'Над кнопкой'], ['bio-to-right', 'Справа от кнопки'], ['bio-to-left', 'Слева от кнопки'], ['bio-at-banner', 'В центре блока Bio'], ['bio-at-page', 'Поверх всей страницы']]]],
     'bio-win': [LOOK],
     'bio-gallery': [['Раскладка', [['', 'Сетка'], ['bio-gal-strip', 'Лента вбок'], ['bio-gal-brick', 'Кладка'], ['bio-gal-first', 'Первая крупная']]], ['Форма', [['', 'Квадрат'], ['bio-ar-tall', 'Высокая'], ['bio-ar-wide', 'Широкая'], ['bio-ar-round', 'Круг']]], ['При наведении', [['', 'Ничего'], ['bio-hov-grow', 'Увеличить'], ['bio-hov-gray', 'Вернуть цвет'], ['bio-hov-dim', 'Приглушить остальные']]]],
-    'bio-tabs': [['Где кнопки', [['', 'Сверху'], ['bio-tabs-bottom', 'Снизу'], ['bio-tabs-left', 'Слева'], ['bio-tabs-right', 'Справа']]]],
+    'bio-tabs': [['Где кнопки', [['', 'Сверху'], ['bio-tabs-bottom', 'Снизу'], ['bio-tabs-left', 'Слева'], ['bio-tabs-right', 'Справа'], ['bio-tabs-ring', 'Вокруг картинки']]]],
     'bio-marks': [['Вид', [['', 'Лист'], ['bio-marks-book', 'Разворот книги']]]],
     'bio-marquee': [['Куда бежит', [['', 'Влево'], ['bio-run-right', 'Вправо'], ['bio-run-up', 'Вверх'], ['bio-run-up bio-run-down', 'Вниз']]], ['Стоит, пока на ней курсор', 'bio-run-hold'], ['Растворять края', 'bio-run-fade']],
     'bio-flip': [['Как открывается оборот', [['', 'Поворот вбок'], ['bio-flip-x', 'Поворот вверх'], ['bio-flip-fade', 'Растворение'], ['bio-flip-slide', 'Выезжает снизу']]]],
@@ -146,9 +160,10 @@
     L.forEach(([k, e]) => {
       const n = +e.dataset.jps, cls = c => c.split(' ').every(x => e.classList.contains(x));
       SET[k].forEach(([l, list], i) => {
+        if (k === 'bio-tabs' && cls('bio-tabs-ring') && /^(Вид кнопок|Что переключают)$/.test(l)) return;
         if (typeof list === 'string') { const c = h('input', { type: 'checkbox', checked: cls(list) }); c.onchange = () => edit(n, x => x.classList.toggle(list, c.checked)); out.push(h('label', { class: 'check', style: 'padding-left:0' }, c, l)); return; }
         const all = [...new Set(list.flatMap(o => o[0].split(' ')).filter(Boolean))], now = list.filter(o => o[0] && cls(o[0])).sort((a, b) => b[0].length - a[0].length)[0], id = `set${k}${i}`, s = h('select', { id }, opts(list, now ? now[0] : ''));
-        s.onchange = () => { const kid = k === 'bio-drop' && e.querySelector(':scope > .bio-drop-list'), own = kid && JP.peekBase0({ bio: +kid.dataset.jps }); JP.snap(); if (l === 'Где стоят') JP.settleBio(n); else if (/^Где/.test(l)) JP.settleKids(e); if (own) JP.put(own, { position: '', 'margin-top': '', 'box-shadow': '' }); JP.editHtml(q => { q[n].classList.remove(...all); if (s.value) q[n].classList.add(...s.value.split(' ')); if (s.value === 'bio-tb-page') JPSkins.lead(q[n]); }); JP.refresh(); JP.emit('redraw'); };
+        s.onchange = () => { const kid = k === 'bio-drop' && e.querySelector(':scope > .bio-drop-list'), own = kid && JP.peekBase0({ bio: +kid.dataset.jps }); JP.snap(); if (l === 'Где стоят') JP.settleBio(n); else if (/^Где/.test(l)) JP.settleKids(e); if (own) JP.put(own, { position: '', 'margin-top': '', 'box-shadow': '' }); JP.editHtml(q => { q[n].classList.remove(...all); if (s.value) q[n].classList.add(...s.value.split(' ')); if (s.value === 'bio-tb-page') JPSkins.lead(q[n]); if (s.value === 'bio-tabs-ring') { [...q[n].classList].filter(c => /^bio-(tb-|tabs-tall)/.test(c)).forEach(c => q[n].classList.remove(c)); if (!q[n].querySelector(':scope > .bio-ring-pic')) q[n].prepend(JP.tpl(ringPic()).content); } }); JP.refresh(); JP.emit('redraw'); };
         out.push(h('div', { class: 'field' }, h('label', { for: id }, l), s));
       });
       if (/^bio-(spoiler|drop)$/.test(k) && /bio-to-(up|left|right|over)/.test(e.className) || k === 'bio-drop') out.push(css1(e, k === 'bio-drop' ? ' > .bio-drop-list' : ' > .bio-spoiler-body', { l: 'Ширина списка', t: 'range', min: 80, max: 600, p: 'width', also: { right: 'auto' } }));
@@ -167,6 +182,7 @@
       }
       if (MORE[k]) out.push(...MORE[k]({ e, n, cls, css1 }).filter(Boolean));
       if (k === 'bio-marks') out.push(css1(e, ' > .bio-mark > .bio-mark-body', { l: 'Лист не ниже', t: 'range', min: 0, max: 900, p: 'min-height' }));
+      if (k === 'bio-tabs' && cls('bio-tabs-ring')) out.push(h('p', { class: 'hint' }, 'Кнопки встают парами: слева и справа. Щелчок по открытой кнопке прячет текст, и видна вся картинка.'));
       if (k === 'bio-tabs' && !cls('bio-tb-page')) out.push(css1(e, '', { l: 'Высота', t: 'range', min: 80, max: 800, p: 'height' }));
       if (k === 'bio-flip') { const back = e.querySelector('.bio-flip-back'), front = e.querySelector('.bio-flip-front'); out.push(css1(e, '', { l: 'Высота', t: 'range', min: 60, max: 600, p: 'height' }), h('div', { class: 'palette' }, front && h('button', { class: 'btn small', onclick: () => JP.select({ bio: +front.dataset.jps }) }, 'Лицо'), back && h('button', { class: 'btn small', onclick: () => JP.select({ bio: +back.dataset.jps }) }, 'Оборот')), h('p', { class: 'hint' }, 'На телефоне оборот открывается касанием.')); }
       if (k === 'bio-marquee') { out.push(css1(e, ' > .bio-marquee-track', { l: 'Круг за, с', t: 'range', min: 2, max: 80, u: 's', p: 'animation-duration' })); if (cls('bio-run-up')) out.push(css1(e, '', { l: 'Высота', t: 'range', min: 40, max: 500, p: 'height' })); out.push(h('p', { class: 'hint' }, 'В «Правке» строка стоит. Движение видно в «Просмотре» и на вкладке «Движение».')); }
@@ -174,6 +190,6 @@
     });
     return out;
   }
-  const NAMES = { 'bio-shot': 'Картинка галереи', 'bio-win-bar': 'Заголовок окна', 'bio-win-body': 'Текст окна', 'bio-tab': 'Вкладка', 'bio-tab-body': 'Содержимое вкладки', 'bio-marquee-track': 'Полоса строки', 'bio-flip-in': 'Обе стороны', 'bio-flip-front': 'Лицо', 'bio-flip-back': 'Оборот', 'bio-bar': 'Шкала', 'bio-step': 'Событие', 'bio-msg': 'Сообщение' };
+  const NAMES = { 'bio-shot': 'Картинка галереи', 'bio-win-bar': 'Заголовок окна', 'bio-win-body': 'Текст окна', 'bio-tab': 'Вкладка', 'bio-ring-pic': 'Картинка между вкладками', 'bio-tab-body': 'Содержимое вкладки', 'bio-marquee-track': 'Полоса строки', 'bio-flip-in': 'Обе стороны', 'bio-flip-front': 'Лицо', 'bio-flip-back': 'Оборот', 'bio-bar': 'Шкала', 'bio-step': 'Событие', 'bio-msg': 'Сообщение' };
   window.JPBlocks = { MOD, SET, MORE, css, sync, settings, NAMES, LISTS: '.bio-gallery,.bio-tabs,.bio-skins,.bio-marquee-track,.bio-bars,.bio-steps,.bio-chat' };
 })();

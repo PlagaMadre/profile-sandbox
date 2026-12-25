@@ -73,7 +73,7 @@
 @media (max-width: 480px) {
   .bio-banner > .bio-half { grid-column: 1 / -1; }
 }`;
-    Object.entries(BLOCKS).forEach(([k, b]) => { const cls = /class="(bio-[\w]+)/.exec(b[1])[1]; if (new RegExp(`["\\s]${cls}["\\s]`).test(html)) s += `\n\n/* ${b[0]} */\n${b[2]}`; });
+    Object.entries(BLOCKS).forEach(([k, b]) => { const cls = /class="(bio-[\w]+)/.exec(b[1])[1]; if (new RegExp(`["\\s]${cls}["\\s]`).test(html) && b[2]) s += `\n\n/* ${b[0]} */\n${b[2]}`; });
     if (window.JPBlocks) s += JPBlocks.css(html); if (window.JPStock) s += JPStock.css(html);
     return s;
   }

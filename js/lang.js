@@ -4,6 +4,10 @@
    Новая подпись: добавьте строку «по-русски => in English». Чего не хватает, видно в JPLang.missing. */
 (function () {
   const DICT = `
+Вкладки вокруг картинки => Tabs around a picture
+Вокруг картинки => Around a picture
+Картинка между вкладками => Picture between tabs
+Кнопки встают парами: слева и справа. Щелчок по открытой кнопке прячет текст, и видна вся картинка. => Buttons go in pairs, left and right. Clicking the open button hides the text and shows the whole picture.
 Плашка для фразы => Plate for the line
 Без плашки => No plate
 Длина фразы: => Line length:
