@@ -23,11 +23,8 @@
   /* ---------- подложка: оформляет самый внешний блок ---------- */
   const NONE = ['background', 'background-color', 'border', 'outline', 'outline-offset', 'box-shadow', 'border-radius', 'padding', 'animation'], pad = 'clamp(16px,4.5vw,30px)';
   const UNDER = {
-    ...V.UNDER, ...M.UNDER,
-    plain: ['Ночь', { background: '#14121b', 'border-radius': '14px', padding: pad }], dusk: ['Закат', { background: 'linear-gradient(170deg,#2b1744,#6b2346 58%,#b4492f)', 'border-radius': '14px', padding: pad }],
-    frame: ['Двойная рамка', { background: '#15110f', border: '1px solid #c39b5a', outline: '1px solid #c39b5a88', 'outline-offset': '-8px', padding: 'clamp(20px,5.5vw,34px)' }], stars: ['Звёзды', { background: 'radial-gradient(circle at 20px 30px,#fff 0 1px,transparent 1.5px) 0 0/130px 150px,radial-gradient(circle at 90px 110px,#ffffffa0 0 1px,transparent 1.5px) 0 0/170px 190px,linear-gradient(#0b1030,#1c1840)', 'border-radius': '14px', padding: pad }],
-    grid: ['Клетка', { background: 'linear-gradient(#ffffff12 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#ffffff12 1px,transparent 1px) 0 0/24px 24px,#17242b', padding: pad }], scan: ['Старый экран', { background: 'repeating-linear-gradient(0deg,#00000059 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,#12301d,#050b07)', 'box-shadow': 'inset 0 0 50px #000000b0', 'border-radius': '10px', padding: pad }],
-    glow: ['Свечение по краю', { background: '#120d1c', border: '1px solid #b98cff', 'box-shadow': 'inset 0 0 26px #b98cff66', 'border-radius': '16px', padding: pad }], pic: ['Картинка с затемнением', { background: "linear-gradient(rgba(11,10,16,0.7),rgba(11,10,16,0.7)),url('https://placehold.co/900x1400/3a2f55/8d7bb5?text=Picture') center/cover no-repeat", 'border-radius': '14px', padding: pad }]
+    ...M.UNDER,
+    pic: ['Картинка с затемнением', { background: "linear-gradient(rgba(11,10,16,0.7),rgba(11,10,16,0.7)),url('https://placehold.co/900x1400/3a2f55/8d7bb5?text=Picture') center/cover no-repeat", 'border-radius': '14px', padding: pad }]
   };
   const css = o => Object.entries(o).map(([k, v]) => k + ':' + v).join(';').replace(/"/g, '&quot;');
   /* Самый внешний блок. Если Bio лежит россыпью, вокруг него ставится один общий */
@@ -39,7 +36,7 @@
   /* Прежние правки фона из правой панели перебили бы новую подложку */
   const BG = ['background', 'background-color', 'background-image', 'background-size', 'background-position', 'background-repeat'], freeBg = (S, r) => { const c = [...r.classList].find(x => /^jp-\d+$/.test(x)); if (c) Object.values(S.visual).forEach(v => { const o = v['.' + c]; if (!o) return; BG.forEach(p => delete o[p]); if (!Object.keys(o).length) delete v['.' + c]; }); };
   const rootNow = () => rootOf(JP.tpl(JP.S.html).content), wrapRoot = R => { let r = rootOf(R); if (!r) { r = document.createElement('div'); r.append(...[...R.childNodes].filter(n => n.nodeType !== 1 || !JPBioHook.is(n))); R.append(r); JP.sel = JP.sel.map(d => (d.bio === undefined ? d : { bio: d.bio + 1 })); } return r; };
-  const setPic = (o, key) => { JP.change(S => { const t = JP.tpl(S.html), r = wrapRoot(t.content), was = picOf(r) || { url: '', dim: 45, fit: 'cover' }, p = { ...was, ...o }; freeBg(S, r); BG.forEach(x => B.setCss(r, x, '')); if (p.url) { B.setCss(r, 'background', picCss(p)); if (!B.getCss(r, 'padding')) B.setCss(r, 'padding', pad); } else B.setCss(r, 'background', UNDER.plain[1].background); S.html = t.innerHTML; }, key); JP.emit('state'); };
+  const setPic = (o, key) => { JP.change(S => { const t = JP.tpl(S.html), r = wrapRoot(t.content), was = picOf(r) || { url: '', dim: 45, fit: 'cover' }, p = { ...was, ...o }; freeBg(S, r); BG.forEach(x => B.setCss(r, x, '')); if (p.url) { B.setCss(r, 'background', picCss(p)); if (!B.getCss(r, 'padding')) B.setCss(r, 'padding', pad); } else B.setCss(r, 'background', '#14121b'); S.html = t.innerHTML; }, key); JP.emit('state'); };
   const underNow = () => { const r = rootOf(JP.tpl(JP.S.html).content); if (!r) return ''; const pic = picOf(r), ok = (k, bg) => Object.entries(UNDER[k][1]).every(([p, v]) => bg && p === 'background' || B.getCss(r, p) === v); return pic ? ok('pic', 1) ? 'pic' : '' : Object.keys(UNDER).find(k => ok(k)) || ''; };
   const wearUnder = k => {
     if (!JP.S.html.trim()) return JP.toast('Сначала добавьте блок или откройте шаблон'); const o = k ? UNDER[k][1] : {};

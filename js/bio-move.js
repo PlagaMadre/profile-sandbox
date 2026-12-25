@@ -36,13 +36,7 @@
     ['Орбита', `<div style="display:grid;width:200px;max-width:80%;aspect-ratio:1;margin:0 auto 14px;"><div style="grid-area:1/1;border:1px dashed #ffffff66;border-radius:50%;animation:loading 12s linear infinite;"><div style="width:18px;height:18px;margin:-9px auto 0;border-radius:50%;background:#ffd98a;box-shadow:0 0 16px #ffd98a;"></div></div><div style="grid-area:1/1;margin:26px;border-radius:50%;background:url('${ph(320, 320)}') center/cover;"></div></div>`]
   ];
 
-  /* Подложки, у которых движется сам фон карточки. Размер плитки в долях ширины: круг замыкается без рывка */
-  const pad = 'clamp(16px,4.5vw,28px)', UNDER = {
-    aurora: ['Переливы', { background: 'linear-gradient(100deg,#231942,#5e3a78,#1f4f63,#231942) 0 0/300% 100%', animation: 'glowinglogo 60s linear infinite', 'border-radius': '16px', padding: pad }],
-    drift: ['Звёзды плывут', { background: 'radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 1.6px) 0 0/25% 150px,radial-gradient(circle at 70% 65%,#ffffffb3 0 1px,transparent 1.6px) 0 0/50% 210px,radial-gradient(circle at 45% 80%,#ffe1a6 0 1.5px,transparent 2.2px) 0 0/100% 420px,#11142e', animation: 'glowinglogo 240s linear infinite', 'border-radius': '16px', padding: pad }],
-    ember: ['Тлеющий свет', { background: 'radial-gradient(ellipse 30% 45% at 50% 100%,#ff6a2b8c,transparent) 0 0/50% 100%,radial-gradient(ellipse 60% 30% at 50% 100%,#b32c1480,transparent) 0 0/100% 100%,#170d0c', animation: 'glowinglogo 90s linear infinite', 'border-radius': '16px', padding: pad }]
-  };
   /* Движение, которое можно надеть на любой выделенный блок */
   const WEAR = { '': 'Без движения', 'jump 5s ease-in-out infinite': 'Парить', 'jump .9s ease-in-out infinite': 'Прыгать', 'dot 4s ease-in-out infinite': 'Дышать', 'dot 1.2s ease-in-out infinite': 'Биться', 'custom-flicker 1.7s steps(3) infinite': 'Мерцать', 'loading 14s linear infinite': 'Вращаться', [swing(3.6, 5)]: 'Качаться', [snap(4, 2.5)]: 'Рывками' };
-  window.JPBioMove = { KEYS, READY, UNDER, WEAR, fall, flow, eq, ring, typing, over, SNOW, swing, snap };
+  window.JPBioMove = { KEYS, READY, WEAR, fall, flow, eq, ring, typing, over, SNOW, swing, snap };
 })();
