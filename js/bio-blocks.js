@@ -35,6 +35,7 @@
     ['Картинки', [
       ['img', 'Картинка', 'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15.5 9h.01', `<div class="bio-r-pic" style="display:grid;overflow:hidden;margin:0 0 14px;">${pic(800, 450)}</div>`],
       ['cap', 'Подпись поверх', 'M3 4h18v16H3zM6 16h12', `<div class="bio-r-pic" style="display:grid;margin:0 0 14px;border-radius:12px;overflow:hidden;"><div style="grid-area:1/1;">${pic(800, 500)}</div><div style="grid-area:1/1;align-self:end;padding:48px 18px 16px;background:linear-gradient(transparent,#0d0816e6);"><p class="bio-r-capt" style="margin:0;font:600 22px/1.25 ${T};color:#fff;">Caption over the picture</p></div></div>`],
+      ['flow', 'Картинка в тексте', 'M4 5h7v8H4zM14 6h6M14 9h6M14 12h6M4 16h16M4 19h12', `<div style="display:flow-root;margin:0 0 14px;"><p class="bio-r-text" style="margin:0 0 12px;${t};"><span class="bio-wrap" style="float:left;display:grid;width:42%;min-width:110px;max-width:calc(100% - 120px);margin:4px 18px 9px 0px;">${pic(600, 780, 'border-radius:10px;')}</span>The lines of this paragraph go around the picture. Move it to the other side, make it wider or put it lower in the text.</p><p class="bio-r-text" style="margin:0 0 12px;${t};">The next paragraph keeps flowing beside the picture. When the picture ends, the lines take the whole width again.</p><p class="bio-r-text" style="margin:0;${t};">It suits long scenes, letters and backstories.</p></div>`],
       ['round', 'Круглый портрет', 'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a3 3 0 100 6 3 3 0 000-6M6.5 18c1-3 10-3 11 0', face(190, 'margin:0 auto 14px;')],
       ['row', 'Ряд картинок', 'M3 6h5v12H3zM10 6h4v12h-4zM16 6h5v12h-5z', `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;">${[1, 2, 3].map(() => `<div class="bio-r-pic" style="display:grid;overflow:hidden;box-sizing:border-box;">${pic(400, 520)}</div>`).join('')}</div>`],
       ['framed', 'В рамке', 'M3 3h18v18H3zM7 7h10v10H7zM3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4', FR.one[1](FRAME)],
@@ -72,5 +73,5 @@
   ];
   /* На панели: пять групп, ровные ряды по три. Первыми стоят самые нужные */
   const ALL = Object.fromEntries(B.flatMap(x => x[1]).map(x => [x[0], x])), pick = (t, ids) => [t, ids.split(' ').map(k => ALL[k])];
-  window.JPBioBlocks = [pick('Основа', 'wrap title text line link quote'), pick('Картинки', 'img cap side row round strip framed framepair frametext'), pick('Сведения', 'chips facts cols chat who warn'), pick('Живое', 'spoil tabs ring shine pages scroll veil'), pick('Медиа', 'video post stories song audio more'), ['Техника', JPBioTech]];
+  window.JPBioBlocks = [pick('Основа', 'wrap title text line link quote'), pick('Картинки', 'img cap flow side row round strip framed framepair frametext'), pick('Сведения', 'chips facts cols chat who warn'), pick('Живое', 'spoil tabs ring shine pages scroll veil'), pick('Медиа', 'video post stories song audio more'), ['Техника', JPBioTech]];
 })();

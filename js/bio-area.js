@@ -65,7 +65,7 @@
   const quotes = s => s.replace(/ style="[^"]*"/g, m => m.replace(/&lt;/g, '<').replace(/&gt;/g, '>')).replace(/="([^"]*&quot;[^"]*)"/g, (z, v) => v.includes("'") ? z : `='${v.replace(/&quot;/g, '"')}'`);
   function ready(num) {
     const t = JP.tpl(JP.S.html); if (num) t.content.querySelectorAll('*').forEach((e, i) => e.setAttribute('data-b', i)); const f = stretch(bake(t.innerHTML, parts().join('\n')));
-    f.querySelectorAll('[data-bio-own]').forEach(e => e.removeAttribute('data-bio-own')); f.querySelectorAll('[class]').forEach(e => { [...e.classList].filter(c => /^(jp-\d+|bio-[\w-]+)$/.test(c)).forEach(c => e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); }); return f;
+    f.querySelectorAll('[data-bio-own],[data-bio-was]').forEach(e => { e.removeAttribute('data-bio-own'); e.removeAttribute('data-bio-was'); }); f.querySelectorAll('[class]').forEach(e => { [...e.classList].filter(c => /^(jp-\d+|bio-[\w-]+)$/.test(c)).forEach(c => e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); }); return f;
   }
   /* То же дерево, но правки мышкой уже внутри тегов, а служебные классы на месте: с ним работает проверка вёрстки */
   const inline = () => bake(JP.S.html, parts()[1]);
@@ -115,7 +115,7 @@
 
   /* ---------- блоки ---------- */
   /* Блок надевает дизайн страницы ещё до вставки: щелчком, перетаскиванием и через «Внутрь» он приходит одинаковым */
-  const fit = html => { const root = JP.tpl(JP.S.html).content, look = JPBioSkin.of(root); if (!look || look === 'none') return html; const w = document.createElement('div'); w.innerHTML = B.mini(html); JPBioSkin.dress(w, look, JPBioSkin.count(root)); return w.innerHTML; };
+  const fit = html => { const root = JP.tpl(JP.S.html).content, look = JPBioSkin.of(root), bare = !look || look === 'none', named = /<details[^>]* name=/.test(html); if (bare && !named) return html; const w = document.createElement('div'); w.innerHTML = B.mini(html); if (!bare) JPBioSkin.dress(w, look, JPBioSkin.count(root)); if (named) JPBioParts.apart(w, root); return w.innerHTML; };
   /* Выбрана ячейка на карте сетки: блок идёт туда, а не под выделенный */
   function add(html) {
     const cell = JP.grid.cell, box = cell && JP.grid.current(); if (box && +box.dataset.jps === cell.box) return JP.grid.add(fit(B.mini(html)));
@@ -124,14 +124,14 @@
       const node = JP.tpl(fit(B.mini(html))).content.firstElementChild, own = [...root.children].filter(e => !JPBioHook.is(e)), one = own.length === 1 && own[0], box = one && one.localName === 'div' && [...one.children].some(x => B.BLOCK.has(x.localName)) ? one : null; let at = all[sel];
       while (at && at.parentElement && (/^(p|h[1-6]|summary|blockquote|li|ul|ol|table|tbody|thead|tr|td|th|a|dl)$/.test(at.parentElement.localName) || !B.BLOCK.has(at.localName))) at = at.parentElement;
       if (at && at !== box) at.after(node); else if (box) { const end = box.lastElementChild; end && end.classList.contains('bio-deco') && end !== box.firstElementChild ? end.before(node) : box.append(node); } else root.append(node); n = [...root.querySelectorAll('*')].indexOf(node);
-    })); JP.select({ bio: n }); const e = JP.elOf({ bio: n }); if (e) e.scrollIntoView({ block: 'center', behavior: 'instant' });
+    })); JP.select({ bio: n }); const e = JP.elOf({ bio: n }); if (e) reveal(e);
   }
   const EMPTY = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px;';
   /* Пустая сетка два на два: дальше её меняют на карте, а блоки ставят в ячейки */
   const newGrid = () => { JP.snap(); JP.hold(() => { add(`<div style="${EMPTY}"></div>`); const n = JP.sel[0].bio; JP.grid.setRows(n, 2); JP.select({ bio: n }); }); JP.emit('state'); };
   const noGrid = h => { const n = JP.grid.all().length; return [h('p', { class: 'hint' }, 'Колонки и ряды, в ячейки которых встают блоки.'), h('button', { class: 'btn full', type: 'button', onclick: newGrid }, 'Пустая сетка'), n ? h('p', { class: 'hint' }, `В вашем Bio есть сетки: ${n}. Щёлкните по блоку в превью, и его сетка откроется здесь.`) : '']; };
   function adds(h, group) {
-    const file = h('div', { class: 'openbio' }, h('button', { class: 'btn full', onclick: () => JPShelf.pick() }, 'Открыть файл с кодом'), h('p', { class: 'hint' }, 'Подойдут .html, .txt и сохранённая страница бота .mhtml. Файл можно просто перетащить в окно.')), g = group('Добавить блоки', h('p', { class: 'hint' }, 'Новый блок встаёт под выделенным. Его можно перетащить на страницу, в том числе внутрь другого блока.'), JPBioBlocks.map(([t, list]) => [h('h4', {}, t), h('div', { class: 'adds' }, list.map(([id, n, d, html]) => { const b = h('button', { class: 'add', 'data-add': id, onclick: () => add(html) }), i = h('span', { class: 'ico' }); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`; b.append(i, h('span', {}, n)); return JP.pull(b, () => B.mini(html)); }))])); g.classList.add('addgrp'); const box = document.createDocumentFragment(); box.append(file, group('Сетка', JP.area.slot = h('div', { class: 'gridslot' })), JPBioHook.panel(h, group), g); return box;
+    const file = h('div', { class: 'openbio' }, h('button', { class: 'btn full', onclick: () => JPShelf.pick() }, 'Открыть файл с кодом'), h('p', { class: 'hint' }, 'Подойдут .html, .txt и сохранённая страница бота .mhtml. Файл можно просто перетащить в окно.')), g = group('Добавить блоки', h('p', { class: 'hint' }, 'Новый блок встаёт под выделенным. Его можно перетащить на страницу, в том числе внутрь другого блока.'), JPBioBlocks.map(([t, list]) => [h('h4', {}, t), h('div', { class: 'adds' }, list.map(([id, n, d, html]) => { const b = h('button', { class: 'add', 'data-add': id, onclick: () => add(html) }), i = h('span', { class: 'ico' }); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`; b.append(i, h('span', {}, n)); return JP.pull(b, () => B.mini(html)); }))])); g.classList.add('addgrp'); const box = document.createDocumentFragment(); box.append(file, group('Сетка', JP.area.slot = h('div', { class: 'gridslot' })), JPBioHook.panel(h, group), group('Теги в текст', JP.chips.panel()), g); return box;
   }
 
   /* Меню «Добавить внутрь», «Внутри блока» и правая кнопка берут блоки из общего списка: здесь в нём только те, что живут в тегах без CSS */
@@ -235,9 +235,11 @@
   /* На компьютере видна сама карточка бота, а не вся страница: иначе текст Bio в превью слишком мелкий */
   const crop = w => { const on = w > 768 && !UI.whole, v = on ? Math.round(w / 2 + 28) : w; if (JP.doc) JP.doc.documentElement.classList.toggle('jp-crop', on); return v; };
   /* Показать на холсте начало Bio: выше стоит крупный аватар */
-  const look = () => setTimeout(() => { const e = JP.doc && JP.doc.getElementById('jp-bio'); if (e) JP.doc.defaultView.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'instant' }); }, 60);
+  /* Экран остаётся там, куда смотрел человек. К началу Bio он идёт, только если Bio на экране нет или открыта новая страница */
+  const look = top => setTimeout(() => { const e = JP.doc && JP.doc.getElementById('jp-bio'); if (!e) return; const r = e.getBoundingClientRect(), w = JP.doc.defaultView, H = w.innerHeight; if (top === true || r.top > H * .7 || r.bottom < H * .15) w.scrollBy({ top: r.top - 90, behavior: 'instant' }); }, 60);
+  const reveal = e => { const w = JP.doc.defaultView, r = e.getBoundingClientRect(), H = w.innerHeight, seen = r.top >= 0 && r.top <= H * .6 || r.top < 0 && r.bottom >= H * .5; if (!seen) w.scrollTo({ top: Math.max(0, w.scrollY + r.top - Math.min(90, H * .12)), behavior: 'instant' }); };
   JP.on('size', () => 0);
   /* Из «Свойств» выделенного: к рамке картинки и к эффектам текста */
   const shortcuts = (h, el) => { const go = (t, k) => h('button', { class: 'btn full', type: 'button', onclick: () => JPPresets.show(k) }, t); return [...(el.localName === 'img' ? JPBioFrames.props(h) : []), JPBioScreen.of(el) && go('Заставка экрана', 'screen'), JPBioText.isText(el) && !el.closest('.bio-hook') && go('Шрифт и эффекты', 'fonts')].filter(Boolean); };
-  JP.area = { shortcuts, tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, adds, drawBot, crop, HIDE, DEV, code, bake, inline, fluidW, shiftX, soleRoot, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
+  JP.area = { shortcuts, tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, reveal, adds, drawBot, crop, HIDE, DEV, code, bake, inline, fluidW, shiftX, soleRoot, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
 })();

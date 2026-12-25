@@ -545,7 +545,8 @@
     });
     JP.emit('select'); JP.emit('redraw');
   }
-  JP.pull = (btn, html) => {
+  /* word: плашка с тегом, она умеет вставать внутрь текста */
+  JP.pull = (btn, html, word) => {
     btn.addEventListener('dragstart', e => e.preventDefault());
     btn.addEventListener('pointerdown', e => {
       if (e.button || !JP.doc) return; let fl = null, to = null, last = e, raf = 0, map = null;
@@ -554,6 +555,7 @@
       const look = v => {
         const s = stage.getBoundingClientRect(), o = ov.getBoundingClientRect(), on = v.clientX >= Math.max(s.left, o.left) && v.clientX <= Math.min(s.right, o.right) && v.clientY >= Math.max(s.top, o.top) && v.clientY <= Math.min(s.bottom, o.bottom), [x, y] = pt(v); guides = []; to = over(v); if (to || !on) return;
         const low = Math.min(s.bottom, o.bottom) - v.clientY, up = v.clientY - Math.max(s.top, o.top); if (low < 36 || up < 36) JP.doc.defaultView.scrollBy({ top: (low < 36 ? 36 - low : up - 36) / 2, behavior: 'instant' });
+        const chip = word && JP.chips.at(x, y); if (chip) { to = { chip }; return void guides.push(chip.line); }
         to = pullTo(x, y, UI.drag !== 'flow' || v.ctrlKey || v.metaKey); guides.push(to.free ? { c: 'ghost', left: x, top: y, width: FREEW, height: 90 } : to.line);
       };
       const tick = () => { raf = requestAnimationFrame(tick); if (fl) look(last); };
@@ -562,7 +564,7 @@
         ['pointermove', 'pointerup', 'pointercancel'].forEach(n => document.removeEventListener(n, n === 'pointermove' ? mv : up)); document.removeEventListener('keydown', esc, true); cancelAnimationFrame(raf); if (!fl) return; if (go) look(last); fl.end(); document.body.classList.remove('pulling'); if (map) map._pull(null); guides = [];
         /* после протяжки браузер пришлёт щелчок по плашке: он не должен добавить второй блок */
         const no = c => { c.preventDefault(); c.stopImmediatePropagation(); }; btn.addEventListener('click', no, true); setTimeout(() => btn.removeEventListener('click', no, true), 0);
-        if (go && to) pullDrop(html, to);
+        if (go && to) to.chip ? JP.chips.drop(word, to.chip) : pullDrop(html, to);
       };
       const up = v => { if (v.type === 'pointerup') last = v; stop(v.type === 'pointerup'); }, esc = v => { if (v.key === 'Escape') { v.preventDefault(); v.stopPropagation(); stop(false); } };
       document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); document.addEventListener('keydown', esc, true);
@@ -581,7 +583,7 @@
   JP.editText = d => {
     const el = JP.elOf(d); if (!el) return;
     const X = JP.fxText, fx = X && X.has(el) && X.read(el); JP.select(d); if (fx) X.strip(el); el.contentEditable = 'true'; ov.classList.add('off'); frame.focus(); el.focus();
-    const g = JP.doc.getSelection(); g.selectAllChildren(el); let done = false;
+    const g = JP.doc.getSelection(); g.selectAllChildren(el); if (JP.wrap.has(el)) g.collapseToEnd(); let done = false;
     const fin = keep => { if (done) return; done = true; ov.classList.toggle('off', UI.mode !== 'edit'); el.removeEventListener('blur', ok); el.removeEventListener('keydown', key); el.removeAttribute('contenteditable');
       const c = el.cloneNode(true); c.querySelectorAll('[data-jps]').forEach(n => n.removeAttribute('data-jps')); if (JP.tidy) JP.tidy(c); if (fx && c.textContent.trim()) X.put(c, fx); const h = c.innerHTML;
       if (keep) JP.change(() => JP.editHtml(all => { all[d.bio].innerHTML = h; })); else { JP.doc.getElementById('jp-bio').innerHTML = JP.bioHtml(); } JP.emit('select'); };
@@ -657,7 +659,7 @@
     /* byKey: контейнер, который выбрался сам после удаления, повторный Delete не трогает */
     del(list, byKey) {
       if (byKey && autoSel && JP.sel === autoSel) return JP.toast('Выбран весь контейнер. Чтобы удалить его, сначала щёлкните по нему');
-      const ds = (list || JP.sel).slice(), nums = ds.filter(d => d.bio !== undefined).map(d => d.bio), site = ds.filter(d => d.site); if (!ds.length) return;
+      const ds = (list || JP.sel).slice(), nums = [...new Set(ds.filter(d => d.bio !== undefined).map(d => JP.wrap.whole(d.bio)))], site = ds.filter(d => d.site); if (!ds.length) return;
       if (!nums.length) return JP.act.hide(site);
       const back = JP.keepScroll(), names = nums.map(n => JP.nameOf({ bio: n })), boxes = [...new Set(nums.map(n => JP.elOf({ bio: n }).parentElement))].filter(e => JP.grid.is(e) && !nums.some(n => JP.elOf({ bio: n }).contains(e)) && JP.grid.fixed(e)).map(e => +e.dataset.jps);
       JP.snap(); site.forEach(putAway); let left = [], stay = [], open = null, selfSet = false;

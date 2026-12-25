@@ -91,11 +91,11 @@
   }
 
   /* ---------- быстрые кнопки в шапке настроек ---------- */
-  const P = { l: ['По левому краю Bio', 'M3 3v18M7 7h13v4H7zM7 14h8v4H7z'], c: ['По центру Bio', 'M12 3v4M12 11v3M12 18v3M4 7h16v4H4zM7 14h10v4H7z'], r: ['По правому краю Bio', 'M21 3v18M4 7h13v4H4zM9 14h8v4H9z'], x: ['Отразить по горизонтали (Shift+H)', 'M12 3v18M9 7v10H3zM15 7v10h6z'], y: ['Отразить по вертикали (Shift+V)', 'M3 12h18M7 9h10V3zM7 15h10v6z'] };
+  const ICON = { l: ['По левому краю Bio', 'M3 3v18M7 7h13v4H7zM7 14h8v4H7z'], c: ['По центру Bio', 'M12 3v4M12 11v3M12 18v3M4 7h16v4H4zM7 14h10v4H7z'], r: ['По правому краю Bio', 'M21 3v18M4 7h13v4H4zM9 14h8v4H9z'], x: ['Отразить по горизонтали (Shift+H)', 'M12 3v18M9 7v10H3zM15 7v10h6z'], y: ['Отразить по вертикали (Shift+V)', 'M3 12h18M7 9h10V3zM7 15h10v6z'] };
   const quick = () => {
-    const { h } = JP.ui, b = (k, go) => { const e = h('button', { class: 'mini', type: 'button', title: P[k][0], 'aria-label': P[k][0], onclick: go }); e.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k][1]}"/></svg>`; return e; };
-    const bio = JP.area && JP.sel.every(d => d.bio !== undefined) && !JP.pseudo; if (JP.pseudo || JP.state) return '';
-    return h('div', { class: 'quick' }, bio && h('div', { role: 'group', 'aria-label': 'Место в Bio' }, h('span', {}, 'Место'), ...['l', 'c', 'r'].map(k => b(k, () => dock(k)))), h('div', { role: 'group', 'aria-label': 'Отразить' }, h('span', {}, 'Отразить'), b('x', () => flip('x')), b('y', () => flip('y'))));
+    const { h } = JP.ui, P = { ...ICON, ...JP.wrap.SIGN }, b = (k, go) => { const e = h('button', { class: 'mini', type: 'button', title: P[k][0], 'aria-label': P[k][0], onclick: go }); e.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k][1]}"/></svg>`; return e; };
+    const txt = JP.sel.length === 1 && JP.sel[0].bio !== undefined && JP.wrap.host(JP.els()[0]); const bio = JP.area && JP.sel.every(d => d.bio !== undefined) && !JP.pseudo; if (JP.pseudo || JP.state) return '';
+    return h('div', { class: 'quick' }, bio && h('div', { role: 'group', 'aria-label': 'Место в Bio' }, h('span', {}, 'Место'), ...['l', 'c', 'r'].map(k => b(k, () => dock(k)))), h('div', { role: 'group', 'aria-label': 'Отразить' }, h('span', {}, 'Отразить'), b('x', () => flip('x')), b('y', () => flip('y'))), txt && h('div', { role: 'group', 'aria-label': 'Картинка в текст' }, h('span', {}, 'Картинка'), b('left', () => JP.wrap.add(JP.sel[0], 'left')), b('right', () => JP.wrap.add(JP.sel[0], 'right'))));
   };
   JP.arrange = { settle, side, dock, flip, quick };
 })();
