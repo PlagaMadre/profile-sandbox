@@ -4,8 +4,7 @@
    Новая подпись: добавьте строку «по-русски => in English». Чего не хватает, видно в JPLang.missing. */
 (function () {
   const DICT = `
-Код длиннее проверенного предела: сайт может не сохранить такое Bio => The code is longer than the tested limit: the site may not save this Bio
-Длина готового кода. Bio такой длины сайт сохраняет, это проверено => Length of the final code. The site is tested to save a Bio this long
+Длина готового кода. Предел примерный => Length of the final code. The limit is approximate
 Меняет цвета, шрифты и рамки всей страницы вместе с плашкой первой фразы. Тексты, картинки, размеры и порядок блоков остаются, как вы их сделали. => Changes the colours, fonts and borders of the whole page, along with the plate of the first line. Texts, pictures, sizes and block order stay the way you made them.
 Теги в текст => Tags in text
 Вытяните плашку прямо в текст: она встанет в строку между словами. Мимо текста она станет отдельным рядом. => Drag a tag right into the text: it sits in the line between words. Dropped outside text, it becomes its own row.

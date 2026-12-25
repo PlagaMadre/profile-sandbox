@@ -125,13 +125,13 @@
   const { UI } = JP, go = n => { if (UI.mode === 'edit') JP.select({ bio: n }); const e = JP.elOf({ bio: n }); if (e) JP.area.reveal(e); };
   const act = (i, what) => { let n = -1; JP.change(S => { const t = JP.tpl(S.html), L = rows(t.content), e = L[i]; if (!e) return; let x = e; if (what === 'del') e.remove(); else if (what === 'copy') { x = apart(e.cloneNode(true), t.content); e.after(x); } else { const o = L[i + what]; if (!o || o.parentElement !== e.parentElement) return; what < 0 ? o.before(e) : o.after(e); } S.html = t.innerHTML; n = [...t.content.querySelectorAll('*')].indexOf(x); }); JP.sel = []; JP.emit('state'); if (n >= 0) go(n); };
   const nameOf = (e, look) => { const s = slotOf(e), k = keyOf(e), D = defs(look), x = s && k && (D[s] && D[s][k] || PLAIN[s] && PLAIN[s][k]); return x ? x[0] : ''; };
-  const LIMIT = 183000, once = s => /head|foot/.test(s);
+  const LIMIT = 250000, once = s => /head|foot/.test(s);
   /* Состав страницы: список частей по порядку, под ним длина кода */
   function drawNow(box) {
     const { h } = JP.ui, R = JP.tpl(JP.S.html).content, look = lookNow(R), L = rows(R), len = JP.S.html.trim() ? JP.area.code().length : 0, ic = (t, p, f, off) => { const b = h('button', { class: 'mini', type: 'button', title: t, 'aria-label': t, disabled: !!off, onclick: f }); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`; return b; };
     const num = e => [...R.querySelectorAll('*')].indexOf(e), k = v => (v / 1000).toFixed(v < 10000 ? 1 : 0);
     const list = L.length ? h('ol', { class: 'partlist' }, L.map((e, i) => { const s = slotOf(e), n = nameOf(e, look), say = texts(e).map(t => t.data.trim()).filter(t => t.length > 1)[0] || ''; return h('li', {}, h('button', { type: 'button', class: 'pl-t', onclick: () => go(num(e)) }, h('small', {}, s ? SLOTS[s][0] : e.classList.contains('bio-pair') ? 'Ряд' : 'Блок'), n ? h('span', {}, n) : h('span', { translate: 'no' }, say.slice(0, 40) || '…')), ic('Выше', 'M12 19V5M6 11l6-6 6 6', () => act(i, -1), !L[i - 1] || L[i - 1].parentElement !== e.parentElement), ic('Ниже', 'M12 5v14M6 13l6 6 6-6', () => act(i, 1), !L[i + 1] || L[i + 1].parentElement !== e.parentElement), ic('Повторить часть', 'M9 9h11v11H9zM5 15H4V4h11v1', () => act(i, 'copy'), once(s)), ic('Убрать часть', 'M6 6l12 12M18 6L6 18', () => act(i, 'del'))); })) : h('p', { class: 'hint' }, 'Пока пусто. Возьмите раскладку целиком или начните с шапки: щёлкните по любой ниже.');
-    box.replaceChildren(list, h('p', { class: 'hint' + (len > LIMIT ? ' over' : '') }, `Длина кода, тысяч знаков: ${k(len)} из ${k(LIMIT)}`, len > LIMIT ? '. Сайт может не сохранить такое Bio, уберите одну из частей' : ''));
+    box.replaceChildren(list, h('p', { class: 'hint' }, `Длина кода, тысяч знаков: ${k(len)} из ${k(LIMIT)}`, len > LIMIT ? '. Сайт может не сохранить такое Bio, уберите одну из частей' : ''));
     const n = {}; R.querySelectorAll('.bio-part').forEach(e => { const x = slotOf(e) + '.' + keyOf(e); n[x] = (n[x] || 0) + 1; }); return n;
   }
   /* Список сверху растёт, а плитка, по которой щёлкнули, остаётся под курсором */
@@ -150,7 +150,7 @@
   const skinned = (look, html) => `<div style="${K.css(look, 'page')}border-radius:0;padding:14px 16px;">${html}</div>`;
   /* Строчка под превью: сколько знаков в готовом коде. Считается тот же код, который уходит в буфер, поэтому пробелы и стили тоже в счёте */
   const meter = document.createElement('span'), sp = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'); let due = 0, seenHtml, seenVis; meter.className = 'codelen'; meter.id = 'codeLen';
-  const measure = () => { due = 0; const vis = JSON.stringify(JP.S.visual); if (seenHtml === JP.S.html && seenVis === vis) return; seenHtml = JP.S.html; seenVis = vis; const n = seenHtml.trim() ? JP.area.code().length : 0, over = n > LIMIT; meter.textContent = `Код: ${sp(n)} из ${sp(LIMIT)} знаков`; meter.classList.toggle('over', over); meter.title = over ? 'Код длиннее проверенного предела: сайт может не сохранить такое Bio' : 'Длина готового кода. Bio такой длины сайт сохраняет, это проверено'; };
+  const measure = () => { due = 0; const vis = JSON.stringify(JP.S.visual); if (seenHtml === JP.S.html && seenVis === vis) return; seenHtml = JP.S.html; seenVis = vis; const n = seenHtml.trim() ? JP.area.code().length : 0; meter.textContent = `Код: ${sp(n)} из ${sp(LIMIT)} знаков`; meter.title = 'Длина готового кода. Предел примерный'; };
   document.getElementById('issuesHead').after(meter); ['state', 'redraw'].forEach(e => JP.on(e, () => { clearTimeout(due); due = setTimeout(measure, 250); })); due = setTimeout(measure, 600);
   window.JPBioParts = { SLOTS, DEFS, PLAIN, TAIL, make, compose, plan, cut, add, act, groups, draw, apart, rows, slotOf };
 })();
