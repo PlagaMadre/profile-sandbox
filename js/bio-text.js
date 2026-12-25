@@ -27,7 +27,7 @@
     mark: ['Маркер', 0, a => `padding:0 .15em;background:linear-gradient(transparent 58%,${a} 58% 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone;`]
   };
   /* Стартовые цвета под дизайн: на светлых страницах светлый перелив не прочитать */
-  const DUO = { win: ['#b8432f', '#2f7a4a'], cute: ['#c0479a', '#6a58c9'], punk: ['#d8ff2a', '#35f1ee'], jan: ['#e8a4ff', '#8fb4ff'], '': ['#ff9db8', '#ffd98a'] }, SOFT = { win: '#ffd37a', cute: '#f8c7dd', punk: '#ff2bb0', '': '#7a4a8f' };
+  const DUO = { win: ['#b8432f', '#2f7a4a'], cute: ['#c0479a', '#6a58c9'], punk: ['#d8ff2a', '#35f1ee'], jan: ['#e8a4ff', '#8fb4ff'], fantasy: ['#f3d9a4', '#b98c55'], '': ['#ff9db8', '#ffd98a'] }, SOFT = { win: '#ffd37a', cute: '#f8c7dd', punk: '#ff2bb0', fantasy: '#6b5434', '': '#7a4a8f' };
   const duo = (k, look) => (/^(mark|deep)$/.test(k) ? [SOFT[look] || SOFT[''], ''] : DUO[look] || DUO['']);
   const FONT = ['Cinzel Decorative', 'Berkshire Swash', 'Grenze Gotisch', 'Pirata One', 'Jim Nightshade', 'Abril Fatface', 'Fraunces', 'Monoton'], fk = f => f.replace(/ /g, '-').toLowerCase();
 
@@ -99,7 +99,7 @@
   };
 
   /* ---------- панель ---------- */
-  const INK = { win: '#30302b', cute: '#8a3f77', punk: '#f1eadb', '': '#ece8f2' }, BACK = { win: '#faf3e7', cute: '#fff0f3', punk: '#24252d', '': '#1b1724' };
+  const INK = { win: '#30302b', cute: '#8a3f77', punk: '#f1eadb', fantasy: '#efe3cc', '': '#ece8f2' }, BACK = { win: '#faf3e7', cute: '#fff0f3', punk: '#24252d', fantasy: '#17151b', '': '#1b1724' };
   const demo = (o, text = 'Your title') => { const k = look(), d = document.createElement('p'); d.setAttribute('style', `margin:0;padding:0 6px;text-align:${o.l && o.l.k === 'drop' ? 'left' : 'center'};font:600 ${o.l && o.l.k === 'drop' ? 20 : 34}px/1.25 Fraunces,serif;color:${INK[k] || INK['']};`); d.textContent = text; put(d, o); return [d.outerHTML, BACK[k] || BACK['']]; };
   const tiles = (L2, now, go) => JP.ui.h('div', { class: 'biotiles two2 textfx' }, L2.map(([k, n, o, text]) => { const [html, bg] = demo(o, text); return JPBioReady.tile(n, html, () => go(k), now === k, false, bg, .62); }));
   const head = () => { const e = picked(); return JP.ui.h('p', { class: 'hint' }, !e ? 'Выделите заголовок или текст на странице, потом выберите эффект.' : hook(e) ? 'Выделена первая фраза. Эффекты заняли бы её место в карточке бота, для неё есть «Плашка для фразы».' : 'Эффект получит выделенный текст. Повторный щелчок по плитке его снимает.'); };

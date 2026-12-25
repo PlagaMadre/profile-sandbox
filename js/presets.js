@@ -22,10 +22,11 @@
   const home = k => HOME[k] ? k : Object.keys(HOME).find(x => HOME[x][1].includes(k)) || 'whole', cur = () => home(UI.part), mine = () => UI.left && UI.tab === 'ready', own = k => !!(JP.doc && P[k].own());
   /* Раскрытые группы. Окно сайта на холсте видно одно: то, чью группу раскрыли или чей вид нажали последним */
   const OPEN = new Set(own2 ? own2.OPEN : ['page', 'bar', 'nick', 'btn', 'list', 'card', 'notif', 'skins', 'pages']), flip = (k, on) => { OPEN[on ? 'add' : 'delete'](k); if (cur() !== 'wins') return; if (on) JP.openWin(k); else if (JP.pop === k) { const x = HOME.wins[1].find(q => OPEN.has(q)); if (x) JP.openWin(x); else JP.select(null); } };
-  let box = null, sub = null; const BOTS = [['card', 'Карточка бота'], ['list', 'Сетка ботов']];
+  let box = null, sub = null, looks = null; const BOTS = [['card', 'Карточка бота'], ['list', 'Сетка ботов']];
   /* Список разделов живёт в самом меню и виден, пока «Шаблоны и пресеты» открыты */
   function side() {
-    const { h } = JP.ui, on = mine(), bots = UI.left && UI.tab === 'card'; work.classList.toggle('treed', on || bots);
+    const { h } = JP.ui, on = mine(), bots = UI.left && UI.tab === 'card', style = own2 && UI.left && UI.tab === 'style'; work.classList.toggle('treed', on || bots || style);
+    if (own2 && !looks) { looks = h('div', { class: 'tree-in', role: 'group', 'aria-label': 'Стиль' }, h('button', { type: 'button', 'aria-pressed': 'true', onclick: () => { $('#pane-style').scrollTop = 0; } }, h('span', {}, JPBioFantasy.NAME))); rail.querySelector('[data-tab=style]').after(looks); } if (looks) { looks.hidden = !style; looks.firstChild.setAttribute('aria-pressed', 'true'); }
     if (!sub) { sub = h('div', { class: 'tree-in', role: 'group', 'aria-label': 'Боты' }, BOTS.map(([k, t]) => h('button', { type: 'button', 'data-bots': k, onclick: () => JP.bots(k) }, h('span', {}, t)))); rail.querySelector('[data-tab=card]').after(sub); }
     sub.hidden = !bots; if (bots) { const k = UI.bots === 'list' ? 'list' : 'card'; sub.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bots === k))); $('#leftTitle').textContent = BOTS.find(x => x[0] === k)[1]; }
     if (!box) { box = h('div', { class: 'tree-in', role: 'group', 'aria-label': 'Шаблоны и пресеты' }, Object.entries(HOME).map(([k, [t]]) => h('button', { type: 'button', 'data-part': k, onclick: () => show(k) }, h('span', {}, t), h('i', { 'aria-hidden': 'true' })))); rail.querySelector('[data-tab=ready]').after(box); }
