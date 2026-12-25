@@ -58,7 +58,7 @@
   /* f: { k, c } своя нарисованная или { url, w, h, o } по ссылке */
   const spec = f => f.url ? { ...f, img: '' } : DRAW[f.k], back = f => `${f.url ? `url('${f.url}')` : art(f.k, f.c || DRAW[f.k].c)} center/100% 100% no-repeat`;
   const PH = 'https://placehold.co/480x720/2a2140/8d7bb5?text=Image', IMG = 'display:block;width:100%;height:auto;object-fit:cover;';
-  const make = (f, src = PH) => { const s = spec(f), g = fit(s); return `<div class="bio-frame" style="display:grid;"><div style="grid-area:1 / 1;min-width:0;padding:${g.pad};"><img src="${src}" style="${IMG}aspect-ratio:${g.ar};${s.img || ''}"></div><div style="grid-area:1 / 1;background:${back(f)};transform:translate(0,0);opacity:.99;pointer-events:none;"></div></div>`; };
+  const make = (f, src = PH) => { const s = spec(f), g = fit(s); return `<div class="bio-frame" style="display:grid;"><div style="grid-area:1 / 1;display:grid;min-width:0;padding:${g.pad};"><img src="${src}" style="${IMG}aspect-ratio:${g.ar};${s.img || ''}"></div><div style="grid-area:1 / 1;background:${back(f)};transform:translate(0,0);opacity:.99;pointer-events:none;"></div></div>`; };
 
   /* ---------- рамка в готовом коде: узнаётся по устройству, классы в код не уходят ---------- */
   const over = e => { const c = e && e.children; return !!c && c.length === 2 && /grid/.test(B.getCss(e, 'display')) && !!c[0].querySelector('img') && c[0].querySelectorAll('img').length === 1 && /none/.test(B.getCss(c[1], 'pointer-events')) && !c[1].children.length && /url\(/.test(B.getCss(c[1], 'background')) && /%/.test(B.getCss(c[0], 'padding')); };

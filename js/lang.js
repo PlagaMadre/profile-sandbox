@@ -4,7 +4,7 @@
    Новая подпись: добавьте строку «по-русски => in English». Чего не хватает, видно в JPLang.missing. */
 (function () {
   const DICT = `
-Лунные врата, анкета на рисовой бумаге, бирки, закрытые карточки, книга удачи, письмо с печатью => Moon gate, facts on rice paper, tags, closed cards, a book of fortune, a sealed letter
+Лунные врата, анкета на рисовой бумаге, бирки, закрытые карточки, шкаф с ящиками, письмо с печатью => Moon gate, facts on rice paper, tags, closed cards, a cabinet with drawers, a sealed letter
 Киноварь => Cinnabar
 Нефрит => Jade
 Индиго => Indigo
@@ -86,7 +86,8 @@
 Дуговые ленты => Arched ribbons
 Буквы в фигурах => Letters in shapes
 С украшением по краям => With ornaments at the ends
-Книга удачи => Book of fortune
+Шкаф с ящиками => Cabinet with drawers
+Пейзаж => Landscape
 Книга счетов => Account book
 Бирки с числами => Tags with numbers
 Парные таблички => Paired boards
