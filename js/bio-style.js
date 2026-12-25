@@ -64,5 +64,7 @@
   };
   /* Рамки для картинок: из стиля страницы, а без него из открытого набора */
   const pics = () => { const k = JPBioSkin.of(JP.tpl(JP.S.html).content); open(join(PACKS[k] ? k : now()[0], 'pic')); };
-  window.JPBioStyle = { PACKS, pics, wrap, group, title, tree, sync, draw, now };
+  /* Новая часть страницы приходит уже в той гамме, которая сейчас на странице */
+  const tint = (e, pk, R) => { const P = PACKS[pk], c = live(R, pk), M = c ? map(first(P), c) : {}; if (!Object.keys(M).length) return; swap([e, ...e.querySelectorAll('*')], M); [...e.querySelectorAll('.bio-fan')].forEach(f => { const q = colorsOf(f), ground = q && q.lac || c.ex && c.ex[0]; if (ground) flip(P, [f, ...f.querySelectorAll('*')], f, ground); }); };
+  window.JPBioStyle = { PACKS, tint, pics, wrap, group, title, tree, sync, draw, now };
 })();

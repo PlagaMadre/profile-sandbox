@@ -196,9 +196,10 @@
   const onNow = () => { const s = sig(JP.S); return Object.keys(JPProfiles.LIST).find(k => kit(k).sig === s); }, blankNow = () => sig(JP.S) === sig(JP.blank());
   const bare = () => window.JPArea ? JP.blank() : Object.assign(JP.blank(), { html: '<div class="bio-banner">\n</div>', theme: JP.emptyTheme() }), bareNow = () => sig(JP.S) === sig(bare());
   const wear = k => { if (onNow() !== k) open(fresh(k), JPLang.t(JPProfiles.LIST[k].name), k); if (JP.area) JP.area.look(); };
-  /* Чистый холст — это уже новая рабочая область: иначе пустота записалась бы поверх открытого шаблона */
-  const canvas = () => { if (bareNow() && !JP.S.css) JP.toast('Холст уже пустой'); else { settle(); leave(); enter(bare(), '', true); JP.toast('Холст чистый. Вернуть как было: Ctrl+Z'); } JP.tab('banner'); up(); };
-  const begin = () => { if (!UI.pid && bareNow() && !JP.S.css) JP.toast('Холст уже пустой'); else open(bare(), ''); JP.tab('banner'); up(); };
+  /* Чистый холст — это уже новая рабочая область: иначе пустота записалась бы поверх открытого шаблона.
+     Вкладка слева остаётся той, в которой человек работал */
+  const canvas = () => { if (bareNow() && !JP.S.css) JP.toast('Холст уже пустой'); else { settle(); leave(); enter(bare(), '', true); JP.toast('Холст чистый. Вернуть как было: Ctrl+Z'); } up(); };
+  const begin = () => { if (!UI.pid && bareNow() && !JP.S.css) JP.toast('Холст уже пустой'); else open(bare(), ''); up(); };
   const up = () => { const w = JP.doc && JP.doc.defaultView; if (w) w.scrollTo({ top: 0, behavior: 'instant' }); };
   /* Лишнее на полке: нетронутые готовые, пустые и точные копии. Открытый шаблон не трогаем */
   const junk = L => { const seen = new Set(), R = new Set([JP.blank(), bare(), ...Object.keys(JPProfiles.LIST).map(fresh)].map(sig)), cur = L.find(p => p.id === UI.pid); const J2 = p => J(p.S) + (p.bot ? p.bot.name : ''); if (cur) seen.add(J2(cur)); return L.filter(p => { if (p === cur) return false; const s = J2(p); if (R.has(sig(Object.assign(JP.blank(), p.S))) || seen.has(s)) return true; seen.add(s); return false; }).map(p => p.id); };

@@ -26,7 +26,8 @@
   function items(at) {
     const L = JP.sel, d = L[0], el = d && JP.elOf(d); if (!el) return [['Добавить блок', null, { sub: () => adds(null) }]];
     const off = JP.isOff(el), eye = off ? ['Показать', () => JP.act.show()] : ['Скрыть', () => JP.act.hide()], some = L.some(x => x.bio !== undefined);
-    if (L.length > 1) return [eye, JP.styleClip && ['Вставить стили', () => JP.act.pasteStyle(), { key: 'Ctrl+Alt+V' }], some && ['Удалить', () => JP.act.del(), { key: 'Del', bad: true }]].filter(Boolean);
+    const A = JP.arrange, place = ['Поставить в Bio', null, { sub: () => [['Слева', () => A.dock('l')], ['По центру', () => A.dock('c')], ['Справа', () => A.dock('r')]] }], mir = ['Отразить', null, { sub: () => [['По горизонтали', () => A.flip('x'), { key: 'Shift+H' }], ['По вертикали', () => A.flip('y'), { key: 'Shift+V' }]] }];
+    if (L.length > 1) return [eye, JP.area && place, mir, JP.styleClip && ['Вставить стили', () => JP.act.pasteStyle(), { key: 'Ctrl+Alt+V' }], some && ['Удалить', () => JP.act.del(), { key: 'Del', bad: true }]].filter(Boolean);
     const bio = d.bio !== undefined, out = [], grid = bio && JP.grid.is(el.parentElement), win = !JP.popOf(el) && !bio && JP.opens(el);
     const deep = at && bio && !JP.isText(el) ? JP.descOf(JP.doc.elementFromPoint(...at)) : d, tx = deep && deep.bio !== undefined && JP.isText(JP.elOf(deep)); if (tx && !off) out.push(['Изменить текст', () => JP.editText(deep), { over: deep === d ? null : deep }]); if (win) out.push(['Открыть окно', () => JP.openWin(win)]);
     if (bio) out.push(['Дублировать', () => JP.act.dup(), { key: 'Ctrl+D' }], ['Сохранить в мои заготовки', () => JP.act.shelve()]); const inn = bio && !off && JPInside.items(el); if (inn) out.push(inn); if (bio || !d.site) out.push(['Добавить после', null, { sub: () => adds(d) }]); out.push(null);
@@ -39,9 +40,9 @@
     const S = JP.siteGrid, able = !off && (bio ? S.bioCan(el) : (q => q && q !== 'card' && !S.is(q))(S.find(el))); if (able) out.push(['Перевести в сетку', () => bio ? S.bioMake(d.bio) : S.make(el)]);
     if (!off) { const kc = !bio && el.closest('.pp-cc-wrapper'), q = kc ? JP.descOf(kc) : d, on = JP.held.has(JP.elOf(q), 'hover'); out.push(null, [on ? 'Отпустить наведение' : kc ? 'Держать карточку раскрытой' : 'Держать наведение', () => { JP.held.set(q, 'hover', !on); JP.emit('redraw'); }]); }
     out.push(null); const u = under(at); if (u.length > 1) out.push(['Выбрать под курсором', null, { sub: () => u }]); if (el.parentElement && el.parentElement.closest(bio ? '#jp-bio [data-jps]' : '#root')) out.push(['Выбрать родителя', () => JP.selectParent(), { key: 'Esc' }]);
-    if (!off) out.push(null, ['Копировать стили', () => { JP.act.copyStyle(); JP.emit('redraw'); }, { key: 'Ctrl+Alt+C' }], ['Вставить стили', () => JP.act.pasteStyle(), { key: 'Ctrl+Alt+V', off: !JP.styleClip }]);
+    if (!off) out.push(null, JP.area && bio && place, mir, ['Копировать стили', () => { JP.act.copyStyle(); JP.emit('redraw'); }, { key: 'Ctrl+Alt+C' }], ['Вставить стили', () => JP.act.pasteStyle(), { key: 'Ctrl+Alt+V', off: !JP.styleClip }]);
     out.push(null, eye); const own = JP.peekBase(d); if (own && Object.values(JP.S.visual).some(v => JP.derived(v, own).some(([k]) => Object.keys(v[k]).some(p => !bio || !/^grid-(column|row)$/.test(p))))) out.push(['Сбросить правки', () => JP.act.reset()]);
-    if (bio) out.push(['Удалить', () => JP.act.del(), { key: 'Del', bad: true }]); return out;
+    if (bio) out.push(['Удалить', () => JP.act.del(), { key: 'Del', bad: true }]); return out.filter(x => x !== false && x !== undefined);
   }
   ov.addEventListener('contextmenu', e => {
     e.preventDefault(); if (!JP.doc) return; const q = JP.at(e), keyb = e.button !== 2 && !e.pointerType, on = keyb || q.raw && JP.els().some(x => x.contains(JP.elOf(q.raw)));

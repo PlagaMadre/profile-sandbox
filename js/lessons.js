@@ -383,7 +383,7 @@
   let was = null, timer = 0, ring = null, card = null, shown = null, wait = 0, moved = null;
   const cur = () => LESSONS[UI.lesson], way = () => UI.lessonWay === 'code' ? 'code' : 'ui', steps = () => cur()[way()], at = () => Math.min(UI.lessonAt || 0, steps().length), live = () => !!(cur() && UI.lessonOn);
   const step = n => { UI.lessonAt = Math.max(0, Math.min(n, steps().length)); if (UI.lessonAt === steps().length && live()) UI.lessonDone = { ...UI.lessonDone, [UI.lesson]: 1 }; { const s = live() && way() === 'ui' && steps()[UI.lessonAt]; if (s && s.free && JP.sel.length) JP.select(null); /* готовые эффекты видны, когда ничего не выбрано */ } was = look(); wait = 0; shown = null; JP.save(); if (live() && way() === 'code' && cur().pop && JP.pop !== cur().pop) { JP.openWin(cur().pop); JP.sel = []; JP.emit('select'); } /* окно видно, пока его пишут */ paintAll(); };
-  const start = clean => { if (clean) JPShelf.begin(); JP.sel = []; JP.emit('select'); UI.lessonOn = true; if (UI.mode !== 'edit') seg('edit').click(); if (way() === 'code') { JP.tab('learn'); } step(0); if (way() === 'code') caret(steps()[0]); };
+  const start = clean => { if (clean) { JPShelf.begin(); JP.tab('banner'); } JP.sel = []; JP.emit('select'); UI.lessonOn = true; if (UI.mode !== 'edit') seg('edit').click(); if (way() === 'code') { JP.tab('learn'); } step(0); if (way() === 'code') caret(steps()[0]); };
   const stop = () => { UI.lessonOn = false; JP.save(); paintAll(); };
   const paintAll = () => { drawCard(); if (UI.tab === 'learn') JP.drawPane('learn'); if (live() && !timer) timer = setInterval(tick, 300); };
 

@@ -123,13 +123,17 @@
   /* Приближенная картинка (группа «Кадр») больше своей рамки, но видна только рамка: по ней и меряем */
   const cropped = (e, r) => { if (e.localName !== 'img') return r; const c = JP.doc.defaultView.getComputedStyle(e), z = parseFloat(c.getPropertyValue('--jp-zoom')) || 1; if (z <= 1 || !/^matrix\(/.test(c.transform) || c.rotate !== 'none') return r; const o = c.transformOrigin.split(' ').map(parseFloat), w = r.width / z, h = r.height / z, s = w / (e.offsetWidth || w), l = r.left + o[0] * s * (z - 1), t = r.top + o[1] * s * (z - 1); return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h }; };
   const rect = e => { const r = cropped(e, e.getBoundingClientRect()); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
-  const move = e => { const v = JP.doc.defaultView.getComputedStyle(e, JP.pseudo || null).translate, r = e.getBoundingClientRect(); if (!v || v === 'none') return [0, 0]; const p = v.split(' '); return [0, 1].map(i => !p[i] ? 0 : p[i].endsWith('%') ? parseFloat(p[i]) / 100 * (i ? r.height : r.width) : parseFloat(p[i])); };
+  const move = e => { const v = JP.doc.defaultView.getComputedStyle(e, JP.pseudo || null).translate, r = e.getBoundingClientRect(); if (!v || v === 'none') return [0, 0]; const p = v.split(' '); return [0, 1].map(i => !p[i] ? 0 : p[i].endsWith('%') ? parseFloat(p[i]) / 100 * (i ? e.offsetHeight || r.height : e.offsetWidth || r.width) : parseFloat(p[i])); };
   JP.moveOf = move;
   /* ---------- поворот ---------- */
   const spin = (x, y, a) => { const t = a * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return [x * c - y * s, x * s + y * c]; };
   const norm = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return a === -180 ? 180 : a; };
   const ownTurn = e => { const m = /^(-?[\d.]+(?:e-?\d+)?)deg$/.exec(JP.doc.defaultView.getComputedStyle(e).rotate); return m ? +m[1] : 0; };
-  const turnOf = e => { const m = /^matrix\(([^)]+)\)/.exec(JP.doc.defaultView.getComputedStyle(e).transform), p = m && m[1].split(',').map(Number); return ownTurn(e) + (p ? Math.atan2(p[1], p[0]) * 180 / Math.PI : 0); };
+  const turnOf = e => { const m = /^matrix\(([^)]+)\)/.exec(JP.doc.defaultView.getComputedStyle(e).transform), p = m && m[1].split(',').map(Number); return ownTurn(e) + (p ? (p[0] * p[3] - p[1] * p[2] < 0 && p[0] < 0 ? Math.atan2(-p[1], -p[0]) : Math.atan2(p[1], p[0])) * 180 / Math.PI : 0); };
+  /* Блок может лежать в повёрнутом или отражённом: сколько это в его собственных осях */
+  const linear = e => { const c = JP.doc.defaultView.getComputedStyle(e), a = ownTurn(e) * Math.PI / 180, s = c.scale && c.scale !== 'none' ? c.scale.split(' ').map(Number) : [1], m = /^matrix\(([^)]+)\)/.exec(c.transform), t = m ? m[1].split(',').map(Number) : [1, 0, 0, 1], X = s[0], Y = s[1] === undefined ? s[0] : s[1], A = [Math.cos(a) * X, Math.sin(a) * X, -Math.sin(a) * Y, Math.cos(a) * Y]; return times(A, t); };
+  const times = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3]];
+  const outer2 = e => { let M = [1, 0, 0, 1]; for (let p = e.parentElement; p && p !== JP.doc.body; p = p.parentElement) M = times(linear(p), M); const D = M[0] * M[3] - M[1] * M[2]; return Math.abs(D) < 1e-6 ? (x, y) => [x, y] : (x, y) => [(M[3] * x - M[2] * y) / D, (M[0] * y - M[1] * x) / D]; };
   const outer = e => { let a = 0; for (let p = e.parentElement; p && p !== JP.doc.body; p = p.parentElement) a += turnOf(p); return norm(a); };
   /* Рамка, повёрнутая вместе с элементом: место без поворота (l, t, w, h) и угол a */
   const frameOf = e => {
@@ -142,10 +146,10 @@
   const DIRS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'], curs = (h, a) => DIRS[(DIRS.indexOf(h) + Math.round(a / 45) + 16) % 8] + '-resize';
   const CURVE = "<path d='M5 15A9.500 9.500 0 0 1 19 15M5 9.500V15h5.500M19 9.500V15h-5.500' fill='none' stroke-linecap='round' stroke-linejoin='round'";
   const curl = a => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g transform='rotate(${Math.round(a)} 12 12)'>${CURVE} stroke='#fff' stroke-width='4.500'/>${CURVE} stroke='#000' stroke-width='2'/></g></svg>`)}") 12 12, grab`;
-  const tr = (x, y) => (Math.round(x) || Math.round(y) ? `${Math.round(x)}px ${Math.round(y)}px` : '');
+  const tr = (x, y, el) => (Math.round(x) || Math.round(y) ? `${JP.area && el ? JP.area.shiftX(el, x) : Math.round(x) + 'px'} ${Math.round(y)}px` : '');
   const inline = e => JP.doc.defaultView.getComputedStyle(e).display === 'inline' ? { display: 'inline-block' } : {};
   const inner = e => { const r = rect(e), c = JP.doc.defaultView.getComputedStyle(e), f = p => parseFloat(c[p]) || 0; return { l: r.l + f('paddingLeft') + f('borderLeftWidth'), r: r.r - f('paddingRight') - f('borderRightWidth'), t: r.t + f('paddingTop') + f('borderTopWidth'), b: r.b - f('paddingBottom') - f('borderBottomWidth') }; };
-  JP.nudge = (dx, dy) => { const L = JP.sel.map(d => [d, move(JP.elOf(d))]); if (!L.length) return; JP.snap('nudge'); L.forEach(([d, m]) => { const s = JP.targetSel(d); JP.put(s, { ...inline(JP.elOf(d)), translate: tr(m[0] + dx, m[1] + dy) }); }); JP.refresh(); JP.emit('geom'); };
+  JP.nudge = (dx, dy) => { const L = JP.sel.map(d => [d, move(JP.elOf(d))]); if (!L.length) return; JP.snap('nudge'); L.forEach(([d, m]) => { const s = JP.targetSel(d); JP.put(s, { ...inline(JP.elOf(d)), translate: tr(...(q => [m[0] + q[0], m[1] + q[1]])(outer2(JP.elOf(d))(dx, dy)), JP.elOf(d)) }); }); JP.refresh(); JP.emit('geom'); };
 
   JP.align = how => {
     const els = JP.els(); if (!els.length) return;
@@ -163,7 +167,7 @@
       o.forEach(i => { D[i][x ? 0 : 1] = at - R[i][a]; at += R[i][w] + gap; });
     } else R.forEach((r, i) => { D[i] = { l: [box.l - r.l, 0], c: [(box.l + box.r - r.l - r.r) / 2, 0], r: [box.r - r.r, 0], t: [0, box.t - r.t], m: [0, (box.t + box.b - r.t - r.b) / 2], b: [0, box.b - r.b] }[how]; });
     const M = els.map(move); JP.snap(); const ds = JP.sel.slice();
-    ds.forEach((d, i) => { const s = JP.targetSel(d); JP.put(s, { ...inline(JP.elOf(d)), translate: tr(M[i][0] + D[i][0], M[i][1] + D[i][1]) }); });
+    ds.forEach((d, i) => { const s = JP.targetSel(d); JP.put(s, { ...inline(JP.elOf(d)), translate: tr(...(q => [M[i][0] + q[0], M[i][1] + q[1]])(outer2(JP.elOf(d))(...D[i])), JP.elOf(d)) }); });
     JP.refresh(); JP.emit('geom');
   };
 
@@ -330,7 +334,7 @@
     if (drag.kind === 'move' && UI.drag === 'flow' && !drag.loose) { drag.flow = JP.sel.length === 1 && JP.sel[0].bio !== undefined; if (!drag.flow) { drag.site = JP.sel.length === 1 && JP.siteFlow(JP.els()[0]); } return; }
     if (drag.alt && drag.kind === 'move' && !JP.pseudo && !JP.state && JP.sel.every(d => d.bio !== undefined)) { JP.target = null; start = JP.els().map(rect); JP.act.twins(); drag.copy = true; if (JP.sel.length !== start.length) start = null; }
     drag.t = JP.sel.map(d => JP.targetSel(d)); const els = JP.els();
-    drag.out = els.map(outer); drag.m = els.map(move); drag.disp = els.map(inline); drag.r0 = els.map(rect); if (start) { /* копия начинает там же, где оригинал */ drag.m = drag.m.map((m, i) => { const q = spin(start[i].l - drag.r0[i].l, start[i].t - drag.r0[i].t, -drag.out[i]); return [m[0] + q[0], m[1] + q[1]]; }); drag.r0 = start; } drag.snap = snapLines(els); if (drag.kind === 'size') drag.stops = stopsFor(els[0]);
+    drag.out = els.map(outer2); drag.m = els.map(move); drag.disp = els.map(inline); drag.r0 = els.map(rect); if (start) { /* копия начинает там же, где оригинал */ drag.m = drag.m.map((m, i) => { const q = drag.out[i](start[i].l - drag.r0[i].l, start[i].t - drag.r0[i].t); return [m[0] + q[0], m[1] + q[1]]; }); drag.r0 = start; } drag.snap = snapLines(els); if (drag.kind === 'size') drag.stops = stopsFor(els[0]);
     drag.many = drag.kind === 'size' && JP.doc.querySelectorAll(drag.t[0]).length > 1;
   }
   /* ---------- блок внутрь другого блока ----------
@@ -353,7 +357,7 @@
   };
   /* mid — блок тянут по сетке: внутрь соседа он попадает только с середины, по краям остаётся обычная перестановка */
   function nestAt(x, y, me, mid) {
-    const bio = JP.doc.getElementById('jp-bio'), home = me.parentElement; let p = JP.doc.elementFromPoint(x, y); if (!p || !bio.contains(p) || me.contains(p)) return null;
+    const bio = JP.doc.getElementById('jp-bio'), home = me.parentElement; let p = JP.doc.elementFromPoint(x, y); if (!p || !bio.contains(p) || me.contains(p)) return null; const S = JP.arrange && JP.arrange.side(x, y, me, k, bio); if (S) return S;
     for (; p && p !== bio; p = p.parentElement) {
       const e = JP.roomIn(p); if (!e || me.contains(e)) continue; const r = rect(p), m = mid && !p.contains(me), q = m ? r.h / 4 : Math.min(6 / k, r.h / 5);
       if (Math.min(y - r.t, r.b - y) < q || m && Math.min(x - r.l, r.r - x) < r.w / 6) continue;
@@ -365,7 +369,7 @@
     if (mid && !JP.area) return null; const L = kidsIn(bio, me); return L.length ? besideOf(L, null, x, y, rect(bio)) : home === bio ? null : { box: null, line: { c: 'target', ...(r => ({ left: r.l, top: r.t, width: r.w, height: r.h }))(rect(bio)), text: 'В Bio' } };
   }
   const nestGuides = (t, x, y, me, copy) => {
-    const q = rect(me), into = t.frame ? `${JPLang.t('Внутрь')}: ${JPLang.t(t.name)}` : '';
+    const q = rect(me), into = t.side ? `${JPLang.t('В одну линию')}: ${JPLang.t(t.name)}` : t.frame ? `${JPLang.t('Внутрь')}: ${JPLang.t(t.name)}` : '';
     guides = [t.frame && t.line.c === 'drop' && { c: 'nest', left: t.frame.l, top: t.frame.t, width: t.frame.w, height: t.frame.h }, t.line, { c: 'ghost lift', left: q.l + x - drag.x, top: q.t + y - drag.y, width: q.w, height: Math.min(q.h, 160), text: [copy ? JPLang.t('Копия') : '', into].filter(Boolean).join('. ') || JP.nameOf(JP.sel[0]) }].filter(Boolean);
   };
   /* Прежнее место в сетке и сдвиг на новом месте не нужны */
@@ -374,7 +378,8 @@
     if (window.JPBio) JP.editHtml(all => { const e = all[d.bio]; if (/grid-/.test(e.getAttribute('style') || '')) P.slice(0, 3).forEach(p => JPBio.setCss(e, p, '')); });
   };
   /* t: { to, after } — рядом с блоком, { box } — в конец блока (null — всё Bio), { box, cell } — в ячейку */
-  JP.dropAt = (n, t, copy) => {
+  JP.dropAt = (n, t, copy) => { if (!JP.area || t.cell) return dropAt(n, t, copy); JP.snap(); JP.hold(() => { dropAt(n, t, copy); JP.arrange.settle(t); }); JP.refresh(); JP.emit('select'); };
+  const dropAt = (n, t, copy) => {
     if (copy) { JP.act.copy(n, t.cell ? { cell: { ...t.cell, box: t.box } } : { drop: t }); if (!t.cell && t.frame !== null) { JP.hold(() => unplace(JP.sel[0])); JP.refresh(); JP.emit('select'); } return; }
     if (t.cell) return JP.grid.moveInto(n, t.box, { c: t.cell.c, r: t.cell.r });
     JP.snap(); let moved = false;
@@ -417,13 +422,13 @@
         const v = near([b.l, (b.l + b.r) / 2, b.r], drag.snap.V), h = near([b.t, (b.t + b.b) / 2, b.b], drag.snap.H);
         if (v && !(e.shiftKey && !dx)) { dx += v.d; guides.push({ c: 'v', left: v.l }); } if (h && !(e.shiftKey && !dy)) { dy += h.d; guides.push({ c: 'h', top: h.l }); }
       }
-      drag.t.forEach((s, i) => { if (drag.t.indexOf(s) === i) JP.put(s, { ...drag.disp[i], translate: tr(...(([a, b]) => [drag.m[i][0] + a, drag.m[i][1] + b])(drag.out[i] ? spin(dx, dy, -drag.out[i]) : [dx, dy])) }); }); live(); return;
+      drag.t.forEach((s, i) => { if (drag.t.indexOf(s) === i) JP.put(s, { ...drag.disp[i], translate: tr(...(([a, b]) => [drag.m[i][0] + a, drag.m[i][1] + b])(drag.out[i](dx, dy)), JP.els()[i]) }); }); live(); return;
     }
     const o = drag.r, h = drag.h, s = drag.t[0], q = {}; drag.unit = drag.unit || { ...(JP.S.visual[UI.scope][s] || {}) }; let L = o.l, Rr = o.r, T = o.t, B = o.b;
     if (h.includes('e')) Rr += dx; if (h.includes('w')) L += dx; if (h.includes('s')) B += dy; if (h.includes('n')) T += dy;
     const west = h.includes('w'), north = h.includes('n');
     if (/[ew]/.test(h)) {
-      const z = toStop(Math.max(8, Rr - L), drag.stops.X, e); west ? L = Rr - z.v : Rr = L + z.v; q.width = z.css || JPUnits.keep(JP.els()[0], 'width', z.v, drag.unit.width); q['max-width'] = 'none'; q['min-width'] = '0'; drag.note = z.text || Math.round(z.v) + ' px';
+      const z = toStop(Math.max(8, Rr - L), drag.stops.X, e); west ? L = Rr - z.v : Rr = L + z.v; q.width = z.css || (JP.area ? JP.area.fluidW(JP.els()[0], z.v, drag.unit.width) : JPUnits.keep(JP.els()[0], 'width', z.v, drag.unit.width)); q['max-width'] = 'none'; q['min-width'] = '0'; drag.note = z.text || Math.round(z.v) + ' px';
       drag.stops.X.forEach(t => { const on = t === z; guides.push({ c: 'stop v' + (on ? ' on' : ''), left: west ? o.r - t.v : o.l + t.v, top: o.t - 12 / k, height: on ? Math.max(o.h, B - T) + 24 / k : 8 / k, ...(on ? { text: t.text } : {}) }); });
     }
     if (/[ns]/.test(h)) {
@@ -434,10 +439,11 @@
     if (o.a) {
       /* У повёрнутого стоперы рисуем подписью: их линии стояли бы не вдоль рамки */
       guides = guides.filter(g => g.c.endsWith(' on') && g.text).map(g => g.text).slice(0, 1).map(text => ({ c: 'rnote', left: (o.l + o.r) / 2, top: (o.t + o.b) / 2, text }));
-      if (!drag.many) { const el = JP.els()[0], f = frameOf(el), m = move(el), ax = h.includes('e') ? -.5 : west ? .5 : 0, ay = h.includes('s') ? -.5 : north ? .5 : 0, at = q => { const p = spin(ax * q.w, ay * q.h, o.a); return [(q.l + q.r) / 2 + p[0], (q.t + q.b) / 2 + p[1]]; }, A = at(o), B2 = at(f), D = spin(A[0] - B2[0], A[1] - B2[1], -drag.out[0]); if (Math.hypot(...D) > .6) { JP.put(s, { translate: tr(m[0] + D[0], m[1] + D[1]) }); live(); } }
+      if (!drag.many) { const el = JP.els()[0], f = frameOf(el), m = move(el), ax = h.includes('e') ? -.5 : west ? .5 : 0, ay = h.includes('s') ? -.5 : north ? .5 : 0, at = q => { const p = spin(ax * q.w, ay * q.h, o.a); return [(q.l + q.r) / 2 + p[0], (q.t + q.b) / 2 + p[1]]; }, A = at(o), B2 = at(f), D = drag.out[0](A[0] - B2[0], A[1] - B2[1]); if (Math.hypot(...D) > .6) { JP.put(s, { translate: tr(m[0] + D[0], m[1] + D[1], el) }); live(); } }
     } else if (!drag.many) { /* держим противоположный край на месте */
       const el = JP.els()[0], r = rect(el), m = move(el), fx = /[ew]/.test(h) ? (h.includes('w') ? o.r - r.r : o.l - r.l) : 0, fy = /[ns]/.test(h) ? (h.includes('n') ? o.b - r.b : o.t - r.t) : 0;
-      if (Math.abs(fx) > .6 || Math.abs(fy) > .6) { JP.put(s, { translate: tr(m[0] + fx, m[1] + fy) }); live(); }
+      if (JP.area && JP.area.soleRoot(el)) { JP.put(s, { translate: '', 'margin-left': 'auto', 'margin-right': 'auto' }); live(); }
+      else if (Math.abs(fx) > .6 || Math.abs(fy) > .6) { const q = drag.out[0](fx, fy); JP.put(s, { translate: tr(m[0] + q[0], m[1] + q[1], el) }); live(); }
     }
   };
   ov.addEventListener('pointermove', onMove);
@@ -505,6 +511,7 @@
   const near1 = (L, x, y) => { let b = null; L.forEach(e => { const r = rect(e); if (!r.w && !r.h) return; const q = Math.hypot(Math.max(r.l - x, 0, x - r.r), Math.max(r.t - y, 0, y - r.b)); if (!b || q < b.q) b = { q, e, r }; }); return b; };
   function pullTo(x, y, free) {
     const bio = JP.doc.getElementById('jp-bio'), area = bio.closest('.pp-uc-about-me') || bio, a = rect(area), pad = 12 / k; if (JP.area ? false : free || x < a.l - pad || x > a.r + pad || y < a.t - pad || y > a.b + pad) return { free: true, x, y };
+    const S = JP.area && JP.arrange.side(x, y, null, k, bio); if (S) return { ...S, line: { ...S.line, text: `${JPLang.t('В одну линию')}: ${JPLang.t(S.name)}` } };
     const beside = (L, box) => besideOf(L, box, x, y, a), own = e => kidsIn(e);
     let p = JP.doc.elementFromPoint(x, y); if (!p || !bio.contains(p)) { const n = near1([...bio.children].filter(c => JP.grid.is(c) || c.matches('.bio-banner')), x, y); all = near1(own(bio), x, y); /* ближе всего баннер — блок встаёт в него, а не под ним */ p = n && (n.q < 40 / k || all && all.e === n.e) ? n.e : bio; }
     for (; p && p !== bio; p = p.parentElement) {
@@ -533,7 +540,7 @@
         const r = rect(JP.elOf({ bio: n })); JP.put(s, { left: Math.round(t.x - r.l) + 'px', top: Math.round(t.y - r.t) + 'px' });
         /* На узком экране точное место потерялось бы, поэтому там блок встаёт в общий поток */
         if (UI.scope === 'base') (away ? ['tablet', 'mobile'] : ['mobile']).forEach(m => { const V = JP.S.visual[m]; V[s] = { ...V[s], position: 'static', translate: 'none', width: 'auto', 'max-width': '100%', 'grid-column': '1 / -1' }; });
-      } else { const b = t.box !== null && t.box !== undefined && JP.elOf({ bio: n }).parentElement; if (b && b.dataset.jps !== undefined) JPFlex.fresh(b, n); }
+      } else { const b = t.box !== null && t.box !== undefined && JP.elOf({ bio: n }).parentElement; if (JP.area) JP.arrange.settle(t); else if (b && b.dataset.jps !== undefined) JPFlex.fresh(b, n); }
       JP.refresh();
     });
     JP.emit('select'); JP.emit('redraw');
@@ -688,6 +695,6 @@
   ov.addEventListener('keydown', e => {
     const st = e.shiftKey ? 10 : 1, a = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
     if (a) { e.preventDefault(); const el = JP.sel.length === 1 && JP.els()[0]; if (UI.drag === 'flow' && el && el.closest('[data-jps]') && JP.grid.is(el.parentElement)) { const i = JP.grid.items(el.parentElement).find(q => q.n === JP.sel[0].bio); if (i) JP.grid.place(i.n, { c: i.c + Math.sign(a[0]), r: i.r + Math.sign(a[1]) }); } else JP.nudge(...a); } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); JP.act.del(null, true); } else if (e.key === 'Escape') JP.selectParent();
-    else if (e.ctrlKey && e.code === 'KeyD' && JP.sel.length && JP.sel.every(d => d.bio !== undefined)) { e.preventDefault(); JP.act.dup(); }
+    else if (e.ctrlKey && e.code === 'KeyD' && JP.sel.length && JP.sel.every(d => d.bio !== undefined)) { e.preventDefault(); JP.act.dup(); } else if (e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && /^Key[HV]$/.test(e.code) && JP.sel.length && !JP.pseudo) { e.preventDefault(); JP.arrange.flip(e.code === 'KeyH' ? 'x' : 'y'); }
   });
 })();

@@ -67,6 +67,14 @@
     const t = JP.tpl(JP.S.html); if (num) t.content.querySelectorAll('*').forEach((e, i) => e.setAttribute('data-b', i)); const f = stretch(bake(t.innerHTML, parts().join('\n')));
     f.querySelectorAll('[data-bio-own]').forEach(e => e.removeAttribute('data-bio-own')); f.querySelectorAll('[class]').forEach(e => { [...e.classList].filter(c => /^(jp-\d+|bio-[\w-]+)$/.test(c)).forEach(c => e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); }); return f;
   }
+  /* То же дерево, но правки мышкой уже внутри тегов, а служебные классы на месте: с ним работает проверка вёрстки */
+  const inline = () => bake(JP.S.html, parts()[1]);
+  /* Размеры и сдвиги мышкой пишутся долями: у читателя другая ширина окна, и пиксели разошлись бы */
+  const frameW = () => { const b = JP.doc && JP.doc.getElementById('jp-bio'); return b && b.clientWidth || 622; }, soleRoot = e => !!e && !!e.parentElement && e.parentElement.id === 'jp-bio' && [...e.parentElement.children].filter(x => !JPBioHook.is(x)).length === 1;
+  const slides = e => { for (let p = e.parentElement; p && p.id !== 'jp-bio'; p = p.parentElement) if (/auto|scroll/.test(JP.doc.defaultView.getComputedStyle(p).overflowX)) return true; return false; };
+  const fluidW = (e, v, raw) => { if (soleRoot(e)) return Math.min(100, JPUnits.to(e, 'width', v, 'px', '%', '', true)) + '%'; const q = JPUnits.read(raw); if (v < 97 || slides(e) || q && q.u && !/^(px|%)$/.test(q.u)) return JPUnits.keep(e, 'width', v, raw); return JPUnits.to(e, 'width', v, 'px', '%', '', true) + '%'; };
+  const grows = e => { const s = JP.peekBase0({ bio: +e.dataset.jps }), w = (s && JP.S.visual.base[s] || {}).width || B.getCss(e, 'width'); return /%$/.test(w) || !w && e.localName !== 'img' && !/^inline/.test(JP.doc.defaultView.getComputedStyle(e).display) && e.offsetWidth > frameW() * .3; };
+  const shiftX = (e, x) => Math.abs(x) < 8 || e.dataset.jps === undefined ? Math.round(x) + 'px' : grows(e) ? +(x / Math.max(1, e.offsetWidth) * 100).toFixed(2) + '%' : `calc(clamp(302px,50vw - 107px,2400px)*${(x / frameW()).toFixed(4)})`;
   const code = () => { const d = document.createElement('div'); d.append(ready()); return B.mini(quotes(d.innerHTML)); };
   JP.exportCode = part => part === 'css' ? '' : B.pretty(code()); JP.buildHtml = () => code();
   JPNow.code = x => x; JPNow.undo = x => x;
@@ -89,6 +97,7 @@
     if (lost.state) out.push({ level: 'cut', where: 'view', line: 0, msg: 'Наведение, ::before и ::after в Bio бота не работают: таких правил в теге не бывает' });
     if (lost.media) out.push({ level: 'risk', where: 'view', line: 0, msg: 'Отдельных правил для телефона в Bio бота нет: один код на все экраны' });
     spill().forEach(([msg, n]) => out.push({ level: 'risk', where: 'view', line: 0, msg, pick: go(n) }));
+    if (window.JPBioCheck) out.push(...JPBioCheck.issues());
     if (JP.picIssues) out.push(...JP.picIssues());
     const o = { cut: 0, error: 1, pic: 2, risk: 3, info: 4, good: 5 }; JP.issues = out.sort((a, b) => o[a.level] - o[b.level]); JP.emit('issues');
   }, 350); };
@@ -134,7 +143,7 @@
   JP.on('doc', swap);
   const NAMES = { h1: 'Заголовок', h2: 'Заголовок', h3: 'Заголовок', h4: 'Заголовок', h5: 'Заголовок', h6: 'Заголовок', details: 'Раскрывашка', summary: 'Шапка раскрывашки', ol: 'Список', blockquote: 'Цитата', hr: 'Линия', table: 'Таблица', tr: 'Строка', td: 'Ячейка', th: 'Ячейка', strong: 'Выделенный текст', em: 'Курсив', i: 'Курсив' };
   const name = JP.blockName; JP.blockName = e => {
-    if (NAMES[e.localName]) return NAMES[e.localName]; if (!/^(div|span|section|article)$/.test(e.localName)) return name(e);
+    const sl = window.JPBioParts && e.classList.contains('bio-part') && JPBioParts.SLOTS[JPBioParts.slotOf(e)]; if (sl) return sl[0]; if (e.classList.contains('bio-pair')) return 'Ряд'; if (NAMES[e.localName]) return NAMES[e.localName]; if (!/^(div|span|section|article)$/.test(e.localName)) return name(e);
     if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) return 'Текст'; if (!e.children.length) return /background|border|box-shadow|clip-path/.test(e.getAttribute('style') || '') ? 'Украшение' : 'Пустой блок'; const d = B.getCss(e, 'display'); return /grid/.test(d) ? 'Сетка' : /flex/.test(d) ? 'Ряд' : 'Блок';
   };
   $('#cmpTitle').textContent = 'Bio на разных экранах'; const rail = $('#rail [data-tab=demo]'); if (rail) rail.lastChild.data = 'Бот';
@@ -203,7 +212,7 @@
     st.textContent = 'html{zoom:2.28}' + calm; d.head.append(st); return '<!doctype html>' + d.documentElement.outerHTML;
   };
   /* Окно «Все экраны»: та же страница бота, только для просмотра, с тем кодом, который копируется */
-  const sheets = [['Компьютер', wide], ['Телефон', small]], kindOf = w => (w <= 768 ? 'phone' : 'desk');
+  const sheets = [['Компьютер', wide], ['Страница отдалена', 2504], ['Телефон', small]], kindOf = w => (w <= 768 ? 'phone' : 'desk');
   const sheet = w => B.doc(kindOf(w)).replace('data-slot="bio"', 'data-slot="bio" id="jp-bio"').replace('</head>', () => (w <= 768 ? '<style>html{scrollbar-width:none}</style></head>' : '</head>'));
   const dress = (d, w) => { d.getElementById('jp-bio').replaceChildren(d.importNode(B.render(ready()).out, true)); bot(d, kindOf(w)); around(d); };
   /* Карточка бота, как в ленте и в профиле: та же вёрстка сайта, в описании то, что останется от Bio */
@@ -230,5 +239,5 @@
   JP.on('size', () => 0);
   /* Из «Свойств» выделенного: к рамке картинки и к эффектам текста */
   const shortcuts = (h, el) => { const go = (t, k) => h('button', { class: 'btn full', type: 'button', onclick: () => JPPresets.show(k) }, t); return [...(el.localName === 'img' ? JPBioFrames.props(h) : []), JPBioScreen.of(el) && go('Заставка экрана', 'screen'), JPBioText.isText(el) && !el.closest('.bio-hook') && go('Шрифт и эффекты', 'fonts')].filter(Boolean); };
-  JP.area = { shortcuts, tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, adds, drawBot, crop, HIDE, DEV, code, bake, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
+  JP.area = { shortcuts, tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, adds, drawBot, crop, HIDE, DEV, code, bake, inline, fluidW, shiftX, soleRoot, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
 })();
