@@ -27,6 +27,6 @@
   window.JPBioMatch = {
     /* Для дизайнов в js/bio-skin.js */
     KIT: { jbg, wbg, cbg, pbg, plump, T, slab, dots },
-    UNDER: { jan: ['Janitor 2.0', jbg], win: ['Окно', wbg], cute: ['Hypercute', cbg], punk: ['Anime-punk', pbg] }
+    UNDER: { jan: ['Janitor 2.0', jbg], cute: ['Hypercute', cbg], punk: ['Anime-punk', pbg] }
   };
 })();

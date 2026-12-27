@@ -483,6 +483,8 @@ JP.emptyTheme = () => ({ ...EMPTY.theme });
     /* Вид целиком переносится на любой другой элемент */
     if (!hidden && !JP.pseudo && !JP.area) add(JP.held.panel(d));
     if (!hidden) add(JP.stylePanel());
+    /* Слова бегущей строки всегда на виду, без раскрытия */
+    if (bio && !JP.pseudo && !hidden) { const run = JPTape.panel(el); if (run.length) add(h('div', { class: 'tapebox' }, h('h4', {}, 'Бегущая строка'), run)); }
     if (chain.length) { const g = group('Ветка', branch(chain.map(q => q[0]), el)); g.classList.add('brgrp'); add(g); }
     if (JP.state) add(h('div', { class: 'statebar' }, h('span', {}, 'Сейчас меняется состояние ', h('b', {}, JP.groups.stateName(JP.state))), h('button', { class: 'btn small', onclick: () => { JP.state = ''; JP.mark(); drawInsp(); } }, 'К обычному'))); if (hidden) add(h('p', { class: 'hint' }, 'Элемент скрыт. Закрытый глаз вверху вернёт его.')); if (op) add(h('button', { class: 'btn full', style: 'margin-bottom:12px', onclick: () => JP.openWin(op) }, 'Открыть окно этой кнопки'));
     if (JP.tagOf(el) && UI.tab !== 'tags' && !(UI.tab === 'ready' && JPPresets.home(UI.part) === 'bots')) add(group('Примеры тегов', JP.tagExamples(el.closest('.pp-cc-wrapper'))));

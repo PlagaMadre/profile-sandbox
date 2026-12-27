@@ -121,7 +121,7 @@
     const cell = JP.grid.cell, box = cell && JP.grid.current(); if (box && +box.dataset.jps === cell.box) return JP.grid.add(fit(B.mini(html)));
     const sel = JP.sel.length === 1 && JP.sel[0].bio !== undefined ? JP.sel[0].bio : -1; let n = -1;
     JP.change(() => JP.editHtml((all, root) => {
-      const node = JP.tpl(fit(B.mini(html))).content.firstElementChild, own = [...root.children].filter(e => !JPBioHook.is(e)), one = own.length === 1 && own[0], box = one && one.localName === 'div' && [...one.children].some(x => B.BLOCK.has(x.localName)) ? one : null; let at = all[sel];
+      const node = JP.tpl(fit(B.mini(html))).content.firstElementChild, own = [...root.children].filter(e => !JPBioHook.is(e)), one = own.length === 1 && own[0], box = one && one.localName === 'div' && !one.classList.contains('bio-fan') && [...one.children].some(x => B.BLOCK.has(x.localName)) ? one : null; let at = all[sel];
       while (at && at.parentElement && (/^(p|h[1-6]|summary|blockquote|li|ul|ol|table|tbody|thead|tr|td|th|a|dl)$/.test(at.parentElement.localName) || !B.BLOCK.has(at.localName))) at = at.parentElement;
       if (at && at !== box) at.after(node); else if (box) { const end = box.lastElementChild; end && end.classList.contains('bio-deco') && end !== box.firstElementChild ? end.before(node) : box.append(node); } else root.append(node); n = [...root.querySelectorAll('*')].indexOf(node);
     })); JP.select({ bio: n }); const e = JP.elOf({ bio: n }); if (e) reveal(e);
@@ -141,7 +141,7 @@
     const icon = JPIcon.block; JPIcon.block = k => (mine[k] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${mine[k][2]}"/></svg>` : icon(k));
   };
   JP.on('doc', swap);
-  const NAMES = { h1: 'Заголовок', h2: 'Заголовок', h3: 'Заголовок', h4: 'Заголовок', h5: 'Заголовок', h6: 'Заголовок', details: 'Раскрывашка', summary: 'Шапка раскрывашки', ol: 'Список', blockquote: 'Цитата', hr: 'Линия', table: 'Таблица', tr: 'Строка', td: 'Ячейка', th: 'Ячейка', strong: 'Выделенный текст', em: 'Курсив', i: 'Курсив' };
+  const NAMES = { h1: 'Заголовок', h2: 'Заголовок', h3: 'Заголовок', h4: 'Заголовок', h5: 'Заголовок', h6: 'Заголовок', marquee: 'Бегущая строка', details: 'Раскрывашка', summary: 'Шапка раскрывашки', ol: 'Список', blockquote: 'Цитата', hr: 'Линия', table: 'Таблица', tr: 'Строка', td: 'Ячейка', th: 'Ячейка', strong: 'Выделенный текст', em: 'Курсив', i: 'Курсив' };
   const name = JP.blockName; JP.blockName = e => {
     const sl = window.JPBioParts && e.classList.contains('bio-part') && JPBioParts.SLOTS[JPBioParts.slotOf(e)]; if (sl) return sl[0]; if (e.classList.contains('bio-pair')) return 'Ряд'; if (NAMES[e.localName]) return NAMES[e.localName]; if (!/^(div|span|section|article)$/.test(e.localName)) return name(e);
     if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) return 'Текст'; if (!e.children.length) return /background|border|box-shadow|clip-path/.test(e.getAttribute('style') || '') ? 'Украшение' : 'Пустой блок'; const d = B.getCss(e, 'display'); return /grid/.test(d) ? 'Сетка' : /flex/.test(d) ? 'Ряд' : 'Блок';
