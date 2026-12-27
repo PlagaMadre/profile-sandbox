@@ -27,6 +27,8 @@
     const mid = e => { const b = box(e); return (b.top + b.bottom) / 2; }, past = (e, dn) => dn ? mid(e) < cy || box(e).bottom < r.bottom : mid(e) > cy || box(e).top > r.top, up = L.filter(e => at(e) < me && past(e, false))[0], down = L.filter(e => at(e) > me && past(e, true)).pop();
     return up ? { to: up, after: false, u } : down ? { to: down, after: true, u } : { gap: true, u };
   }
+  /* Блок, который положили поверх нарочно, несёт метку: ни стрелки, ни «Исправить» его место не трогают. В готовый код метка не идёт */
+  const OVER = 'bio-over', laid = e => e.classList.contains(OVER), mark = on => { const L = JP.sel.filter(d => d.bio !== undefined && laid(JP.elOf(d)) !== on); if (!L.length) return; JP.editHtml(all => L.forEach(d => { const e = all[d.bio]; e.classList.toggle(OVER, on); if (!e.classList.length) e.removeAttribute('class'); })); JP.render(); };
   /* Куда встанет блок, вынесенный из своего места: те же правила, что в режиме «По сетке» */
   const beyond = (e, q) => { if (!JP.canNest(e)) return null; e.style.pointerEvents = 'none'; const t = JP.nestAt(q.out[0], q.out[1], e); e.style.pointerEvents = ''; return t && !t.cell ? t : null; };
   const line = e => { const q = plan(e); if (q && q.out) { const t = beyond(e, q); return t && t.line || null; } if (!q || !q.to) return null; const r = box(q.to); return q.row ? { c: 'drop', left: (q.after ? r.right : r.left) - 2, top: r.top, height: r.height } : { c: 'drop', left: r.left, top: (q.after ? r.bottom : r.top) - 2, width: r.width }; };
@@ -43,7 +45,7 @@
   /* still: стрелки и поля с числами меняют расстояние, но не порядок */
   function land(still) {
     const e = el(), d = JP.sel[0]; if (!fits(e, JP.sel)) return; JP.hold(() => {
-      if (!still) keep(d); const dy = shiftY(el()) + inTag(d.bio), q = Math.abs(dy) < LEAST && Math.abs(JP.moveOf(el())[0]) < LEAST ? null : plan(el()); if (!q) return;
+      if (!still) { mark(false); keep(d); } const dy = shiftY(el()) + inTag(d.bio), q = Math.abs(dy) < LEAST && Math.abs(JP.moveOf(el())[0]) < LEAST ? null : plan(el()); if (!q) return;
       if (q.out) {
         const t = !still && beyond(el(), q); if (!t) return; drop(d, true); JP.dropAt(d.bio, t); tell(); return;
       }
@@ -56,6 +58,8 @@
       JP.put(JP.targetSel(d), { 'margin-top': soft(m) }); JP.render(); if (mates(q.u).length) tell();
     });
   }
-  let timer = 0; const later = () => { clearTimeout(timer); const n = JP.sel[0] && JP.sel[0].bio; timer = setTimeout(() => { if (JP.sel.length === 1 && JP.sel[0].bio === n && JP.doc) { land(true); JP.refresh(); JP.emit('geom'); } }, 700); };
-  window.JPBioFlow = { plan, line, land, later, soft };
+  /* После стрелок пересчёт ждёт, пока человек закончит. Если он уже тянет блок мышью или правит текст, пересчёт завершается до этого, иначе сдвиг посчитается дважды */
+  let timer = 0, due = null; const flush = () => { clearTimeout(timer); const go = due; due = null; if (go) go(); };
+  const later = () => { clearTimeout(timer); due = null; const n = JP.sel[0] && JP.sel[0].bio; if (JP.sel.length !== 1 || n === undefined || laid(el())) return; due = () => { if (JP.sel.length === 1 && JP.sel[0].bio === n && JP.doc) { land(true); JP.refresh(); JP.emit('geom'); } }; timer = setTimeout(flush, 700); };
+  window.JPBioFlow = { plan, line, land, later, flush, mark, laid, soft };
 })();

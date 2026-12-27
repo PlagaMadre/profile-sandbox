@@ -283,7 +283,7 @@
   const near = (pos, lines) => { let best = null; pos.forEach(p => lines.forEach(l => { const d = l - p; if (Math.abs(d) < 6 / k && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, l }; })); return best; };
 
   ov.addEventListener('pointerdown', e => {
-    if (e.button || !JP.doc) return; ov.focus({ preventScroll: true }); const [x, y] = pt(e), h = e.target.dataset && e.target.dataset.h;
+    if (e.button || !JP.doc) return; if (window.JPBioFlow) JPBioFlow.flush(); ov.focus({ preventScroll: true }); const [x, y] = pt(e), h = e.target.dataset && e.target.dataset.h;
     const rh = e.target.dataset && e.target.dataset.r;
     const gp = e.target.closest && e.target.closest('.gaph'); if (gp) { const S = JP.space(), A = S && S[gp.dataset.gap]; if (!A) return; drag = { kind: 'gap', ax: gp.dataset.gap, i: +gp.dataset.i, x, y, A, v0: A.v, v: Math.round(A.v) }; ov.setPointerCapture(e.pointerId); return; }
     if (e.target.dataset && e.target.dataset.turn) { const el = JP.els()[0], f = rect(el), cx = (f.l + f.r) / 2, cy = (f.t + f.b) / 2; drag = { kind: 'rot', x, y, cx, cy, a0: ownTurn(el), from: Math.atan2(y - cy, x - cx) }; }
@@ -500,7 +500,7 @@
       }
     }
     if (d.kind === 'rot') { const s = JP.sel[0]; JP.putTurn(s, parseFloat((JP.S.visual[UI.scope][d.t[0]] || {}).rotate) || 0); }
-    if (d.kind === 'move' && d.t && !d.site && !d.flow && window.JPBioFlow && e.type === 'pointerup' && !e.ctrlKey && !e.metaKey) JPBioFlow.land();
+    if (d.kind === 'move' && d.t && !d.site && !d.flow && window.JPBioFlow && e.type === 'pointerup') e.ctrlKey || e.metaKey ? JPBioFlow.mark(true) : JPBioFlow.land();
     if (d.site && d.drop) d.site.move(d.site.at, d.drop.to, d.drop.after);
     if (d.flow && d.can && d.drop) { if (e.type !== 'pointerup') { JP.dropSnap(); return; } JP.dropSnap(); JP.dropAt(JP.sel[0].bio, d.drop, dupe); return; }
     if (d.flow && dupe) { JP.dropSnap(); JP.act.copy(JP.sel[0].bio, { drop: d.drop }); return; }
@@ -585,6 +585,7 @@
   /* ---------- правка текста двойным щелчком ---------- */
   JP.isText = el => el && el.closest('[data-jps]') && el.textContent.trim() && [...el.children].every(c => /^(b|i|u|s|em|strong|span|br|small|mark|a|font|code|sup|sub)$/.test(c.localName));
   JP.editText = d => {
+    if (window.JPBioFlow) JPBioFlow.flush();
     const el = JP.elOf(d); if (!el) return;
     const X = JP.fxText, fx = X && X.has(el) && X.read(el); JP.select(d); if (fx) X.strip(el); el.contentEditable = 'true'; ov.classList.add('off'); frame.focus(); el.focus();
     const g = JP.doc.getSelection(); g.selectAllChildren(el); if (JP.wrap.has(el)) g.collapseToEnd(); let done = false;

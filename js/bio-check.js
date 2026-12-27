@@ -25,6 +25,7 @@
   const suspect = (e, top) => { if (top && (cap(e) || zoomed(e))) return true; const w = px(B.getCss(e, 'width')), s = shift(e), H = px(B.getCss(e, 'height')); return w >= 97 || top && w || s && s.px && (Math.abs(s.x) >= 8 || top && Math.abs(s.y) >= 1 || Math.abs(s.y) >= 24) || s && /%$/.test(s.xu) && (Math.abs(parseFloat(s.xu)) >= 60 || over(e) > 103) || H > 24 && own(e); };
   /* Лента, которую листают вбок, и ширина с потолком в процентах и так ведут себя хорошо */
   const calm = e => { if (/%|fit|min\(/.test(B.getCss(e, 'max-width'))) return true; for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(B.getCss(p, 'overflow-x') + B.getCss(p, 'overflow'))) return true; return false; };
+  const laid = e => e.classList.contains('bio-over');
   const tops = R => [...R.children].filter(e => !JPBioHook.is(e) && B.BLOCK.has(e.localName));
   const marks = () => { const f = JP.area.inline(); f.querySelectorAll('*').forEach((e, i) => e.setAttribute('data-jps', i)); return f; };
 
@@ -51,7 +52,7 @@
         /* Самый внешний блок сайт сам растягивает на всю рамку */
         if (cap(e) || zoomed(e)) { Object.assign(to, { 'max-width': '', zoom: '' }); why.add('cap'); }
         if (w && (w > PHONE[1] || w > base * .8)) { Object.assign(to, { width: '', 'max-width': '', 'min-width': '' }); why.add('root'); fluid.add(e); }
-        if (s && s.px && (Math.abs(s.x) >= 2 || Math.abs(s.y) >= 2)) { tx = ''; if (Math.abs(s.x) >= 8) why.add('root'); }
+        if (s && s.px && !laid(e) && (Math.abs(s.x) >= 2 || Math.abs(s.y) >= 2)) { tx = ''; if (Math.abs(s.x) >= 8) why.add('root'); }
       } else {
         const F = g.desk.full, r = F ? w / F : 0;
         if (w >= 97 && !calm(e) && g.desk.seen && (r >= .5 || w > g.phone.full + 4)) { to.width = r >= .92 ? '100%' : r1(r * 100) + '%'; if (e.localName === 'img') to.height = B.getCss(e, 'aspect-ratio') || !px(B.getCss(e, 'height')) ? B.getCss(e, 'height') : 'auto'; why.add('width'); fluid.add(e); }
@@ -71,12 +72,14 @@
   }
   /* Блоки, которые переставили перетаскиванием: на месте они держатся сдвигом вверх и вниз, а высота соседей на каждом экране своя. Порядок берётся с той ширины, где они меньше всего лежат друг на друге */
   function stack(all, at, slot, HOME, V, out) {
-    const line = e => { const s = shift(e), x = at.get(+e.dataset.jps), P = x && x.parentElement; return s && (s.px || Math.abs(parseFloat(s.xu)) < 8 || over(e) > 103) && s.yu.endsWith('px') && Math.abs(s.y) >= 24 && P && /^(block|flow-root|list-item)$/.test(V.getComputedStyle(P).display) && x.offsetWidth >= HOME[1] * .4 ? { e, s } : null; };
+    const line = e => { const s = shift(e), x = at.get(+e.dataset.jps), P = x && x.parentElement; return s && !laid(e) && (s.px || Math.abs(parseFloat(s.xu)) < 8 || over(e) > 103) && s.yu.endsWith('px') && Math.abs(s.y) >= 24 && P && /^(block|flow-root|list-item)$/.test(V.getComputedStyle(P).display) && x.offsetWidth >= HOME[1] * .4 ? { e, s } : null; };
     const moved = all.map(line).filter(Boolean); if (!moved.length) return; const homes = [...new Set(moved.map(m => m.e.parentElement).filter(Boolean))], orders = [];
     homes.forEach(P => {
       const kids = [...P.children], K = kids.filter(k => B.BLOCK.has(k.localName) && !JPBioHook.is(k)); if (K.length < 2 || K.length !== kids.length) return; let best = null;
-      [HOME, [1458, 622], [1904, 845]].forEach(z => { size(slot, z); const R = K.map((k, i) => { const r = at.get(+k.dataset.jps).getBoundingClientRect(); return { k, i, a: r.top, b: r.bottom }; }).sort((x, y) => x.a + x.b - y.a - y.b || x.i - y.i), lay = R.slice(1).reduce((n, r, i) => n + Math.max(0, R[i].b - r.a), 0); if (!best || lay < best.lay) best = { lay, R }; });
-      if (best.R.some((r, i) => r.k !== K[i])) orders.push([P, best.R.map(r => +r.k.dataset.jps)]);
+      [HOME, [1458, 622], [1904, 845]].forEach(z => { size(slot, z); const R = K.filter(k => !laid(k)).map((k, i) => { const r = at.get(+k.dataset.jps).getBoundingClientRect(); return { k, i, a: r.top, b: r.bottom }; }).sort((x, y) => x.a + x.b - y.a - y.b || x.i - y.i), lay = R.slice(1).reduce((n, r, i) => n + Math.max(0, R[i].b - r.a), 0); if (!best || lay < best.lay) best = { lay, R }; });
+      /* Положенные поверх остаются между теми же соседями, порядок ищется для остальных */
+      const rest = best.R.map(r => r.k), order = K.map(k => laid(k) ? k : rest.shift());
+      if (order.some((k, i) => k !== K[i])) orders.push([P, order.map(k => +k.dataset.jps)]);
     }); size(slot, HOME);
     if (!orders.length && moved.length < 4) return;
     const rec = e => { const n = +e.dataset.jps; let o = out.find(x => x.n === n); if (!o) out.push(o = { n, why: [], to: {}, tx: null, s: shift(e) }); if (!o.why.includes('stack')) o.why.push('stack'); return o; };
@@ -89,7 +92,7 @@
     const off = x => { const m = new DOMMatrix(V.getComputedStyle(x).transform); return [m.e, m.f]; };
     new Set(all.map(e => e.parentElement).filter(P => P && P.dataset.jps !== undefined)).forEach(P => {
       const g = at.get(+P.dataset.jps); if (!g) return; const c = V.getComputedStyle(g); if (c.display !== 'grid' || !g.getClientRects().length) return;
-      const kids = [...P.children].map(e => { const x = at.get(+e.dataset.jps); return { e, x, m: x ? off(x) : [0, 0] }; }); if (kids.length < 3 || kids.length > 24 || kids.some(k => !k.x || B.getCss(k.e, 'grid-area') || B.getCss(k.e, 'grid-column'))) return;
+      const kids = [...P.children].map(e => { const x = at.get(+e.dataset.jps); return { e, x, m: x ? off(x) : [0, 0] }; }); if (kids.length < 3 || kids.length > 24 || kids.some(k => !k.x || laid(k.e) || B.getCss(k.e, 'grid-area') || B.getCss(k.e, 'grid-column'))) return;
       if (!kids.some(k => Math.abs(k.m[0]) > k.x.offsetWidth * .6 && Math.abs(k.m[1]) > k.x.offsetHeight * .4)) return;
       const line = (v, gap) => { let a = 0; return v.split(' ').map(t => { const w = parseFloat(t) || 0, z = [a, a + w]; a += w + (parseFloat(gap) || 0); return z; }); }, X = line(c.gridTemplateColumns, c.columnGap), Y = line(c.gridTemplateRows, c.rowGap), o = g.getBoundingClientRect(), dx = parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth), dy = parseFloat(c.paddingTop) + parseFloat(c.borderTopWidth);
       const near = (L, v) => L.reduce((b, z, i) => { const d = v < z[0] ? z[0] - v : v > z[1] ? v - z[1] : 0; return d < b[1] ? [i + 1, d] : b; }, [1, Infinity])[0];

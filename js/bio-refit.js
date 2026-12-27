@@ -104,7 +104,7 @@
   function back(e) {
     let w; try { w = JSON.parse(e.getAttribute('data-bio-was')); } catch (x) { w = null; } e.removeAttribute('data-bio-was'); if (!w || !w[1]) return w && w[0]; const [src, had, put, cls] = w; let L = styleOf(e); const mine = new Set();
     Object.entries(put).forEach(([p, h]) => { const d = L.filter(x => x[0] === p).pop(); if (d ? h !== 0 && hash(d[1]) === h : h === 0) mine.add(p); }); L = L.filter(d => !mine.has(d[0])); had.filter(x => mine.has(x[1])).sort((a, b) => a[0] - b[0]).forEach(([i, p, v]) => L.splice(Math.min(i, L.length), 0, [p, v])); L.length ? e.setAttribute('style', join(L)) : e.removeAttribute('style');
-    const extra = [...e.classList].filter(c => !/^bio-/.test(c)); e.className = cls; extra.forEach(c => e.classList.add(c)); return src;
+    const extra = [...e.classList].filter(c => !/^bio-(?!over$)/.test(c)); e.className = cls; extra.forEach(c => e.classList.add(c)); return src;
   }
 
   const wornKeep = '.bio-keep:not(.bio-fan,.bio-worn),.bio-mat,.bio-tx,.bio-hook,.bio-deco';
