@@ -88,7 +88,7 @@
 
   /* ---------- как это покажет сайт ---------- */
   function render(root) {
-    const L = [], seen = new Map(), add = (lv, key, text, el) => { const k = key + '|' + text; if (seen.has(k)) { seen.get(k).n++; return; } const o = { lv, text, el: el && el.dataset ? el.dataset.b : undefined, n: 1 }; seen.set(k, o); L.push(o); };
+    const L = [], seen = new Map(), add = (lv, key, text, el) => { const k = key + '|' + text; if (seen.has(k)) { seen.get(k).n++; return; } const o = { lv, key, text, el: el && el.dataset ? el.dataset.b : undefined, n: 1 }; seen.set(k, o); L.push(o); };
     const out = root.cloneNode(true); let small = 0, smallEl = null;
     [...out.childNodes].forEach(n => n.nodeType === 8 && n.remove());
     for (const e of [...out.querySelectorAll('*')]) {
@@ -148,5 +148,5 @@
   const NOPIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#241a3a"/><circle cx="200" cy="160" r="62" fill="#4a3a70"/><path d="M80 372c10-90 60-126 120-126s110 36 120 126z" fill="#4a3a70"/></svg>');
   const doc = kind => `<!doctype html><html lang="en" data-theme="dark" style="color-scheme:dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${FONT_URLS.map(u => `<link rel="stylesheet" href="${u.replace(/&/g, '&amp;')}">`).join('')}<style>${JPBioReal.css}</style><style>${PATCH}</style></head><body class="chakra-ui-dark" style="background-color:var(--colour-grey-550)"><div id="root">${JPBioReal[kind].split('%AVATAR%').join(NOPIC)}</div></body></html>`;
 
-  window.JPBio = { parse, mini, pretty, flat, load, render, doc, decls, getCss, setCss, topLevel, FONTS, MOVES, BLOCK, NOPIC };
+  window.JPBio = { known: f => DEVICE.has(f), parse, mini, pretty, flat, load, render, doc, decls, getCss, setCss, topLevel, FONTS, MOVES, BLOCK, NOPIC };
 })();

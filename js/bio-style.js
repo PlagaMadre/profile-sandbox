@@ -75,8 +75,8 @@
   const wearCorners = (P, k) => { if (!target()) return false; F2().change(R => { const at = F2().picked(R).e, e = target(R), had = JPBio.getCss(e, 'background') || JPBio.getCss(e, 'background-color'); const c = toneOf(now()[0]), base = first(P); JPBio.setCss(e, 'background', [sub(map(base, { ...base, ...c }))(P.cornerBg(P.set.ink, k)), ...JPPen.layers(had).filter(x => !/jpc-/.test(x))].join(',')); return at; }); return true; };
   const open = v => { JP.UI.fan = v; if (JP.UI.left && JP.UI.tab === 'style') { JP.drawPane('style'); document.querySelector('#pane-style').scrollTop = 0; JP.save(); } else JP.tab('style'); };
   const tree = h => h('div', { class: 'tree-in', role: 'group', 'aria-label': 'Стиль' }, twigs(h));
-  /* Большие стили идут первыми, новые стоят ниже своей группой за чертой */
-  const twigs = h => { const one = p => twig(h, p, PACKS[p]), fresh = JPTrends.PACKS; return [...Object.keys(PACKS).filter(p => !fresh[p]).map(one), ...JPTrends.SETS.flatMap(([t, L]) => [h('div', { class: 'tree-cut' }, t), ...L.map(one)])]; };
+  /* Порядок групп общий для всего редактора: js/bio-trends.js */
+  const twigs = h => JPTrends.grouped(Object.keys(PACKS)).flatMap(([t, L]) => [h('div', { class: 'tree-cut' }, t), ...L.map(p => twig(h, p, PACKS[p]))]);
   const twig = (h, p, P) => h('div', { class: 'twig', 'data-pack': p }, h('button', { type: 'button', class: 'twig-t', onclick: () => open(join(p, Object.keys(P.GROUPS)[0])) }, h('span', {}, P.NAME)), Object.entries(P.GROUPS).map(([k, [t]]) => h('button', { type: 'button', 'data-fan': join(p, k), onclick: () => open(join(p, k)) }, h('span', {}, t))));
   const sync = box => { const g = group(), p = now()[0]; box.querySelectorAll('.twig').forEach(t => { const on = t.dataset.pack === p; t.classList.toggle('shut', !on); t.firstChild.setAttribute('aria-expanded', String(on)); }); box.querySelectorAll('[data-fan]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fan === g))); };
   const INROW = 'display:inline-block;margin:0 8px 12px;vertical-align:middle;';

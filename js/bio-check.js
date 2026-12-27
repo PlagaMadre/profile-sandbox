@@ -111,7 +111,7 @@
   const WHY = { wide: 'Ряд с текстом шире самой страницы: края обрежутся', cap: 'У страницы свой предел ширины или масштаб: на широком экране она не займёт всю рамку, а на телефоне будет чужого размера', stack: 'Блок держится на месте сдвигом вверх или вниз: на другом экране он наедет на соседей или оставит дыру', root: 'Вся страница закреплена в пикселях: на широком окне она прилипнет к левому краю, а на телефоне обрежется', width: 'Ширина закреплена в пикселях: на другом экране блок не растянется и не сожмётся', shift: 'Блок сдвинут вбок на пиксели: на другом экране он окажется не на своём месте', high: 'Высота закреплена, а тексту в ней тесно: он наедет на соседей' };
   const heal = async only => {
     const list = only ? [only] : await look(); if (!list.length) { found = []; paint(); return JP.toast('Всё в порядке: Bio тянется вместе с экраном'); }
-    JP.change(S => { const f = JP.area.inline(), all = [...f.querySelectorAll('*')], d = document.createElement('div'); list.forEach(x => all[x.n] && apply(all[x.n], x, all)); d.append(f); S.html = d.innerHTML; S.visual.base = {}; }); JP.emit('state');
+    JP.change(S => { const f = JP.area.inline(), all = [...f.querySelectorAll('*')], d = f.ownerDocument.createElement('div'); list.forEach(x => all[x.n] && apply(all[x.n], x, all)); d.append(f); S.html = d.innerHTML; S.visual.base = {}; }); JP.emit('state');
     const left = await check(true); JP.toast(left.length ? `Исправлено мест: ${list.length}. Осталось: ${left.length}` : `Исправлено мест: ${list.length}. Вернуть: Ctrl+Z`);
   };
   /* Замечания для вкладки «Проверка» */

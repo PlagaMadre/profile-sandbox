@@ -40,7 +40,7 @@
   const plates = () => { const { h } = JP.ui, { one } = parts(JP.tpl(JP.S.html).content), on = plateOf(one), max = room(one), n = one ? [...one.textContent.trim()].length : 0; return [
     h('p', { class: 'hint' }, 'Цветной фон первой фразы. Он виден на карточке бота в ленте и в профиле, поэтому бота легче заметить. Стиль занимает те же 222 знака, так что фраза должна быть короткой.'),
     h('p', { class: n > max ? 'hint platebad' : 'hint' }, JPLang.t('Длина фразы:') + ` ${n} / ${max}`),
-    h('div', { class: 'biotiles two2 plates' }, Object.entries(PLATE).map(([k, [name, css]]) => JPBioReady.tile(name, `<p style="${css.replace(PLAIN, 'text-align:center;margin:0;')}">Your line</p>`, () => setPlate(k), on === k, false, '#1f1a2b', .8)))]; };
+    h('div', { class: 'biotiles two2 plates' }, JPTrends.grouped(Object.entries(PLATE), x => x[0]).flatMap(x => x[1]).map(([k, [name, css]]) => JPBioReady.tile(name, `<p style="${css.replace(PLAIN, 'text-align:center;margin:0;')}">Your line</p>`, () => setPlate(k), on === k, false, '#1f1a2b', .8)))]; };
   /* Начало готовых Bio: фраза, которую заменят своей, и скрытая вставка */
   const start = (s, k = 'none') => { const one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', PLATE[k][1]); one.textContent = s; return one.outerHTML + filler().outerHTML; };
   const setText = s => edit(R => { let { one, fill } = parts(R); if (!s) { if (one && one.classList.contains('bio-hook')) one.remove(); if (fill) fill.remove(); return; } if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', PLAIN); R.prepend(one); } one.textContent = s; one.after(fill || filler()); });

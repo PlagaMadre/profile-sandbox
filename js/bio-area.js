@@ -32,11 +32,11 @@
   /* То же для подложки, высота которой записана прямо в теге */
   const stretch = f => { const own = [...f.children].filter(e => !JPBioHook.is(e)), r = own.length === 1 && own[0]; if (!r || !nests(r)) return f; const v = B.getCss(r, 'height'), m = B.getCss(r, 'max-height'); if (FIXED.test(v)) { B.setCss(r, 'height', ''); B.setCss(r, 'min-height', v); } if (FIXED.test(m)) B.setCss(r, 'max-height', ''); return f; };
   let lost = {};
-  function rulesOf(css) {
+  function rulesOf(css, raw) {
     const out = []; lost = {}; JPCss.parse(css).rules.forEach((r, i) => {
       if (r.media) { if (!/reduced-motion/.test(r.media)) lost.media = 1; return; }
       const D = r.decls.map(d => ({ p: d.prop, v: d.value.replace(/\s*!important\s*$/, ''), imp: /!important\s*$/.test(d.value) || d.important })).filter(d => !NOPROP.test(d.p) && !/^--/.test(d.p)); if (!D.length) return;
-      JPCss.splitSel(r.selector).forEach(s => { if (STATE.test(s)) { lost.state = 1; return; } out.push({ s, w: weight(s), i, D: grown(s, D) }); });
+      JPCss.splitSel(r.selector).forEach(s => { if (STATE.test(s)) { lost.state = 1; return; } out.push({ s, w: weight(s), i, D: raw ? D : grown(s, D) }); });
     }); return out;
   }
   /* translate, rotate и scale записываются одним transform: он на живом боте проверен. Порядок тот же, что у браузера */
@@ -45,14 +45,14 @@
     const t = o.get('transform'); o.delete('transform'); o.set('transform', [...out, t && t !== 'none' ? t : ''].filter(Boolean).join(' '));
   };
   /* Кто победил бы в обычном CSS, тот и остаётся в теге */
-  function bake(html, css) {
-    const t = JP.tpl(html); if (!css.trim()) return t.content; const R = rulesOf(css), root = document.createElement('div'), slot = document.createElement('div'); root.id = 'root'; slot.id = 'jp-bio'; slot.append(t.content); root.append(slot);
+  function bake(html, css, raw) {
+    const t = JP.tpl(html); if (!css.trim()) return t.content; const R = rulesOf(css, raw), D0 = t.content.ownerDocument, root = D0.createElement('div'), slot = D0.createElement('div'); root.id = 'root'; slot.id = 'jp-bio'; slot.append(t.content); root.append(slot);
     const M = new Map(); R.forEach(r => { let L = []; try { L = root.querySelectorAll(r.s); } catch (e) { return; } L.forEach(e => { if (e === slot) return; if (!M.has(e)) M.set(e, []); r.D.forEach((d, k) => M.get(e).push({ p: d.p, v: d.v, k: [d.imp ? 2 : 0, r.w, r.i, k] })); }); });
     M.forEach((D, e) => {
       B.decls(e.getAttribute('style')).forEach(([p, v], k) => { const imp = /!important\s*$/.test(v); D.push({ p, v, k: [imp ? 3 : 1, 0, 0, k] }); });
       D.sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.k[3] - b.k[3]); const o = new Map(); D.forEach(d => { o.delete(d.p); o.set(d.p, d.v); }); turn(o); e.setAttribute('style', [...o].map(([p, v]) => `${p}:${v}`).join(';') + ';');
     });
-    const f = document.createDocumentFragment(); f.append(...slot.childNodes); return f;
+    const f = D0.createDocumentFragment(); f.append(...slot.childNodes); return f;
   }
   /* Палитра уже вписана в цвета самих тегов. Её правила для профиля (шапка, окна, наведение) в Bio не нужны */
   const build = JP.buildCss, MARK = '/* ═══ [visual]', parts = () => { const p = JP.S.pal; JP.S.pal = null; let css; try { css = build({ flat: true }); } finally { JP.S.pal = p; } const i = css.lastIndexOf(MARK); return i < 0 ? [css, ''] : [css.slice(0, i), css.slice(i)]; };
@@ -75,7 +75,8 @@
   const fluidW = (e, v, raw) => { if (soleRoot(e)) return Math.min(100, JPUnits.to(e, 'width', v, 'px', '%', '', true)) + '%'; const q = JPUnits.read(raw); if (v < 97 || slides(e) || q && q.u && !/^(px|%)$/.test(q.u)) return JPUnits.keep(e, 'width', v, raw); return JPUnits.to(e, 'width', v, 'px', '%', '', true) + '%'; };
   const grows = e => { const s = JP.peekBase0({ bio: +e.dataset.jps }), w = (s && JP.S.visual.base[s] || {}).width || B.getCss(e, 'width'); return /%$/.test(w) || !w && e.localName !== 'img' && !/^inline/.test(JP.doc.defaultView.getComputedStyle(e).display) && e.offsetWidth > frameW() * .3; };
   const shiftX = (e, x) => Math.abs(x) < 8 || e.dataset.jps === undefined ? Math.round(x) + 'px' : grows(e) ? +(x / Math.max(1, e.offsetWidth) * 100).toFixed(2) + '%' : `calc(clamp(302px,50vw - 107px,2400px)*${(x / frameW()).toFixed(4)})`;
-  const code = () => { const d = document.createElement('div'); d.append(ready()); return B.mini(quotes(d.innerHTML)); };
+  /* Собирается в пустом документе: там чужие обработчики вроде onerror не срабатывают */
+  const code = () => { const f = ready(), d = f.ownerDocument.createElement('div'); d.append(f); return B.mini(quotes(d.innerHTML)); };
   JP.exportCode = part => part === 'css' ? '' : B.pretty(code()); JP.buildHtml = () => code();
   JPNow.code = x => x; JPNow.undo = x => x;
   /* Код поправили руками: теперь он и есть исходник, все стили уже в тегах */
@@ -93,11 +94,11 @@
   const LV = { cut: 'cut', warn: 'risk', note: 'info' }; let lintT;
   JP.lint = () => { clearTimeout(lintT); lintT = setTimeout(() => {
     if (!JP.doc || !JP.S) return; const go = n => () => { JP.select({ bio: n }); const e = JP.elOf({ bio: n }); if (e) e.scrollIntoView({ block: 'center' }); };
-    const f = ready(true), out = B.render(f).issues.map(i => ({ level: LV[i.lv], where: 'view', line: 0, msg: i.text, count: i.n, pick: i.el === undefined ? null : go(+i.el) }));
-    if (lost.state) out.push({ level: 'cut', where: 'view', line: 0, msg: 'Наведение, ::before и ::after в Bio бота не работают: таких правил в теге не бывает' });
-    if (lost.media) out.push({ level: 'risk', where: 'view', line: 0, msg: 'Отдельных правил для телефона в Bio бота нет: один код на все экраны' });
+    const cure = window.JPBioCure && JPBioCure.look(), f = ready(true), out = B.render(f).issues.map(i => ({ level: LV[i.lv], where: 'view', line: 0, msg: i.text, count: i.n, pick: i.el === undefined ? null : go(+i.el), heal: cure && JPBioCure.KEYS[i.key] ? JPBioCure.heal : undefined }));
+    if (lost.state) out.push({ level: 'cut', where: 'view', line: 0, msg: 'Наведение, ::before и ::after в Bio бота не работают: таких правил в теге не бывает', heal: cure && (cure.n.pseudo || cure.n.hover || cure.n.tabs || cure.n.gallery) ? JPBioCure.heal : undefined });
+    if (lost.media) out.push({ level: 'risk', where: 'view', line: 0, msg: 'Отдельных правил для телефона в Bio бота нет: один код на все экраны', heal: cure && cure.n.media ? JPBioCure.heal : undefined });
     spill().forEach(([msg, n]) => out.push({ level: 'risk', where: 'view', line: 0, msg, pick: go(n) }));
-    if (window.JPBioCheck) out.push(...JPBioCheck.issues());
+    if (window.JPBioCheck) out.push(...JPBioCheck.issues()); if (window.JPBioDim) out.push(...JPBioDim.issues());
     if (JP.picIssues) out.push(...JP.picIssues());
     const o = { cut: 0, error: 1, pic: 2, risk: 3, info: 4, good: 5 }; JP.issues = out.sort((a, b) => o[a.level] - o[b.level]); JP.emit('issues');
   }, 350); };
@@ -241,5 +242,5 @@
   JP.on('size', () => 0);
   /* Из «Свойств» выделенного: к рамке картинки и к эффектам текста */
   const shortcuts = (h, el) => { const go = (t, k) => h('button', { class: 'btn full', type: 'button', onclick: () => JPPresets.show(k) }, t); return [...(el.localName === 'img' ? JPBioFrames.props(h) : []), JPBioScreen.of(el) && go('Заставка экрана', 'screen'), JPBioText.isText(el) && !el.closest('.bio-hook') && go('Шрифт и эффекты', 'fonts')].filter(Boolean); };
-  JP.area = { shortcuts, tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, reveal, adds, drawBot, crop, HIDE, DEV, code, bake, inline, fluidW, shiftX, soleRoot, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
+  JP.area = { css: () => parts().join('\n'), blank: blankAll, shortcuts, tiny, sheets, sheet, dress, judge, pack: botOf, called, thumb, isPage, page, wear, add, fit, noGrid, look, reveal, adds, drawBot, crop, HIDE, DEV, code, bake, inline, fluidW, shiftX, soleRoot, kind: () => shown, sized: () => { if (JP.doc && kind() !== shown) JP.reload(); } };
 })();
