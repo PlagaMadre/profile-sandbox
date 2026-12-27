@@ -1,2 +1,2 @@
 /* Номер версии: тот же, что ?v= в index.html */
-window.JPVer && JPVer('a.3.58');
+window.JPVer && JPVer('a.3.59');

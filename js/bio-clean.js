@@ -108,7 +108,7 @@
         let D = decls(st), cut = 0;
         D = D.filter(([p, v]) => {
           if (p === 'position' && /absolute|fixed|sticky/i.test(v)) { cut = 1; add('cut', 'pos', `position: ${v.replace(/\s*!important/, '')} вырежется. Накладывайте слои в одной ячейке: display:grid и grid-area:1/1`, e); return false; }
-          if (p === 'position' && /relative/i.test(v)) add('note', 'rel', 'position: relative может вырезаться: источники расходятся. Для наложения надёжнее grid', e);
+          if (p === 'position' && /relative/i.test(v)) add('note', 'rel', 'position: relative сайт вырезает. Накладывайте слои в одной ячейке: display:grid и grid-area:1/1', e);
           if (p === 'z-index') add('note', 'z', 'z-index может вырезаться: источники расходятся. Порядок слоёв в одной ячейке grid задаёт порядок в коде', e);
           if (/javascript:|expression\(/i.test(v)) { cut = 1; add('cut', 'js', 'Ссылка javascript: вырежется', e); return false; }
           if (p === 'animation' || p === 'animation-name') v.replace(/\([^()]*(\([^()]*\)[^()]*)*\)/g, ' ').split(/[\s,]+/).filter(w => w && !/^-?[\d.]/.test(w) && !MOVE_WORDS.has(w) && !/^!/.test(w)).forEach(w => { if (!MOVES.includes(w)) add('warn', 'anim', `Анимации «${w}» нет в стилях сайта, движения не будет`, e); });
@@ -140,13 +140,15 @@
   const g = L => 'https://fonts.googleapis.com/css2?' + L.map(f => 'family=' + f.replace(/ /g, '+') + (WGHT[f] || '')).join('&') + '&display=swap';
   const both = (...w) => ':ital,wght@' + [0, 1].flatMap(i => w.map(x => `${i},${x}`)).join(';');
   const WGHT = { Jura: ':wght@300..700', Inter: ':wght@400..700', Lexend: ':wght@300..700', Fraunces: ':ital,wght@0,400..700;1,400..700', 'Crimson Text': both(400, 600, 700), Poppins: both(300, 400, 600, 700), Lato: both(400, 700, 900), 'DM Sans': ':ital,wght@0,100..1000;1,100..1000', Montserrat: ':ital,wght@0,100..900;1,100..900', Raleway: ':ital,wght@0,100..900;1,100..900', Roboto: ':ital,wght@0,100..900;1,100..900', 'JetBrains Mono': ':ital,wght@0,100..800;1,100..800', Cinzel: ':wght@400..900', 'Dancing Script': ':wght@400..700', Caveat: ':wght@400..700', Orbitron: ':wght@400..900', 'Courier Prime': both(400, 700), Cardo: ':ital,wght@0,400;0,700;1,400', 'DM Serif Text': ':ital@0;1' };
+  /* Эти шрифты есть на странице бота у каждого, остальные приходят только со страницей профиля (js/bio-fonts.js) */
+  const OPEN = ['Inter', 'Jura', 'Lexend', 'Poppins', 'Fraunces', 'Crimson Text', 'Dancing Script', 'Berkshire Swash', 'Rock Salt', 'Monoton', 'VT323', 'Press Start 2P'];
   const FONT_URLS = [0, 1, 2, 3, 4].map(i => g(FONTS.slice(i * 13, i * 13 + 13)));
   const PATCH = `html,body{margin:0}body{overflow-x:clip}[data-slot=bio] [data-b],[data-slot=bio] [data-b] *{scroll-margin:90px}
 .jb-on [data-slot=bio] *{cursor:default!important}.jb-hov{outline:1.5px dashed #ff9d5c!important;outline-offset:-1px}.jb-sel{outline:2px solid #ff7a3d!important;outline-offset:-1px}.jb-edit{outline:2px solid #6fd3a0!important;cursor:text!important}
 .jb-empty{display:grid;place-items:center;min-height:120px;padding:16px;border:1px dashed #ffffff40;border-radius:8px;color:#ffffffa6;font-size:15px;text-align:center}
 .css-7pg0cj-a11yText{position:absolute;width:1px;height:1px;overflow:hidden}.css-13cymwt-control{display:flex;align-items:center;justify-content:space-between;min-height:38px;width:150px;padding:0 8px;border:1px solid #ffffff2b;border-radius:6px;background:#2b2b2f}.css-1hac4vs-dummyInput{display:none}`;
   const NOPIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#241a3a"/><circle cx="200" cy="160" r="62" fill="#4a3a70"/><path d="M80 372c10-90 60-126 120-126s110 36 120 126z" fill="#4a3a70"/></svg>');
-  const doc = kind => `<!doctype html><html lang="en" data-theme="dark" style="color-scheme:dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${FONT_URLS.map(u => `<link rel="stylesheet" href="${u.replace(/&/g, '&amp;')}">`).join('')}<style>${JPBioReal.css}</style><style>${PATCH}</style></head><body class="chakra-ui-dark" style="background-color:var(--colour-grey-550)"><div id="root">${JPBioReal[kind].split('%AVATAR%').join(NOPIC)}</div></body></html>`;
+  const doc = (kind, guest) => `<!doctype html><html lang="en" data-theme="dark" style="color-scheme:dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${(guest ? [g(OPEN)] : FONT_URLS).map(u => `<link rel="stylesheet" href="${u.replace(/&/g, '&amp;')}">`).join('')}<style>${JPBioReal.css}</style><style>${PATCH}</style></head><body class="chakra-ui-dark" style="background-color:var(--colour-grey-550)"><div id="root">${JPBioReal[kind].split('%AVATAR%').join(NOPIC)}</div></body></html>`;
 
-  window.JPBio = { known: f => DEVICE.has(f), parse, mini, pretty, flat, load, render, doc, decls, getCss, setCss, topLevel, FONTS, MOVES, BLOCK, NOPIC };
+  window.JPBio = { known: f => DEVICE.has(f), parse, mini, pretty, flat, load, render, doc, decls, getCss, setCss, topLevel, FONTS, OPEN, MOVES, BLOCK, NOPIC };
 })();

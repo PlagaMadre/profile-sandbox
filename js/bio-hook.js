@@ -15,20 +15,20 @@
   const parts = R => { const L = [...R.children], fill = L.find(dull) || null, prev = fill && fill.previousElementSibling, one = L.find(e => e.classList.contains('bio-hook') && !dull(e)) || (prev && ![...prev.querySelectorAll('*')].some(e => JPBio.BLOCK.has(e.localName) || /^(img|audio|details|table)$/.test(e.localName)) ? prev : null); return { fill, one }; };
   const edit = f => { JP.change(S => { const t = JP.tpl(S.html), n = t.content.querySelectorAll('*').length; f(t.content); const add = t.content.querySelectorAll('*').length - n; if (add) JP.sel = []; S.html = t.innerHTML; }); JP.emit('state'); };
   /* Плашка для фразы: стиль нарочно короткий, он занимает те же 222 знака, что и текст. На фразу остаётся не меньше сорока пяти.
-     Цвет линии не пишется: она сама берёт цвет текста */
+     Цвет линии не пишется: она сама берёт цвет текста. Шрифты только из тех, что есть в ленте у каждого (js/bio-fonts.js) */
   const PLAIN = 'text-align:center;margin:0 0 14px;', BOX = PLAIN + 'padding:12px;', PLATE = {
     none: ['Без плашки', PLAIN],
     jan: ['Janitor 2.0', BOX + 'border-radius:12px;background:#3b2a52;font:15px Inter;color:#f9a1f3;'],
     win: ['Окно', BOX + 'border:3px solid;background:#ffd37a;font:700 15px Lexend;color:#30302b;'],
-    cute: ['Hypercute', BOX + 'border-radius:24px;background:#ffd9e8;font:17px Jua;color:#8a3f77;'],
-    punk: ['Anime-punk', BOX + 'background:#d8ff2a;font:italic 900 19px Roboto Condensed;color:#15151b;'],
-    fantasy: ['Golden Tarot', BOX + 'border:1px solid;background:#17151b;font:600 17px Cinzel;color:#f3d9a4;'],
-    silk: ['Crimson Silk', BOX + 'border:1px solid;background:#7a1b20;font:18px DM Serif Text;color:#ecc878;'],
-    edo: ['Ukiyo', BOX + 'background:#b9402f;font:700 19px Alegreya Sans SC;color:#f4ead5;'],
-    codex: ['Marginalia', BOX + 'border:3px double;background:#17161a;font:20px Grenze Gotisch;color:#e6d9bd;'],
-    cryo: ['Cryosleep', BOX + 'border:1px solid;background:#0f211f;font:18px Aldrich;color:#93e2b0;'],
-    redline: ['Redline', BOX + 'border-left:6px solid;background:#1a0b10;font:16px Orbitron;color:#ff5a52;'],
-    noct: ['Nocturne', BOX + 'border:3px double;background:#111116;font:24px Pirata One;color:#c9cdd8;']
+    cute: ['Hypercute', BOX + 'border-radius:24px;background:#ffd9e8;font:17px Lexend;color:#8a3f77;'],
+    punk: ['Anime-punk', BOX + 'background:#d8ff2a;font:italic 900 19px Inter;color:#15151b;'],
+    fantasy: ['Golden Tarot', BOX + 'border:1px solid;background:#17151b;font:600 17px Fraunces;color:#f3d9a4;'],
+    silk: ['Crimson Silk', BOX + 'border:1px solid;background:#7a1b20;font:18px Fraunces;color:#ecc878;'],
+    edo: ['Ukiyo', BOX + 'background:#b9402f;font:700 19px Lexend;color:#f4ead5;'],
+    codex: ['Marginalia', BOX + 'border:3px double;background:#17161a;font:20px Berkshire Swash;color:#e6d9bd;'],
+    cryo: ['Cryosleep', BOX + 'border:1px solid;background:#0f211f;font:18px Jura;color:#93e2b0;'],
+    redline: ['Redline', BOX + 'border-left:6px solid;background:#1a0b10;font:16px Jura;color:#ff5a52;'],
+    noct: ['Nocturne', BOX + 'border:3px double;background:#111116;font:24px Berkshire Swash;color:#c9cdd8;']
   };
   /* Прежние, более длинные стили: фраза в такой плашке узнаётся и меняется вместе с дизайном */
   const WAS = {
@@ -44,8 +44,10 @@
     redline: 'border:1px solid #ff5a52;border-left:6px solid #ff5a52;background:#1a0b10;font:700 16px Orbitron;color:#ff5a52;',
     noct: 'border:1px solid #c9cdd8;outline:1px solid #c9cdd8;outline-offset:-5px;background:#111116;font:24px Pirata One;color:#c9cdd8;'
   };
+  /* До a.3.59 в плашках стояли шрифты дизайна, которых в ленте нет */
+  const FACE = { cute: '17px Jua', punk: 'italic 900 19px Roboto Condensed', fantasy: '600 17px Cinzel', silk: '18px DM Serif Text', edo: '700 19px Alegreya Sans SC', codex: '20px Grenze Gotisch', cryo: '18px Aldrich', redline: '16px Orbitron', noct: '24px Pirata One', varsity: 'italic 900 19px Montserrat', press: '22px DM Serif Text', midnight: '21px Abril Fatface', wire: '800 17px DM Sans', poster: '900 20px Montserrat', monogrid: '16px JetBrains Mono', folder: '900 18px Roboto Condensed', desktop: '17px Pixelify Sans', gloss: '16px Aldrich', bitmap: '21px DM Serif Text' };
   /* Плашка узнаётся по устройству, без цветов: её могли перекрасить вместе со стилем */
-  const flatCss = s => { const e = document.createElement('p'); e.setAttribute('style', s || ''); return e.style.cssText.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi, ''); }, plateOf = one => { if (!one) return 'none'; const f = flatCss(one.getAttribute('style')); return Object.keys(PLATE).find(k => flatCss(PLATE[k][1]) === f || WAS[k] && flatCss(BOX + WAS[k]) === f) || ''; };
+  const flatCss = s => { const e = document.createElement('p'); e.setAttribute('style', s || ''); return e.style.cssText.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi, ''); }, plateOf = one => { if (!one) return 'none'; const f = flatCss(one.getAttribute('style')); return Object.keys(PLATE).find(k => flatCss(PLATE[k][1]) === f || FACE[k] && flatCss(PLATE[k][1].replace(/font:[^;]+/, 'font:' + FACE[k])) === f || WAS[k] && flatCss(BOX + WAS[k]) === f) || ''; };
   /* Сколько знаков фразы влезет: остальное занимают её тег и начало скрытой вставки */
   const room = one => { const e = one ? one.cloneNode(false) : document.createElement('p'); if (!one) e.setAttribute('style', PLAIN); [...e.classList].forEach(c => /^(bio-|jp-)/.test(c) && e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); return Math.max(0, LIMIT - e.outerHTML.length - '<span style="display:none;">'.length); };
   const roomIn = css => LIMIT - `<p style="${css}"></p><span style="display:none;">`.length, setPlate = k => edit(R => { let { one, fill } = parts(R); if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.textContent = 'One short line about the character.'; R.prepend(one); } one.setAttribute('style', PLATE[k][1]); one.after(fill || filler()); });

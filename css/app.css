@@ -524,3 +524,5 @@ select.unit{position:absolute;top:1px;right:1px;bottom:1px;width:31px;height:aut
 @media (min-width:821px) and (max-height:1060px){.work:not(.treed) .rail{gap:2px;padding-block:6px}.work:not(.treed) .rail>button{gap:3px;padding:5px 0}.work:not(.treed) .rail>button svg{width:20px;height:20px}.work:not(.treed) .rail hr{margin:3px 0}}
 @media (min-width:821px) and (max-height:820px){.work:not(.treed) .rail{gap:1px;padding-block:4px}.work:not(.treed) .rail>button{gap:1px;padding:3px 0;font-size:10.5px;line-height:1.1}.work:not(.treed) .rail>button svg{width:18px;height:18px}.work:not(.treed) .rail hr{margin:2px 0}}
 @media (max-width:820px){.mk .dlg-head{flex-wrap:wrap}.mk .dlg-head h2{flex:1 0 100%}.mk .dlg-head .grow{display:none}.mk .dlg-head .btn{flex:1}}
+
+.fontls .fall,.fontset .fall{margin-left:auto;padding:1px 6px;border-radius:99px;background:var(--line);color:var(--soft);font:500 11.5px/1.5 var(--ui,inherit);white-space:nowrap}.fontset .fall{display:block;width:fit-content;margin:4px 0 0}.pop .check.guest{padding:9px 10px;border-radius:6px;white-space:nowrap}

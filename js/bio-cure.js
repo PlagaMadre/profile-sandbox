@@ -43,6 +43,8 @@
     const n = {}, left = new Map(), hit = (k, c = 1) => { n[k] = (n[k] || 0) + c; }, cannot = (k, t) => left.set(k, t), R = read(css);
     const root = make('div'), F = make('div'); root.id = 'root'; F.id = 'jp-bio'; F.append(JP.area.bake(html, css, true)); root.append(F);
     const all = (s = '*') => [...F.querySelectorAll(s)], find = s => { try { return [...root.querySelectorAll(s)].filter(e => e !== F && F.contains(e)); } catch (e) { return []; } };
+    /* Страница со своим <style> рассчитана на обычный браузер: заголовки в нём жирные и крупные, а Janitor их обнуляет */
+    if (css.split('/* ═══ [visual]')[0].trim()) all('h1,h2,h3,h4,h5,h6').forEach(e => { if (C(e, 'font') || e.closest('.bio-hook')) return; if (!C(e, 'font-weight')) W(e, 'font-weight', '700'); if (!C(e, 'font-size')) W(e, 'font-size', { h1: '2em', h2: '1.5em', h3: '1.17em', h4: '1em', h5: '.83em', h6: '.67em' }[e.localName]); });
     const js = !!F.querySelector('script') || all().some(e => [...e.attributes].some(a => /^on/.test(a.name))); let groups = 0;
     const clean = css => css.map(([p, v]) => [p, v.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g, (z, k, d) => { const m = new RegExp(k + '\\s*:\\s*([^;}]+)').exec(R.css); return m ? m[1].trim() : d || z; })]); R.css = css;
 
@@ -144,6 +146,8 @@
       [...e.attributes].forEach(a => { if (/^on/.test(a.name)) { e.removeAttribute(a.name); hit('other'); } }); if (/^http:\/\//i.test(e.getAttribute('src') || '')) { e.setAttribute('src', e.getAttribute('src').replace(/^http:/i, 'https:')); hit('other'); }
     });
     all('script,style,link,meta,title,noscript').forEach(e => { if (e.localName === 'script') cannot('js', 'script'); e.remove(); }); all('[data-pse]').forEach(e => e.removeAttribute('data-pse')); all('video,iframe').forEach(e => cannot(e.localName, e.localName));
+    /* Классы своё отработали: стили уже в тегах, а имя вроде box может совпасть с классом сайта */
+    JP.area.namesOf(css).forEach(c => all('.' + c).forEach(e => { if (!e.closest('.bio-hook') && !/^(bio|jp)-/.test(c)) { e.classList.remove(c); if (!e.classList.length) e.removeAttribute('class'); } }));
     return { html: B.mini(F.innerHTML), n, left: [...left.values()], total: Object.values(n).reduce((a, b) => a + b, 0) };
 
     /* Слои. Блок, внутри которого они лежали, становится сеткой в одну ячейку: содержимое и каждый слой стоят в ней друг на друге */
