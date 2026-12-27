@@ -446,6 +446,7 @@ body.bare .top,body.bare .rail,body.bare .left,body.bare .rgrip,body.bare .rcol,
 /* Сообщение не прячется за карточкой урока */
 body:has(.lscard) #toast{top:64px;bottom:auto}
 .lssheet.paint{position:static;overflow:visible;pointer-events:auto}
+.tree-cut{margin:12px 0 2px;padding:11px 8px 3px;border-top:2px solid var(--line);color:var(--soft);font-size:11.5px;line-height:1.3}
 .tree-in{display:grid;gap:1px;margin:2px 0 8px 12px;padding-left:6px;border-left:1px solid var(--line)}.tree-in[hidden]{display:none}.twig{display:grid;gap:1px}.twig>[data-part]{margin-left:8px}
 .rail .tree-in button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:6px 8px;border-radius:var(--r-in);font-size:12px;line-height:1.2;text-align:left;letter-spacing:0}.rail .tree-in .twig-t{padding:9px 8px 4px;color:var(--ink);font-weight:600}.tree-in i{flex:none;width:6px;height:6px;border-radius:50%}.tree-in .own i{background:currentColor}
 .work.treed{--rail:206px;grid-template-columns:206px min(var(--lw,var(--ld)),45vw) minmax(0,1fr) min(var(--rw,var(--rd,332px)),50vw)}.treed .rail{overflow:hidden auto}.treed .rail>button{display:flex;flex:none;align-items:center;justify-content:flex-start;gap:10px;padding:7px 10px;font-size:12.5px;text-align:left}.treed .rail>button svg{flex:none;width:18px;height:18px}.treed .rail>button[aria-pressed=true]{background:none;color:var(--ink);font-weight:600}

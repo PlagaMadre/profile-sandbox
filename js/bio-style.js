@@ -1,7 +1,7 @@
 /* Вкладка «Стиль» Bio бота: общая часть для всех наборов. Набор описан в своём файле и отдаёт сюда состав, группы и цвета. */
 (function () {
   if (window.JPArea !== 'bio') return;
-  const PACKS = { fantasy: JPBioFantasy, silk: JPBioSilk, edo: JPBioEdo, codex: JPBioCodex, cryo: JPBioCryo, redline: JPBioRedline, noct: JPBioGothic }, F2 = () => JPBioFrames, WAS = /(?:^|\s)bio-(ink|lac|rim)-([0-9a-f]{6})/g, KEYS = ['ink', 'lac', 'rim'];
+  const PACKS = { fantasy: JPBioFantasy, silk: JPBioSilk, edo: JPBioEdo, codex: JPBioCodex, cryo: JPBioCryo, redline: JPBioRedline, noct: JPBioGothic, ...JPTrends.PACKS }, F2 = () => JPBioFrames, WAS = /(?:^|\s)bio-(ink|lac|rim)-([0-9a-f]{6})/g, KEYS = ['ink', 'lac', 'rim'];
   /* Ключ группы: у первого набора просто имя группы, у остальных «набор:группа» */
   const split = v => { const [a, b] = String(v || '').includes(':') ? v.split(':') : ['fantasy', v], p = PACKS[a] ? a : 'fantasy'; return [p, PACKS[p].GROUPS[b] ? b : Object.keys(PACKS[p].GROUPS)[0]]; }, join = (p, g) => p === 'fantasy' ? g : `${p}:${g}`;
   const now = () => split(JP.UI.fan), group = () => join(...now()), title = () => { const [p, g] = now(); return PACKS[p].GROUPS[g][0]; };
@@ -40,7 +40,10 @@
   const target = (R = JP.tpl(JP.S.html).content) => { const q = F2().picked(R), e = q && q.e; if (!e || !/^(div|section|details|blockquote|p|h[1-6]|ul|ol|table)$/.test(e.localName) || e.closest('.bio-hook,.bio-deco') || q.fr) return null; const f = e.closest('.bio-fan'); if (!f) return e; return [f, ...f.querySelectorAll('div')].find(x => /jpc-/.test(JPBio.getCss(x, 'background'))) || null; };
   const wearCorners = (P, k) => { if (!target()) return false; F2().change(R => { const at = F2().picked(R).e, e = target(R), had = JPBio.getCss(e, 'background') || JPBio.getCss(e, 'background-color'); JPBio.setCss(e, 'background', [P.cornerBg(P.set.ink, k), ...JPPen.layers(had).filter(x => !/jpc-/.test(x))].join(',')); return at; }); return true; };
   const open = v => { JP.UI.fan = v; if (JP.UI.left && JP.UI.tab === 'style') { JP.drawPane('style'); document.querySelector('#pane-style').scrollTop = 0; JP.save(); } else JP.tab('style'); };
-  const tree = h => h('div', { class: 'tree-in', role: 'group', 'aria-label': 'Стиль' }, Object.entries(PACKS).map(([p, P]) => h('div', { class: 'twig', 'data-pack': p }, h('button', { type: 'button', class: 'twig-t', onclick: () => open(join(p, Object.keys(P.GROUPS)[0])) }, h('span', {}, P.NAME)), Object.entries(P.GROUPS).map(([k, [t]]) => h('button', { type: 'button', 'data-fan': join(p, k), onclick: () => open(join(p, k)) }, h('span', {}, t))))));
+  const tree = h => h('div', { class: 'tree-in', role: 'group', 'aria-label': 'Стиль' }, twigs(h));
+  /* Большие стили идут первыми, новые стоят ниже своей группой за чертой */
+  const twigs = h => { const one = p => twig(h, p, PACKS[p]), fresh = JPTrends.PACKS; return [...Object.keys(PACKS).filter(p => !fresh[p]).map(one), ...JPTrends.SETS.flatMap(([t, L]) => [h('div', { class: 'tree-cut' }, t), ...L.map(one)])]; };
+  const twig = (h, p, P) => h('div', { class: 'twig', 'data-pack': p }, h('button', { type: 'button', class: 'twig-t', onclick: () => open(join(p, Object.keys(P.GROUPS)[0])) }, h('span', {}, P.NAME)), Object.entries(P.GROUPS).map(([k, [t]]) => h('button', { type: 'button', 'data-fan': join(p, k), onclick: () => open(join(p, k)) }, h('span', {}, t))));
   const sync = box => { const g = group(), p = now()[0]; box.querySelectorAll('.twig').forEach(t => { const on = t.dataset.pack === p; t.classList.toggle('shut', !on); t.firstChild.setAttribute('aria-expanded', String(on)); }); box.querySelectorAll('[data-fan]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fan === g))); };
   const INROW = 'display:inline-block;margin:0 8px 12px;vertical-align:middle;';
   let seen = '';

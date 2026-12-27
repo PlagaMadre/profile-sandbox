@@ -27,7 +27,7 @@
     pic: ['Картинка с затемнением', { background: "linear-gradient(rgba(11,10,16,0.7),rgba(11,10,16,0.7)),url('https://placehold.co/900x1400/3a2f55/8d7bb5?text=Picture') center/cover no-repeat", 'border-radius': '14px', padding: pad }]
   };
   /* Подложки больших стилей: ключ — пакет и номер */
-  const UPACK = { fantasy: JPBioFantasy, silk: JPBioSilk, edo: JPBioEdo, codex: JPBioCodex, cryo: JPBioCryo, redline: JPBioRedline, noct: JPBioGothic }; Object.entries(UPACK).forEach(([k, b]) => b.UNDER.forEach(([n, o], i) => { UNDER[k + i] = [n, o, k]; }));
+  const UPACK = { fantasy: JPBioFantasy, silk: JPBioSilk, edo: JPBioEdo, codex: JPBioCodex, cryo: JPBioCryo, redline: JPBioRedline, noct: JPBioGothic, ...JPTrends.PACKS }; Object.entries(UPACK).forEach(([k, b]) => b.UNDER.forEach(([n, o], i) => { UNDER[k + i] = [n, o, k]; }));
   const css = o => Object.entries(o).map(([k, v]) => k + ':' + v).join(';').replace(/"/g, '&quot;');
   /* Самый внешний блок. Если Bio лежит россыпью, вокруг него ставится один общий */
   const rootOf = R => { const C = [...R.children].filter(e => !JPBioHook.is(e)); return C.length === 1 && C[0].localName === 'div' && ![...R.childNodes].some(n => n.nodeType === 3 && n.data.trim()) ? C[0] : null; };

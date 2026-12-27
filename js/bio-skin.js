@@ -70,7 +70,8 @@
     codex: [JPBioCodex.NAME, mk(JPBioCodex.DESIGN.palette, JPBioCodex.DESIGN.more), JPBioCodex.DESIGN.deco],
     cryo: [JPBioCryo.NAME, mk(JPBioCryo.DESIGN.palette, JPBioCryo.DESIGN.more), JPBioCryo.DESIGN.deco],
     redline: [JPBioRedline.NAME, mk(JPBioRedline.DESIGN.palette, JPBioRedline.DESIGN.more), JPBioRedline.DESIGN.deco],
-    noct: [JPBioGothic.NAME, mk(JPBioGothic.DESIGN.palette, JPBioGothic.DESIGN.more), JPBioGothic.DESIGN.deco]
+    noct: [JPBioGothic.NAME, mk(JPBioGothic.DESIGN.palette, JPBioGothic.DESIGN.more), JPBioGothic.DESIGN.deco],
+    ...Object.fromEntries(Object.entries(JPTrends.PACKS).map(([k, P]) => [k, [P.NAME, mk(P.DESIGN.palette, P.DESIGN.more), P.DESIGN.deco]]))
   };
   function slabCss(l, r) { return { 'clip-path': slab(l, r).replace(/^clip-path:|;$/g, '') }; }
 

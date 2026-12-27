@@ -14,13 +14,13 @@
   const part = (slot, key, html) => `<div class="bio-part bio-p-${slot} bio-pn-${key}" style="margin:0 0 22px;">${html}</div>`;
 
   /* ---------- большие наборы ---------- */
-  const NUMS = { fantasy: { h: [5, 'Story'], story: 6 }, silk: { h: [5, 'Story'], story: 6 }, edo: { h: [15, 'Scenes'], story: 6 }, codex: { h: [9, 'Library'], story: 6 }, cryo: { h: [9, 'The ship'], story: 6 }, redline: { h: [9, 'The city'], story: 6 }, noct: { h: [9, 'The house'], story: 6 } }, kept = {};
+  const NUMS = { fantasy: { h: [5, 'Story'], story: 6 }, silk: { h: [5, 'Story'], story: 6 }, edo: { h: [15, 'Scenes'], story: 6 }, codex: { h: [9, 'Library'], story: 6 }, cryo: { h: [9, 'The ship'], story: 6 }, redline: { h: [9, 'The city'], story: 6 }, noct: { h: [9, 'The house'], story: 6 }, ...JPTrends.NUMS }, kept = {};
   /* Заголовок с буквицей: буква слева берётся из самого заголовка */
   const initial = e => { e.querySelectorAll('h2').forEach(h => { const s = h.parentElement.previousElementSibling; if (s && s.localName === 'span' && /^[A-Z]$/.test(s.textContent.trim())) s.textContent = h.textContent.trim().replace(/^The /, '')[0].toUpperCase(); }); return e; };
   function tools(pk) {
     if (kept[pk]) return kept[pk]; const P = PACKS()[pk], L = [...box(P.page(P.set.ink)).children], wrap = x => JPBioStyle.wrap(() => x, { ...P.set });
     const own = (...n) => n.map(i => L[i].outerHTML).join(''), kit = (g, k, edit) => { const x = P.KIT.find(q => q[0] === g)[2].find(q => q[0] === k), e = box(JPBioStyle.wrap(x[2], { ...P.set })); if (edit) edit(e); return e.innerHTML; };
-    const lead = L.find(e => /^One line that opens/.test(e.textContent.trim())), ls = (lead.querySelector('p') || lead).getAttribute('style'), fam = /font:[^;]*px\/[\d.]+ ([^;]+)/.exec(ls)[1], ink = /color:([^;]+)/.exec(ls)[1], free = `font:400 18px/1.65 ${fam};color:${ink};`;
+    const lead = L.find(e => /^One line that opens/.test(e.textContent.trim())), ls = (lead.querySelector('p') || lead).getAttribute('style'), fam = JPTrends.PACKS[pk] ? P.pen.BODY : /font:[^;]*px\/[\d.]+ ([^;]+)/.exec(ls)[1], ink = JPTrends.PACKS[pk] ? JPTrends.INK[pk] : /color:([^;]+)/.exec(ls)[1], free = `font:400 ${JPTrends.PACKS[pk] ? '17px/1.6' : '18px/1.65'} ${fam};color:${ink};`;
     const T = { own, kit, wrap, lead: lead.outerHTML, free, head: t => initial(word(box(L[NUMS[pk].h[0]].outerHTML), NUMS[pk].h[1], t)).innerHTML, open: (x = LONG) => wrap(paras(free, x)),
       /* Рамка набора с длинным текстом внутри */
       frame: (k, t, x = LONG, z = '18px/1.65') => kit('frames', k, e => { word(e, 'Title', t); const p = e.querySelector('p'), css = `font:400 ${z} ${fam};color:${B.getCss(p, 'color')};`, d = box(paras(css, x)); if (!t) e.querySelector('h3').remove(); p.replaceWith(...d.childNodes); }),
@@ -90,7 +90,8 @@
       info: { ticker: ['Бегущая строка', T => T.kit('ticker', 'whisper')], rules: ['Правила со значками', T => T.rules(['letter', 'candela', 'mask', 'key'])], house: ['Правила дома', T => T.kit('letters', 'rules')], secrets: ['Секреты на чётках', T => T.own(19, 20)], bars: ['Свечи', T => T.own(22)], blades: ['Клинки', T => T.kit('maps', 'blades')], plan: ['Часы и распорядок', T => T.kit('maps', 'nightplan')], acts: ['Программа вечера', T => T.kit('legend', 'acts')], gates: ['Кованые ворота', T => T.kit('legend', 'gates')] },
       foot: { end: ['Письмо и кнопки', T => T.own(24, 25, 26)], links: ['Кнопки и боярышник', T => T.own(25, 26)], sign: ['Подпись автора', T => T.sign(['labels', 'boss', ['btn', 'niche']], 'laurel')] },
       page: 'head.title mid.about mid.qual text.long text.diary mid.rooms mid.family text.intros info.secrets info.bars foot.end'
-    }
+    },
+    ...JPTrends.DEFS({ word, story, N3, LONG })
   };
 
   /* Стартовые сообщения и большой текст из набора стиля (js/bio-intros.js) стоят и здесь, рядом с вступлениями */
@@ -124,7 +125,7 @@
   const COUNTED = ['cryo', 'redline'];
   /* Номера разделов в гексах: на собранной странице идут по порядку, у добавленной части номер следующий */
   const marks = r => [...r.querySelectorAll('h2')].map(h => h.parentElement.previousElementSibling).filter(e => e && e.localName === 'span' && /^\d\d$/.test(e.textContent.trim())), number = (r, from = 0) => { marks(r).forEach((e, i) => { e.textContent = String(from + i + 1).padStart(2, '0'); }); return r; };
-  const compose = pk => { const x = DEFS[pk].page.split(' ').map(p => make(pk, ...p.split('.'))).join(''); return COUNTED.includes(pk) ? number(box(x)).innerHTML : x; };
+  const compose = pk => { const x = DEFS[pk].page.split(' ').map(p => make(pk, ...p.split('.'))).join(''); return COUNTED.includes(pk) ? number(box(x)).innerHTML : JPTrends.PACKS[pk] ? JPTrends.count(box(x)).innerHTML : x; };
   /* Страницы четырёх профилей собраны своим кодом: их куски получают те же метки, а под историей появляются вступления на выбор */
   const CUT = { jan: [[1, 1], 'mid 0-1,text 2-2,info 3-5,mid 6-7,text 8-9,mid 10-14,foot 15-17', [[1, 0]]], win: [[], 'head 0-0,info 1-1,text 2-2,mid 3-3,mid 4-4,info 5-5,foot 6-6'], cute: [[], 'head 0-0,text 1-5,mid 6-7,info 8-9,mid 10-12,mid 13-16,foot 17-18'], punk: [[2], 'text 0-0,info 1-2,text 3-7,mid 8-10,mid 11-12,mid 13-13,foot 14-15', [[0]]] };
   const cut = (k, html) => {

@@ -65,5 +65,7 @@
     const g = group('Текст в превью бота', h('p', { class: 'hint' }, 'Карточка бота берёт самое начало Bio: первые 222 знака кода вместе с оформлением. Картинки сайт пропускает, места они не занимают.'), cmp, say, h('div', { class: 'field tall' }, h('label', { for: 'hookText' }, 'Фраза для превью'), inp), h('h4', {}, 'Плашка для фразы'), pick, h('div', { class: 'hookbtns' }, hide)); live = { box: g, cmp, say, inp, hide, plates: pick }; g.addEventListener('toggle', fill); setTimeout(fill); return g;
   }
   let wait = 0; const soon = () => { clearTimeout(wait); wait = setTimeout(fill, 150); }; ['state', 'change', 'select', 'redraw'].forEach(k => JP.on(k, soon));
-  window.JPBioHook = { is, cut, view, seen, panel, start, now, aside, plates, plateOf: R => plateOf(parts(R).one), LIMIT };
+  /* Стили, которые грузятся позже, добавляют свои плашки сами: ключ: [имя, стиль] */
+  const addPlates = o => Object.entries(o).forEach(([k, [n, css]]) => { PLATE[k] = [n, BOX + css]; });
+  window.JPBioHook = { addPlates, is, cut, view, seen, panel, start, now, aside, plates, plateOf: R => plateOf(parts(R).one), LIMIT };
 })();

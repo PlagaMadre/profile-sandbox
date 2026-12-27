@@ -55,7 +55,7 @@
   const art = (k, c, m = k + c + (DRAW[k].vary ? DRAW[k].vary() : '')) => memo[m] || (memo[m] = `url('data:image/svg+xml,${enc(`<svg xmlns="http://www.w3.org/2000/svg" id="jpf-${k}-${c.slice(1)}" viewBox="0 0 ${DRAW[k].w} ${DRAW[k].h}" preserveAspectRatio="none">${DRAW[k].d({ c, hi: mix(c, '#ffffff', .45), lo: mix(c, '#000000', .52), dk: mix(c, '#000000', .84) })}</svg>`)}')`);
   /* Картинка чуть заходит под рамку, чтобы по краю окна не светилась щель */
   /* gap: зазор в процентах ширины рамки, ноль вплотную, меньше нуля картинка заходит под рамку */
-  const fit = ({ w, h, o }, gap = 0) => { const u = w * (.008 - gap / 100), [l, t, r, b] = [o[0] - u, o[1] - u, o[2] + u, o[3] + u], pc = v => +(v / w * 100).toFixed(2); return { pad: `${pc(t)}% ${pc(w - r)}% ${pc(h - b)}% ${pc(l)}%`, ar: `${Math.round(r - l)}/${Math.round(b - t)}` }; };
+  const fit = ({ w, h, o, g = 0 }, gap = 0) => { const u = w * (.008 - (gap + g) / 100), [l, t, r, b] = [Math.max(0, o[0] - u), Math.max(0, o[1] - u), Math.min(w, o[2] + u), Math.min(h, o[3] + u)], pc = v => +(v / w * 100).toFixed(2); return { pad: `${pc(t)}% ${pc(w - r)}% ${pc(h - b)}% ${pc(l)}%`, ar: `${Math.round(r - l)}/${Math.round(b - t)}` }; };
   /* f: { k, c } своя нарисованная или { url, w, h, o } по ссылке */
   const spec = f => f.url ? { ...f, img: '' } : DRAW[f.k], back = f => `${f.url ? `url('${f.url}')` : art(f.k, f.c || DRAW[f.k].c)} center/100% 100% no-repeat`;
   const PH = 'https://placehold.co/480x720/2a2140/8d7bb5?text=Image', IMG = 'display:block;width:100%;height:auto;object-fit:cover;';

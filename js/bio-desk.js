@@ -162,5 +162,5 @@ const { paper, note1, bill, framed } = K, tilt = (i, css, on = 1) => `${css}${on
     ['desknote', 'Окошки в тексте', 'M3 5h8M3 9h8M13 3h8v9h-8zM3 13h8M3 17h18M3 21h12', plain.note()]
   ]]);
 
-  window.JPBioDesk = { plain, desk, rooms, SPOT, sw, bar, win };
+  window.JPBioDesk = { plain, desk, rooms, SPOT, EVEN, sw, bar, win, roll, fly, five, even, chat, im, label, TALK, LOG, NOTE, LONG, ROOMS, TEXT };
 })();

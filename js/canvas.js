@@ -149,7 +149,7 @@
   const tr = (x, y, el) => (Math.round(x) || Math.round(y) ? `${JP.area && el ? JP.area.shiftX(el, x) : Math.round(x) + 'px'} ${Math.round(y)}px` : '');
   const inline = e => JP.doc.defaultView.getComputedStyle(e).display === 'inline' ? { display: 'inline-block' } : {};
   const inner = e => { const r = rect(e), c = JP.doc.defaultView.getComputedStyle(e), f = p => parseFloat(c[p]) || 0; return { l: r.l + f('paddingLeft') + f('borderLeftWidth'), r: r.r - f('paddingRight') - f('borderRightWidth'), t: r.t + f('paddingTop') + f('borderTopWidth'), b: r.b - f('paddingBottom') - f('borderBottomWidth') }; };
-  JP.nudge = (dx, dy) => { const L = JP.sel.map(d => [d, move(JP.elOf(d))]); if (!L.length) return; JP.snap('nudge'); L.forEach(([d, m]) => { const s = JP.targetSel(d); JP.put(s, { ...inline(JP.elOf(d)), translate: tr(...(q => [m[0] + q[0], m[1] + q[1]])(outer2(JP.elOf(d))(dx, dy)), JP.elOf(d)) }); }); JP.refresh(); JP.emit('geom'); };
+  JP.nudge = (dx, dy) => { const L = JP.sel.map(d => [d, move(JP.elOf(d))]); if (!L.length) return; JP.snap('nudge'); L.forEach(([d, m]) => { const s = JP.targetSel(d); JP.put(s, { ...inline(JP.elOf(d)), translate: tr(...(q => [m[0] + q[0], m[1] + q[1]])(outer2(JP.elOf(d))(dx, dy)), JP.elOf(d)) }); }); JP.refresh(); JP.emit('geom'); if (window.JPBioFlow) JPBioFlow.later(); };
 
   JP.align = how => {
     const els = JP.els(); if (!els.length) return;
@@ -368,6 +368,7 @@
     }
     if (mid && !JP.area) return null; const L = kidsIn(bio, me); return L.length ? besideOf(L, null, x, y, rect(bio)) : home === bio ? null : { box: null, line: { c: 'target', ...(r => ({ left: r.l, top: r.t, width: r.w, height: r.h }))(rect(bio)), text: 'В Bio' } };
   }
+  JP.nestAt = nestAt;
   const nestGuides = (t, x, y, me, copy) => {
     const q = rect(me), into = t.side ? `${JPLang.t('В одну линию')}: ${JPLang.t(t.name)}` : t.frame ? `${JPLang.t('Внутрь')}: ${JPLang.t(t.name)}` : '';
     guides = [t.frame && t.line.c === 'drop' && { c: 'nest', left: t.frame.l, top: t.frame.t, width: t.frame.w, height: t.frame.h }, t.line, { c: 'ghost lift', left: q.l + x - drag.x, top: q.t + y - drag.y, width: q.w, height: Math.min(q.h, 160), text: [copy ? JPLang.t('Копия') : '', into].filter(Boolean).join('. ') || JP.nameOf(JP.sel[0]) }].filter(Boolean);
@@ -422,11 +423,13 @@
         const v = near([b.l, (b.l + b.r) / 2, b.r], drag.snap.V), h = near([b.t, (b.t + b.b) / 2, b.b], drag.snap.H);
         if (v && !(e.shiftKey && !dx)) { dx += v.d; guides.push({ c: 'v', left: v.l }); } if (h && !(e.shiftKey && !dy)) { dy += h.d; guides.push({ c: 'h', top: h.l }); }
       }
-      drag.t.forEach((s, i) => { if (drag.t.indexOf(s) === i) JP.put(s, { ...drag.disp[i], translate: tr(...(([a, b]) => [drag.m[i][0] + a, drag.m[i][1] + b])(drag.out[i](dx, dy)), JP.els()[i]) }); }); live(); return;
+      drag.t.forEach((s, i) => { if (drag.t.indexOf(s) === i) JP.put(s, { ...drag.disp[i], translate: tr(...(([a, b]) => [drag.m[i][0] + a, drag.m[i][1] + b])(drag.out[i](dx, dy)), JP.els()[i]) }); }); live(); if (window.JPBioFlow && JP.sel.length === 1 && !e.ctrlKey && !e.metaKey) { const q = JPBioFlow.line(JP.els()[0]); if (q) guides.push(q); } return;
     }
     const o = drag.r, h = drag.h, s = drag.t[0], q = {}; drag.unit = drag.unit || { ...(JP.S.visual[UI.scope][s] || {}) }; let L = o.l, Rr = o.r, T = o.t, B = o.b;
     if (h.includes('e')) Rr += dx; if (h.includes('w')) L += dx; if (h.includes('s')) B += dy; if (h.includes('n')) T += dy;
     const west = h.includes('w'), north = h.includes('n');
+    /* В Bio край останавливается у рамки: дальше сайт его обрежет */
+    if (JP.area && !o.a && !drag.many && !e.ctrlKey) { const s = rect(JP.doc.getElementById('jp-bio')); if (h.includes('e') && o.r <= s.r + 1) Rr = Math.min(Rr, s.r); if (west && o.l >= s.l - 1) L = Math.max(L, s.l); }
     if (/[ew]/.test(h)) {
       const z = toStop(Math.max(8, Rr - L), drag.stops.X, e); west ? L = Rr - z.v : Rr = L + z.v; q.width = z.css || (JP.area ? JP.area.fluidW(JP.els()[0], z.v, drag.unit.width) : JPUnits.keep(JP.els()[0], 'width', z.v, drag.unit.width)); q['max-width'] = 'none'; q['min-width'] = '0'; drag.note = z.text || Math.round(z.v) + ' px';
       drag.stops.X.forEach(t => { const on = t === z; guides.push({ c: 'stop v' + (on ? ' on' : ''), left: west ? o.r - t.v : o.l + t.v, top: o.t - 12 / k, height: on ? Math.max(o.h, B - T) + 24 / k : 8 / k, ...(on ? { text: t.text } : {}) }); });
@@ -497,6 +500,7 @@
       }
     }
     if (d.kind === 'rot') { const s = JP.sel[0]; JP.putTurn(s, parseFloat((JP.S.visual[UI.scope][d.t[0]] || {}).rotate) || 0); }
+    if (d.kind === 'move' && d.t && !d.site && !d.flow && window.JPBioFlow && e.type === 'pointerup' && !e.ctrlKey && !e.metaKey) JPBioFlow.land();
     if (d.site && d.drop) d.site.move(d.site.at, d.drop.to, d.drop.after);
     if (d.flow && d.can && d.drop) { if (e.type !== 'pointerup') { JP.dropSnap(); return; } JP.dropSnap(); JP.dropAt(JP.sel[0].bio, d.drop, dupe); return; }
     if (d.flow && dupe) { JP.dropSnap(); JP.act.copy(JP.sel[0].bio, { drop: d.drop }); return; }

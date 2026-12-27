@@ -27,7 +27,7 @@
   let seenHtml = null, tree = null;
   const grown = (s, D) => {
     if (!D.some(d => d.p === 'height' && FIXED.test(d.v)) || D.some(d => /^overflow/.test(d.p) && d.v !== 'visible')) return D; if (seenHtml !== JP.S.html) { seenHtml = JP.S.html; tree = JP.tpl(seenHtml).content; } let e = null; try { e = tree.querySelector(s.replace(/^\s*((#root|#jp-bio)\s+)+/, '')); } catch (x) { /* селектор страницы, не Bio */ }
-    return e && nests(e) ? D.flatMap(d => d.p === 'height' ? [{ ...d, p: 'height', v: 'auto' }, { ...d, p: 'min-height' }] : d.p === 'max-height' ? [] : [d]) : D;
+    return e && nests(e) ? D.flatMap(d => d.p === 'height' ? [{ ...d, p: 'height', v: 'auto' }, { ...d, p: 'min-height', v: /px$/.test(d.v) && window.JPBioFlow ? JPBioFlow.soft(parseFloat(d.v), 160) : d.v }] : d.p === 'max-height' ? [] : [d]) : D;
   };
   /* То же для подложки, высота которой записана прямо в теге */
   const stretch = f => { const own = [...f.children].filter(e => !JPBioHook.is(e)), r = own.length === 1 && own[0]; if (!r || !nests(r)) return f; const v = B.getCss(r, 'height'), m = B.getCss(r, 'max-height'); if (FIXED.test(v)) { B.setCss(r, 'height', ''); B.setCss(r, 'min-height', v); } if (FIXED.test(m)) B.setCss(r, 'max-height', ''); return f; };
