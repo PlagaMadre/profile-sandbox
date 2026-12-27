@@ -14,33 +14,49 @@
   const seen = box => { const c = box.cloneNode(true); c.querySelectorAll('*').forEach(e => { if (/none/.test(JPBio.getCss(e, 'display'))) e.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); };
   const parts = R => { const L = [...R.children], fill = L.find(dull) || null, prev = fill && fill.previousElementSibling, one = L.find(e => e.classList.contains('bio-hook') && !dull(e)) || (prev && ![...prev.querySelectorAll('*')].some(e => JPBio.BLOCK.has(e.localName) || /^(img|audio|details|table)$/.test(e.localName)) ? prev : null); return { fill, one }; };
   const edit = f => { JP.change(S => { const t = JP.tpl(S.html), n = t.content.querySelectorAll('*').length; f(t.content); const add = t.content.querySelectorAll('*').length - n; if (add) JP.sel = []; S.html = t.innerHTML; }); JP.emit('state'); };
-  /* Плашка для фразы: стиль нарочно короткий, он занимает те же 222 знака, что и текст */
+  /* Плашка для фразы: стиль нарочно короткий, он занимает те же 222 знака, что и текст. На фразу остаётся не меньше сорока пяти.
+     Цвет линии не пишется: она сама берёт цвет текста */
   const PLAIN = 'text-align:center;margin:0 0 14px;', BOX = PLAIN + 'padding:12px;', PLATE = {
     none: ['Без плашки', PLAIN],
-    jan: ['Janitor 2.0', BOX + 'border-radius:12px;background:#3b2a52;font:600 15px/1.3 Inter;color:#f9a1f3;'],
-    win: ['Окно', BOX + 'border:3px solid #30302b;background:#ffd37a;font:700 15px/1.3 Lexend;color:#30302b;'],
-    cute: ['Hypercute', BOX + 'border-radius:24px;background:#ffd9e8;font:17px/1.3 Jua;color:#8a3f77;'],
-    punk: ['Anime-punk', BOX + "background:#d8ff2a;font:italic 900 19px/1.1 'Roboto Condensed';color:#15151b;"],
-    fantasy: ['Golden Tarot', BOX + 'border:1px solid #f3d9a4;background:#17151b;font:600 17px/1.3 Cinzel;color:#f3d9a4;'],
+    jan: ['Janitor 2.0', BOX + 'border-radius:12px;background:#3b2a52;font:15px Inter;color:#f9a1f3;'],
+    win: ['Окно', BOX + 'border:3px solid;background:#ffd37a;font:700 15px Lexend;color:#30302b;'],
+    cute: ['Hypercute', BOX + 'border-radius:24px;background:#ffd9e8;font:17px Jua;color:#8a3f77;'],
+    punk: ['Anime-punk', BOX + 'background:#d8ff2a;font:italic 900 19px Roboto Condensed;color:#15151b;'],
+    fantasy: ['Golden Tarot', BOX + 'border:1px solid;background:#17151b;font:600 17px Cinzel;color:#f3d9a4;'],
     silk: ['Crimson Silk', BOX + 'border:1px solid;background:#7a1b20;font:18px DM Serif Text;color:#ecc878;'],
-    edo: ['Ukiyo', BOX + 'border-left:9px solid #b9402f;background:#f4ead5;font:700 19px Alegreya Sans SC;color:#2b2a35;'],
-    codex: ['Marginalia', BOX + 'border:3px double;background:#17161a;font:600 20px Grenze Gotisch;color:#e6d9bd;'],
-    cryo: ['Cryosleep', BOX + 'border:1px solid #93e2b0;border-left:2px solid #f0913a;background:#0f211f;font:18px Aldrich;color:#93e2b0;'],
-    redline: ['Redline', BOX + 'border:1px solid #ff5a52;border-left:6px solid #ff5a52;background:#1a0b10;font:700 16px Orbitron;color:#ff5a52;'],
-    noct: ['Nocturne', BOX + 'border:1px solid #c9cdd8;outline:1px solid #c9cdd8;outline-offset:-5px;background:#111116;font:24px Pirata One;color:#c9cdd8;']
+    edo: ['Ukiyo', BOX + 'background:#b9402f;font:700 19px Alegreya Sans SC;color:#f4ead5;'],
+    codex: ['Marginalia', BOX + 'border:3px double;background:#17161a;font:20px Grenze Gotisch;color:#e6d9bd;'],
+    cryo: ['Cryosleep', BOX + 'border:1px solid;background:#0f211f;font:18px Aldrich;color:#93e2b0;'],
+    redline: ['Redline', BOX + 'border-left:6px solid;background:#1a0b10;font:16px Orbitron;color:#ff5a52;'],
+    noct: ['Nocturne', BOX + 'border:3px double;background:#111116;font:24px Pirata One;color:#c9cdd8;']
+  };
+  /* Прежние, более длинные стили: фраза в такой плашке узнаётся и меняется вместе с дизайном */
+  const WAS = {
+    jan: 'border-radius:12px;background:#3b2a52;font:600 15px/1.3 Inter;color:#f9a1f3;',
+    win: 'border:3px solid #30302b;background:#ffd37a;font:700 15px/1.3 Lexend;color:#30302b;',
+    cute: 'border-radius:24px;background:#ffd9e8;font:17px/1.3 Jua;color:#8a3f77;',
+    punk: "background:#d8ff2a;font:italic 900 19px/1.1 'Roboto Condensed';color:#15151b;",
+    fantasy: 'border:1px solid #f3d9a4;background:#17151b;font:600 17px/1.3 Cinzel;color:#f3d9a4;',
+    silk: 'border:1px solid;background:#7a1b20;font:18px DM Serif Text;color:#ecc878;',
+    edo: 'border-left:9px solid #b9402f;background:#f4ead5;font:700 19px Alegreya Sans SC;color:#2b2a35;',
+    codex: 'border:3px double;background:#17161a;font:600 20px Grenze Gotisch;color:#e6d9bd;',
+    cryo: 'border:1px solid #93e2b0;border-left:2px solid #f0913a;background:#0f211f;font:18px Aldrich;color:#93e2b0;',
+    redline: 'border:1px solid #ff5a52;border-left:6px solid #ff5a52;background:#1a0b10;font:700 16px Orbitron;color:#ff5a52;',
+    noct: 'border:1px solid #c9cdd8;outline:1px solid #c9cdd8;outline-offset:-5px;background:#111116;font:24px Pirata One;color:#c9cdd8;'
   };
   /* Плашка узнаётся по устройству, без цветов: её могли перекрасить вместе со стилем */
-  const flatCss = s => { const e = document.createElement('p'); e.setAttribute('style', s || ''); return e.style.cssText.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi, ''); }, plateOf = one => (one ? Object.keys(PLATE).find(k => flatCss(PLATE[k][1]) === flatCss(one.getAttribute('style'))) || '' : 'none');
+  const flatCss = s => { const e = document.createElement('p'); e.setAttribute('style', s || ''); return e.style.cssText.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi, ''); }, plateOf = one => { if (!one) return 'none'; const f = flatCss(one.getAttribute('style')); return Object.keys(PLATE).find(k => flatCss(PLATE[k][1]) === f || WAS[k] && flatCss(BOX + WAS[k]) === f) || ''; };
   /* Сколько знаков фразы влезет: остальное занимают её тег и начало скрытой вставки */
   const room = one => { const e = one ? one.cloneNode(false) : document.createElement('p'); if (!one) e.setAttribute('style', PLAIN); [...e.classList].forEach(c => /^(bio-|jp-)/.test(c) && e.classList.remove(c)); if (!e.classList.length) e.removeAttribute('class'); return Math.max(0, LIMIT - e.outerHTML.length - '<span style="display:none;">'.length); };
-  const setPlate = k => edit(R => { let { one, fill } = parts(R); if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.textContent = 'One short line about the character.'; R.prepend(one); } one.setAttribute('style', PLATE[k][1]); one.after(fill || filler()); });
+  const roomIn = css => LIMIT - `<p style="${css}"></p><span style="display:none;">`.length, setPlate = k => edit(R => { let { one, fill } = parts(R); if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.textContent = 'One short line about the character.'; R.prepend(one); } one.setAttribute('style', PLATE[k][1]); one.after(fill || filler()); });
   /* Смена дизайна: фраза ждёт в стороне, чтобы дизайн не менял её стиль кусками, и возвращается в своей плашке. Свой стиль фразы не трогаем */
   const aside = R => { const { one, fill } = parts(R), L = [one, fill].filter(Boolean), own = [...R.children].some(e => !L.includes(e)); if (!one || !own || R.firstElementChild !== one) return () => 0; const ours = !!plateOf(one); L.forEach(e => e.remove()); return k => { if (ours && PLATE[k]) one.setAttribute('style', PLATE[k][1]); R.prepend(...L); }; };
   /* Выбор плашки: стоит и рядом с фразой, и в «Дизайне» */
   const plates = () => { const { h } = JP.ui, { one } = parts(JP.tpl(JP.S.html).content), on = plateOf(one), max = room(one), n = one ? [...one.textContent.trim()].length : 0; return [
-    h('p', { class: 'hint' }, 'Цветной фон первой фразы. Он виден на карточке бота в ленте и в профиле, поэтому бота легче заметить. Стиль занимает те же 222 знака, так что фраза должна быть короткой.'),
+    h('p', { class: 'hint' }, 'Цветной фон первой фразы. Он виден на карточке бота в ленте и в профиле, поэтому бота легче заметить. Стиль занимает те же 222 знака, поэтому под каждой плашкой написано, сколько знаков остаётся фразе. Более длинную сайт обрежет.'),
     h('p', { class: n > max ? 'hint platebad' : 'hint' }, JPLang.t('Длина фразы:') + ` ${n} / ${max}`),
-    h('div', { class: 'biotiles two2 plates' }, JPTrends.grouped(Object.entries(PLATE), x => x[0]).flatMap(x => x[1]).map(([k, [name, css]]) => JPBioReady.tile(name, `<p style="${css.replace(PLAIN, 'text-align:center;margin:0;')}">Your line</p>`, () => setPlate(k), on === k, false, '#1f1a2b', .8)))]; };
+    on && on !== 'none' && max < roomIn(PLATE[on][1]) && h('button', { class: 'btn full small', type: 'button', style: 'margin-bottom:12px', onclick: () => setPlate(on) }, 'Освободить место для фразы'),
+    h('div', { class: 'biotiles two2 plates' }, JPTrends.grouped(Object.entries(PLATE), x => x[0]).flatMap(x => x[1]).map(([k, [name, css]]) => { const b = JPBioReady.tile(name, `<p style="${css.replace(PLAIN, 'text-align:center;margin:0;white-space:nowrap;')}">Your line</p>`, () => setPlate(k), on === k, false, '#1f1a2b', .8), left = roomIn(css); b.lastChild.append(h('small', { class: n > left ? 'platebad' : '' }, JPLang.t('Знаков: ') + left)); return b; }))].filter(Boolean); };
   /* Начало готовых Bio: фраза, которую заменят своей, и скрытая вставка */
   const start = (s, k = 'none') => { const one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', PLATE[k][1]); one.textContent = s; return one.outerHTML + filler().outerHTML; };
   const setText = s => edit(R => { let { one, fill } = parts(R); if (!s) { if (one && one.classList.contains('bio-hook')) one.remove(); if (fill) fill.remove(); return; } if (!one) { one = document.createElement('p'); one.className = 'bio-hook'; one.setAttribute('style', PLAIN); R.prepend(one); } one.textContent = s; one.after(fill || filler()); });
@@ -66,6 +82,6 @@
   }
   let wait = 0; const soon = () => { clearTimeout(wait); wait = setTimeout(fill, 150); }; ['state', 'change', 'select', 'redraw'].forEach(k => JP.on(k, soon));
   /* Стили, которые грузятся позже, добавляют свои плашки сами: ключ: [имя, стиль] */
-  const addPlates = o => Object.entries(o).forEach(([k, [n, css]]) => { PLATE[k] = [n, BOX + css]; });
-  window.JPBioHook = { addPlates, is, cut, view, seen, panel, start, now, aside, plates, plateOf: R => plateOf(parts(R).one), LIMIT };
+  const addPlates = o => Object.entries(o).forEach(([k, [n, css]]) => { PLATE[k] = [n, BOX + css]; }), addWas = o => Object.assign(WAS, o);
+  window.JPBioHook = { addPlates, addWas, is, cut, view, seen, panel, start, now, aside, plates, plateOf: R => plateOf(parts(R).one), LIMIT };
 })();

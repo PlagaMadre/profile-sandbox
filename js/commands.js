@@ -18,7 +18,7 @@
     ['Сменить тему: светлая или тёмная', '', click('#theme'), 'dark light'], ['Сменить язык интерфейса', '', click('#lang'), 'english русский language'], ['Сбросить всё', '', click('#resetAll'), 'очистить удалить'],
     ['Профиль целиком', 'Шаблоны и пресеты', () => JPPresets.show('whole'), 'готовый шаблон template'], ...Object.entries(JPPresets.P).map(([k, p]) => [p.t, 'Шаблоны и пресеты', () => JPPresets.show(k), 'пресет готовый вид preset']),
     ...Object.entries(JP.LESSONS).map(([k, L]) => [L.t, 'Урок', () => JP.openLesson(k), 'как сделать обучение помощь help learn lesson']),
-    ...PANES.filter(([k]) => !JP.area || !JP.area.HIDE.includes(k)).map(([k, l]) => [l, 'Вкладка', () => JP.tab(k), '']), ...[['el', 'Код текущего элемента'], ['html', 'HTML'], ['css', 'CSS'], ['all', 'All Code'], ['check', 'Проверка']].map(([k, l]) => [l, 'Код', () => { const b = $(`#dockTabs [data-dock=${k}]`); if (b.getAttribute('aria-selected') !== 'true') b.click(); }, '']),
+    ...PANES.filter(([k]) => !JP.area || !JP.area.HIDE.includes(k)).map(([k, l]) => [l, 'Вкладка', () => JP.tab(k), '']), ...[['el', 'Код текущего элемента'], ['html', 'HTML'], ['css', 'CSS'], ['all', 'Весь код'], ['check', 'Проверка']].map(([k, l]) => [l, 'Код', () => { const b = $(`#dockTabs [data-dock=${k}]`); if (b.getAttribute('aria-selected') !== 'true') b.click(); }, '']),
     ...JP.WINDOWS.filter(([k]) => JP.doc && JP.doc.querySelector(`[data-jp-pop="${k}"]`)).map(([k, l]) => [l, 'Окно сайта', () => { JP.tab('win'); JP.openWin(k); }, 'открыть']),
     ...Object.entries(JP.looks.SETS.notif[0]).map(([k, x]) => [x.t, 'Вид уведомлений', () => { JP.tab('win'); JP.openWin('notif'); JP.looks.use('notif', k); }, 'шаблон колокольчик'])
   ];

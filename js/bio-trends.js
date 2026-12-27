@@ -8,7 +8,14 @@
   /* Раскладывает список по группам. name достаёт ключ стиля. То, что ни к какому стилю не относится, идёт первым, без заголовка */
   const grouped = (list, name = x => x) => [['', list.filter(x => !ORDER.includes(name(x)))], ...GROUPS.map(([t, L]) => [t, L.flatMap(k => list.filter(x => name(x) === k))])].filter(g => g[1].length);
   const each = f => Object.fromEntries(Object.entries(PACKS).map(([k, P]) => [k, f(P, k)]));
+  /* Плашки первой фразы: стиль делит 222 знака превью с самой фразой, поэтому он короткий. Второй список прежний, по нему узнаются старые Bio */
   const PLATE = {
+    varsity: 'background:#15245c;font:italic 900 19px Montserrat;color:#ff6a4a;', press: 'border:6px double;background:#fdf5f1;font:22px DM Serif Text;color:#c4203a;', midnight: 'background:linear-gradient(#fff3,#fff0),#1a1b1f;font:21px Abril Fatface;color:#e3e5ea;', wire: 'border:1px solid;background:#121211;font:800 17px DM Sans;color:#ece8dc;',
+    poster: 'background:#b92b12;font:900 20px Montserrat;color:#ffbb1f;', monogrid: 'border:3px solid;background:#f4f3f0;font:16px JetBrains Mono;color:#141414;', soft: 'border-radius:99px;background:#a9e2c8;font:600 17px Inter;color:#2c2b31;',
+    glass: 'background:linear-gradient(#fff0,#37f08a4d),#0b1711;font:17px Lexend;color:#eafcf0;', folder: 'background:#e4552b;font:900 18px Roboto Condensed;color:#1d1b18;', desktop: 'border:2px solid;background:#fff4ef;font:17px Pixelify Sans;color:#241a1d;',
+    gloss: 'background:linear-gradient(#fff4,#fff0),#6c5ce0;font:16px Aldrich;color:#ffffff;', bitmap: 'border:3px double;background:#f6f7fb;font:21px DM Serif Text;color:#1c2136;'
+  };
+  const WAS = {
     varsity: 'border-left:9px solid #ff6a4a;background:#15245c;font:italic 900 19px Montserrat;color:#f2f5ff;', press: 'border-top:6px double;border-bottom:1px solid;background:#fdf5f1;font:22px DM Serif Text;color:#c4203a;', midnight: 'background:linear-gradient(116deg,#fff0 30%,#ffffff2e 30.1%,#ffffff08 50%,#fff0 50.1%),#1a1b1f;font:400 21px Abril Fatface;color:#e3e5ea;', wire: 'border:1px solid;border-radius:14px;background:#121211;font:800 17px DM Sans;color:#ece8dc;',
     poster: 'background:#b92b12;font:900 20px Montserrat;color:#ffbb1f;', monogrid: 'border-left:34px solid #141414;background:#f4f3f0;font:800 16px JetBrains Mono;color:#141414;', soft: 'border-radius:99px;background:#a9e2c8;font:600 17px Inter;color:#2c2b31;',
     glass: 'border-radius:99px;background:linear-gradient(180deg,#eafcf024,#eafcf000 40%,#37f08a4d),#0b1711;box-shadow:inset 0 0 0 1px #37f08a;font:600 17px Lexend;color:#eafcf0;',
@@ -85,5 +92,5 @@
   /* Номера у заголовков («01», «A/01») на собранной странице идут по порядку */
   const count = r => { [...r.querySelectorAll('h2')].map(h => [...h.parentElement.children].find(e => e !== h && /^(A\/)?\d\d$/.test(e.textContent.trim()))).filter(Boolean).forEach((e, i) => { e.textContent = e.textContent.trim().replace(/\d\d$/, String(i + 1).padStart(2, '0')); }); return r; };
   window.JPTrends = { count, PACKS, grouped, DUO, SOFT, INK: each(P => P.flipText[2](P.face) ? P.flipText[0] : P.flipText[1]), BACK: each(P => P.set.lac), NUMS: each(() => ({ h: [5, 'Story'], story: 6 })), DEFS, ABOUT };
-  JPBioHook.addPlates(each((P, k) => [P.NAME, PLATE[k]]));
+  JPBioHook.addPlates(each((P, k) => [P.NAME, PLATE[k]])); JPBioHook.addWas(WAS);
 })();

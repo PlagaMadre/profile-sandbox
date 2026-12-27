@@ -58,7 +58,7 @@
   /* Гамма, в которой ставятся новые элементы: выбранная здесь, а без выбора та, что уже стоит в Bio */
   const toneOf = pk => { const t = (JP.UI.tone || {})[pk], P = PACKS[pk]; return t ? { ...first(P), ...t } : live(JP.tpl(JP.S.html).content, pk) || first(P); };
   const marked = () => { const all = [...JP.tpl(JP.S.html).content.querySelectorAll('*')]; return JP.sel.map(d => all[d.bio]).filter(Boolean); };
-  const colour = (pk, some, key) => { const c = toneOf(pk); let n = 0; JP.change(S => { const t = JP.tpl(S.html), all = [...t.content.querySelectorAll('*')]; n = dye(t.content, pk, c, some ? JP.sel.map(d => all[d.bio]).filter(Boolean) : null); S.html = t.innerHTML; }, key); JP.emit('state'); return n; };
+  const colour = (pk, some, key) => { const c = toneOf(pk); let n = 0; JP.change(S => { const t = JP.tpl(S.html), all = [...t.content.querySelectorAll('*')], L = some ? JP.sel.map(d => all[d.bio]).filter(Boolean) : null, r = JPBioReady.rootOf(t.content), u = (!L || L.includes(r)) && JPBioUnder.read(r); n = dye(t.content, pk, c, L); if (u && JPBioReady.UNDER[u.k][2]) { JPBioUnder.wear(r, u.k, JPBioUnder.tone(u.k, c)); n = n || 1; } S.html = t.innerHTML; }, key); JP.emit('state'); return n; };
   /* Готовый элемент сразу в выбранной гамме */
   const dyed = (go, pk, css) => {
     const P = PACKS[pk], c = toneOf(pk), base = first(P), set = Object.fromEntries(Object.keys(P.set).map(k => [k, c[k] || P.set[k]])), same = KEYS.every(k => !P.set[k] || c[k] === P.set[k]) && c.ex.join() === base.ex.join(), cross = KEYS.some(a => KEYS.some(b => a !== b && c[a] && P.set[b] && P.set[a] && c[a] === P.set[b])), html = wrap(go, cross ? { ...P.set } : set, css, pk); if (same) return html; /* гамма из тех же красок на других местах рисуется исходной и меняется разом */
@@ -93,7 +93,7 @@
     /* Полоса гаммы не уезжает при прокрутке: сменить цвет можно рядом с любым блоком */
     const busy = document.activeElement; if (!A.contains(busy) || !A.firstChild || A.dataset.pack !== pk || busy.localName === 'button' || busy.localName === 'summary') {
       const mine = JP.UI.tone && JP.UI.tone[pk], at = busy && A.contains(busy) ? busy.dataset.k : '', set = o => { JP.UI.tone = { ...JP.UI.tone, [pk]: { ink: c.ink, lac: c.lac, rim: c.rim, ex: c.ex, ...o } }; JP.save(); draw(); }, i = P.duos.findIndex(d => c.ink === d[1] && c.lac === d[2] && (!d[3] || c.rim === d[3]));
-      const picked = marked(), R = JP.tpl(JP.S.html).content, any = !!R.querySelector('.bio-fan') || !!PACKS[JPBioSkin.of(R)] || Object.values(PACKS).some(q => framesOf(R, q).length), some = any && picked.length;
+      const picked = marked(), R = JP.tpl(JP.S.html).content, any = !!R.querySelector('.bio-fan') || !!PACKS[JPBioSkin.of(R)] || Object.values(PACKS).some(q => framesOf(R, q).length) || !!JPBioUnder.read(JPBioReady.rootOf(R)), some = any && picked.length;
       A.dataset.pack = pk; const wasOpen = !!A.querySelector('details[open]');
       A.replaceChildren(h('div', { class: 'tonehead' }, h('b', {}, 'Цвет новых блоков'), h('span', {}, i < 0 ? 'Свои цвета' : P.duos[i][0])),
         h('div', { class: 'duos', role: 'group', 'aria-label': 'Цветовая гамма' }, P.duos.map((d, n) => h('button', { type: 'button', class: 'duo', 'data-duo': n, 'data-k': 'd' + n, title: d[0], 'aria-label': d[0], 'aria-pressed': String(n === i), onclick: () => set({ ink: d[1], lac: d[2], rim: d[3], ex: d[4] }) }, h('i', { style: `background:linear-gradient(90deg,${d[2]} 0 40%,${d[1]} 40% 72%,${d[3] || d[4][1]} 72%)` })))),
