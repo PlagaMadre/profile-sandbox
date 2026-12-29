@@ -67,12 +67,12 @@
   }
   /* Раздел «Внутри блока» в инспекторе */
   function panel(el) {
-    if (!live()) return []; const out = [], P = parts(el), H = host(el); if (P) out.push(P); if (H) out.push(...block(H, H.def ? 'Состав списка' : 'Что внутри'));
+    if (!live()) return []; const out = [], P = parts(el), tabs = window.JPTabs && JPTabs.of(el), h0 = host(el), H = tabs && h0 && +h0.e.dataset.jps === tabs.box ? null : h0; if (tabs) out.push(...JPTabs.panel(tabs)); if (P) out.push(P); if (H) out.push(...block(H, H.def ? 'Состав списка' : 'Что внутри'));
     const up = el.parentElement && el.parentElement.closest(LIST.map(l => l[0]).join()); if (up && up.dataset.jps !== undefined && (!H || H.e !== up)) out.push(...block({ e: up, def: defOf(up) }, 'Соседи в списке')); return out.filter(Boolean);
   }
   /* Кнопка «+» у рамки выделения и пункт меню по правой кнопке */
   const PART = [['.bio-skin, .bio-skin > summary', '.bio-skins'], ['.bio-slides > img', '.bio-slides'], ['.bio-near, .bio-near *', '.bio-around'], ['.bio-room-dir, .bio-room-dir > summary', '.bio-room-group'], ['.bio-tab > summary', '.bio-tabs'], ['.bio-room > summary', '.bio-room-list']];
-  const chip = el => { const up = PART.find(p => el.matches(p[0])), H = live() && host(up ? el.closest(up[1]) || el : el); if (!H || el.matches('.bio-banner')) return null; if (H.def && H.def[0] === '.bio-drop-list' && H.e.querySelector(':scope > .bio-pick')) return ['+ ' + JPLang.t('Бот'), b => pickInto(+H.e.dataset.jps, b)]; return H.def || H.same && !H.free ? ['+ ' + JPLang.t(H.def ? H.def[1] : 'Пункт'), b => add(H, b)] : H.free ? ['+ ' + JPLang.t('Внутрь'), b => { const r = b.getBoundingClientRect(); JP.menuAt(r.left, r.bottom + 4, menu(H)); }] : null; };
-  const items = el => { const H = live() && host(el); return !H ? null : H.free ? ['Добавить внутрь', null, { sub: () => menu(H) }] : H.def && H.def[0] !== '.bio-bots' || H.same ? ['Добавить пункт', () => add(H)] : null; };
+  const chip = el => { const tabs = window.JPTabs && live() && JPTabs.handle(el); if (tabs) return ['+ ' + JPLang.t('Вкладка'), () => JPTabs.add(tabs)]; const up = PART.find(p => el.matches(p[0])), H = live() && host(up ? el.closest(up[1]) || el : el); if (!H || el.matches('.bio-banner')) return null; if (H.def && H.def[0] === '.bio-drop-list' && H.e.querySelector(':scope > .bio-pick')) return ['+ ' + JPLang.t('Бот'), b => pickInto(+H.e.dataset.jps, b)]; return H.def || H.same && !H.free ? ['+ ' + JPLang.t(H.def ? H.def[1] : 'Пункт'), b => add(H, b)] : H.free ? ['+ ' + JPLang.t('Внутрь'), b => { const r = b.getBoundingClientRect(); JP.menuAt(r.left, r.bottom + 4, menu(H)); }] : null; };
+  const items = el => { const tabs = window.JPTabs && live() && JPTabs.handle(el); if (tabs) return ['Добавить вкладку', () => JPTabs.add(tabs)]; const H = live() && host(el); return !H ? null : H.free ? ['Добавить внутрь', null, { sub: () => menu(H) }] : H.def && H.def[0] !== '.bio-bots' || H.same ? ['Добавить пункт', () => add(H)] : null; };
   window.JPInside = { gridOf, panel, host, chip, items, put };
 })();

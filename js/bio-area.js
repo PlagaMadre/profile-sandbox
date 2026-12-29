@@ -105,7 +105,7 @@
     const o = { cut: 0, error: 1, pic: 2, risk: 3, info: 4, good: 5 }; JP.issues = out.sort((a, b) => o[a.level] - o[b.level]); JP.emit('issues');
   }, 350); };
   /* Что не помещается в рамку описания на выбранном экране: сайт такое обрезает */
-  function spill(d = JP.doc, at = kind(), all) {
+  function spill(d = JP.doc, at = kind(), all) { if (!d || !d.defaultView) return []; /* превью как раз перезагружается */
     const slot = d.getElementById('jp-bio'); if (!slot) return []; const box = slot.getBoundingClientRect(), V = d.defaultView, out = [], done = [], own = e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()), scr = at === 'phone' ? 'На телефоне' : 'На компьютере';
     for (const e of slot.querySelectorAll(all ? '*' : '[data-jps]')) {
       if (out.length > 7) break; if (done.some(x => x.contains(e))) continue; const c = V.getComputedStyle(e), r = e.getBoundingClientRect(); if (!r.width || !r.height || c.visibility === 'hidden' || e.checkVisibility && !e.checkVisibility()) continue;
